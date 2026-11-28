@@ -2,6 +2,7 @@
 //  · Mi ficha: el dueño PROPONE cambios (no se publican solos: llegan a la pestaña «CambiosNegocios» y tú los apruebas).
 //  · Canjear promo: confirma el Pase de un Cuate, registra el uso de la promoción y, si corresponde, suma puntos.
 //  · Mis números: visitas, WhatsApp, llamadas, Club, canjes y Cuates referidos por mes.
+import BotonAyuda from "./AyudaGuia.jsx";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -141,6 +142,7 @@ export default function PanelNegocio() {
             </div>
             {tab === "ficha" && (
               <div className="pn-f">
+                <BotonAyuda clave="negocio-ficha" texto="❓ Cómo editar mi página" />
                 <p>Tus cambios <b>no se publican solos</b>: DCUATES los revisa y, al aprobarlos, aparecen en tu página.</p>
                 <button type="button" className="pn-b pn-comp" data-testid="pn-compartir" onClick={() => {
                   const url = `${URL_SITIO}/n/${slug}`, txt = `¡Conoce mi página en DCUATES! ${(d && d.negocio && d.negocio.n) || ""}`.trim();
@@ -166,6 +168,7 @@ export default function PanelNegocio() {
                 })}
                 {vp && vp.lista.length > 0 && (
                   <fieldset data-testid="pn-ventas"><legend>🛒 Productos de Ventas DCUATES que ofrezco</legend>
+                    <BotonAyuda clave="vendedor-ventas" texto="❓ Cómo ofrecer productos de Ventas" />
                     <p className="pn-nota">Elige los productos que quieres ofrecer en tu página. Cuando alguien los pida, DCUATES lo registra y lo aparta. Puedes elegir hasta <b>{vp.cupo}</b> (el mismo máximo para todos). Se publican cuando DCUATES apruebe tus cambios.</p>
                     <small className={"pn-cu" + (ov.length >= vp.cupo ? " pn-cu-ya" : "")} data-testid="pn-ventas-cuenta">{ov.length} / {vp.cupo} elegidos</small>
                     {vp.lista.map((x) => {
@@ -188,6 +191,7 @@ export default function PanelNegocio() {
             )}
             {tab === "pedidos" && (
               <div className="pn-f" data-testid="pn-pedidos">
+                <BotonAyuda clave="negocio-pedidos" texto="❓ Cómo atender mis pedidos" />
                 <p>Aquí aparecen los pedidos que llegan desde tu catálogo. Cuando uno se concrete, confírmalo: DCUATES lo valida{ped && ped.tiene ? <> y recibes <b>{ped.pts} puntos</b> y sorpresas</> : " y recibes sorpresas"}.</p>
                 {ped && !ped.tiene && <p className="pn-aviso">Para ganar puntos, pide a DCUATES registrar tu número de Pase en tu emprendimiento.</p>}
                 {!ped && <p className="pn-aviso">Cargando…</p>}
@@ -220,6 +224,7 @@ export default function PanelNegocio() {
             )}
             {tab === "canje" && (
               <div className="pn-f">
+                <BotonAyuda clave="negocio-canje" texto="❓ Cómo canjear la promo de un Pase" />
                 <p>Cuando un Cuate te muestre su Pase, escribe su número para confirmar que está activo{d.negocio.ofT ? <> y registrar su promoción: <b>{d.negocio.ofT}</b></> : ""}.</p>
                 <label htmlFor="pn-num">Número del Pase</label>
                 <input id="pn-num" type="text" autoCapitalize="characters" maxLength={12} placeholder="Ej. VEC100A" value={num} onChange={(e) => { setNum(e.target.value.toUpperCase()); setCj(null); }} />
@@ -235,6 +240,7 @@ export default function PanelNegocio() {
             )}
             {tab === "numeros" && (
               <div className="pn-f" data-testid="pn-numeros">
+                <BotonAyuda clave="negocio-numeros" texto="❓ Cómo leer mis números" />
                 <p>Así le va a tu Página CUATE. Se actualiza cada noche.</p>
                 {(!d.stats || !d.stats.length) && <p className="pn-aviso">Todavía no hay números de este mes. ¡Comparte tu enlace!</p>}
                 {(d.stats || []).map((s) => (

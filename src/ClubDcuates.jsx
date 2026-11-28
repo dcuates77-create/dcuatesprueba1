@@ -3,6 +3,7 @@
 //  - BotonClubPuerta: botón «Únete al Club como … CUATE» dentro de cada puerta (no sensible).
 //  - ClubInfo: ventana «Qué incluye ser Cuate» (evento dcuates:club-info).
 //  - ClubPasos: «1-2-3 cómo ser Cuate» (evento dcuates:club-pasos). BotonPase: botón «Mi Pase Cuate» (Inicio, tras Micro-acciones).
+import BotonAyuda from "./AyudaGuia.jsx";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -120,6 +121,7 @@ export default function ClubTarjeta({ ejemplos = false }) {
           <button type="button" className="clb-i" onClick={() => { registrar("club_info", { desde: "inicio" }); abrirClubInfo(); }}>🎁 ¿Qué incluye ser Cuate?</button>
           <button type="button" className="clb-3" onClick={() => { registrar("club_pasos", { desde: "inicio" }); abrirClubPasos(); }}>1️⃣2️⃣3️⃣ Cómo ser Cuate en 3 pasos</button>
           <button type="button" className="clb-tj" onClick={() => { registrar("tarjeta_desde", { desde: "inicio" }); abrirTarjeta(); }}>💳 Ya soy Cuate: abrir mi Pase</button>
+          <BotonAyuda clave="vecino-club" texto="❓ Cómo funcionan mi Pase y mis puntos" />
         </>
       )}
     </section>

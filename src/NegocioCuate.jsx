@@ -1,6 +1,7 @@
 // MINI PÁGINA DE UN NEGOCIO CUATE (e79) — se abre con dcuates.com/n/<slug> (→ #negocio-<slug>) o con abrirNegocio("slug").
 // Una sola plantilla para todos los negocios; el contenido viene de la hoja «NegociosCUATE» (ver src/datos/negocios.js).
 // Bloques: portada · contacto · qué ofrece · Pase del emprendimiento · (Patrocinador: galería · oferta · Club · Red CUATE).
+import BotonAyuda from "./AyudaGuia.jsx";
 import React, { useEffect, useState } from "react";
 import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
 import { abiertoAhora } from "./utilidades/horario.js";
@@ -241,6 +242,7 @@ export default function NegocioCuate() {
             {n.ct && n.ct.length > 0 && (
               <section className="ng-s" id="negocio-catalogo" data-testid="negocio-catalogo">
                 <h2>Catálogo</h2>
+                <BotonAyuda clave="comprador-pedido" texto="❓ Cómo apartar o pedir" className="ng-ay" />
                 <AvisoPedido slug={slug} negocio={n.n} refresco={verPed} />
                 <ul className="ng-ct">
                   {n.ct.map((c, i) => (
@@ -257,6 +259,7 @@ export default function NegocioCuate() {
             {n.vv && n.vv.length > 0 && (
               <section className="ng-s" id="negocio-ventas" data-testid="negocio-ventas">
                 <h2>🛒 Ventas DCUATES</h2>
+                <BotonAyuda clave="comprador-pedido" texto="❓ Cómo apartar o pedir" className="ng-ay" />
                 <p className="ng-vvn">Aparta el tuyo por WhatsApp: tu pedido queda registrado y te lo confirmamos.</p>
                 {!(n.ct && n.ct.length > 0) && <AvisoPedido slug={slug} negocio={n.n} refresco={verPed} />}
                 <ul className="ng-vv">
@@ -389,6 +392,7 @@ const CSS = `
 .ng-ct{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .ng-ct li{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:2px solid #e3dcc6;border-radius:12px}
 .ng-ct li>div{flex:1;min-width:0;display:flex;flex-direction:column}.ng-ct b{font-size:14.5px;font-weight:900}.ng-ct small{font-size:12px;font-weight:700;color:#4a5b52}
+.ng-ay{margin:0 0 8px}
 .ng-vvn{margin:0 0 8px;font-size:13px;font-weight:700;color:#4a5b52}
 .ng-vv{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .ng-vv li{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:2px solid #cfe5d6;border-radius:12px}
