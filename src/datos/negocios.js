@@ -85,9 +85,9 @@ export async function cargarDirectorio() {
 // Orden del directorio: Patrocinador → Impulsor → Básico; dentro de cada nivel, un orden que cambia cada día (trato parejo).
 // Páginas OFICIALES de DCUATES (ventas, vendedores, express): slug «dcuates-…». Salen siempre primero.
 export const esOficial = (s) => /^dcuates-/.test(String(s || ""));
-export const ORDENES = [["destacados", "Destacados"], ["recientes", "Más recientes"], ["az", "A–Z"], ["ofertas", "Con oferta primero"]];
+export const ORDENES = [["destacados", "Destacados"], ["recientes", "Más recientes"], ["az", "A–Z"], ["ofertas", "Con oferta primero"], ["queridos", "Más queridos ❤️"]];
 // Orden del directorio. «destacados»: nivel (Patrocinador → Impulsor → Básico), luego «Prioridad» de la hoja (1 = primero) y, a igualdad, rotación diaria.
-export function ordenarDirectorio(items, modo = "destacados") {
+export function ordenarDirectorio(items, modo = "destacados", reac = null) {
   const d = new Date(); const sem = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate();
   const h = (s) => { let x = sem; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 100003; return x; };
   const lista = items.map((x, k) => ({ x, k }));
@@ -98,6 +98,7 @@ export function ordenarDirectorio(items, modo = "destacados") {
   const rec = (a) => (a.x.f ? a.x.f : "") + "#" + String(100000 + (a.x.i != null ? a.x.i : a.k));
   if (modo === "recientes") lista.sort((a, b) => (rec(b) < rec(a) ? -1 : rec(b) > rec(a) ? 1 : 0));
   else if (modo === "az") lista.sort((a, b) => String(a.x.n || "").localeCompare(String(b.x.n || ""), "es"));
+  else if (modo === "queridos") { const tot = (a) => { const r = reac && reac["n:" + a.x.s]; return r ? r.reduce((s, n) => s + (Number(n) || 0), 0) : 0; }; lista.sort((a, b) => tot(b) - tot(a) || dest(a, b)); }
   else if (modo === "ofertas") lista.sort((a, b) => (b.x.of ? 1 : 0) - (a.x.of ? 1 : 0) || dest(a, b));
   else lista.sort(dest);
   return lista.map((e) => e.x);
