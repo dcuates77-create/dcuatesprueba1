@@ -10,6 +10,8 @@ import { abrirNegocio } from "./NegocioCuate.jsx";
 import { enlaceOk } from "./BloqueAnuncios.jsx";
 import { registrar } from "./analitica.js";
 import { URL_SITIO } from "./datos/config.js";
+import Reacciones from "./Reacciones.jsx"; // e104a
+import { claveSegura } from "./utilidades/reacciones.js";
 
 export const abrirVitrina = (slug) => { try { window.dispatchEvent(new CustomEvent("dcuates:vitrina", { detail: slug })); } catch (e) { /* sin eventos */ } };
 const slugDeHash = () => { const h = decodeURIComponent((typeof window !== "undefined" && window.location.hash) || ""); return /^#vitrina-[a-z0-9-]{1,60}$/.test(h) ? h.slice("#vitrina-".length) : ""; };
@@ -125,6 +127,7 @@ export default function Vitrina() {
         {est.ok && (
           <>
             {v.x && <p className="vt-p">{v.x}</p>}
+            <div style={{ padding: "0 14px" }}><Reacciones clave={"v:" + claveSegura(slug)} tipos="meu" etiqueta="Reacciona a esta vitrina" /></div>
             {est.it.length > 0 && (
               <ul className="vt-g" data-testid="vitrina-items">
                 {est.it.map((x, i) => (
@@ -133,6 +136,7 @@ export default function Vitrina() {
                     <div className="vt-t">
                       {x.t && <b>{x.t}</b>}
                       {x.p && <em>{x.p}</em>}
+                      {x.s && <Reacciones clave={`c:${claveSegura(x.s, 50)}:${claveSegura(x.t || x.u, 30)}`} tipos="me" compacto etiqueta={`Reacciona a ${x.t || "este producto"}`} />}
                       <button type="button" className="vt-org" onClick={() => { registrar("vitrina_pagina", { s: x.s }); abrirNegocio(x.s); }}>🏪 {x.g || "Ver página"}</button>
                       {enlaceOk(x.l) && <a className="vt-bt" href={x.l} {...(/^https:/i.test(x.l) ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={() => registrar("vitrina_enlace", { s: x.s })}>{x.b || "Ver más"}</a>}
                     </div>

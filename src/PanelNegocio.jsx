@@ -242,6 +242,11 @@ export default function PanelNegocio() {
               <div className="pn-f" data-testid="pn-numeros">
                 <BotonAyuda clave="negocio-numeros" texto="❓ Cómo leer mis números" />
                 <p>Así le va a tu Página CUATE. Se actualiza cada noche.</p>
+                {d.rx && (d.rx.m + d.rx.e + d.rx.u) > 0 && (
+                  <div className="pn-mes" data-testid="pn-reacciones"><b>Reacciones recibidas (en total)</b>
+                    <ul>{[["👍 Me gusta", d.rx.m], ["❤️ Me encanta", d.rx.e], ["⭐ Útil", d.rx.u]].map(([t, n]) => <li key={t}><span>{t}</span><b>{n}</b></li>)}</ul>
+                  </div>
+                )}
                 {(!d.stats || !d.stats.length) && <p className="pn-aviso">Todavía no hay números de este mes. ¡Comparte tu enlace!</p>}
                 {(d.stats || []).map((s) => (
                   <div className="pn-mes" key={s.mes}><b>{s.mes}</b>

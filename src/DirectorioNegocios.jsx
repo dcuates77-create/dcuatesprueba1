@@ -11,6 +11,7 @@ import { abrirNegocio } from "./NegocioCuate.jsx";
 import PaginaCuateCTA from "./PaginaCuateCTA.jsx";
 import { URL_SITIO } from "./datos/config.js";
 import { eventoNegocio } from "./utilidades/negocioStats.js";
+import { cargarReaccionesPaginas } from "./utilidades/reacciones.js"; // e104a
 import { BotonFavorito, PromoDelMes, RetoVisitas, Estrellas, CSS_PE } from "./PiezasEmprendimientos.jsx";
 import { useFavoritos } from "./utilidades/favoritos.js";
 import { abiertoAhora } from "./utilidades/horario.js";
@@ -31,6 +32,8 @@ export default function DirectorioNegocios() {
   const favs = useFavoritos();
   const [fil, setFil] = useState(false);
   const [orden, setOrden] = useState("destacados");
+  const [reac, setReac] = useState(null); // e104a: conteos de reacciones por página
+  useEffect(() => { let vivo = true; cargarReaccionesPaginas().then((r) => { if (vivo) setReac(r); }); return () => { vivo = false; }; }, []);
   const [lim, setLim] = useState(12); // e99: «Ver más»
   const [miCol, setMiCol] = useState(() => { try { return localStorage.getItem("dc_mi_colonia") || ""; } catch (x) { return ""; } });
   const [enfoque, setEnfoque] = useState(false);
@@ -63,7 +66,7 @@ export default function DirectorioNegocios() {
   const paises = useMemo(() => unicos(est.items.map(paisDe)), [est.items]);
   const entidades = useMemo(() => unicos(est.items.filter((i) => !pais || paisDe(i) === pais).map(entDe)), [est.items, pais]);
   const cols = useMemo(() => unicos(est.items.filter((i) => (!pais || paisDe(i) === pais) && (!ent || entDe(i) === ent)).map((i) => (i.col || "").trim())), [est.items, pais, ent]);
-  const ordenados = useMemo(() => ordenarDirectorio(est.items, orden), [est.items, orden]);
+  const ordenados = useMemo(() => ordenarDirectorio(est.items, orden, reac), [est.items, orden, reac]);
   const lista = ordenados.filter((i) => {
     if (cat && claveCategoria(i.c) !== cat) return false;
     if (pais && paisDe(i) !== pais) return false;
@@ -176,7 +179,7 @@ export default function DirectorioNegocios() {
                 <span className="dn-t">
                   <b>{i.n}</b>
                   {i.e && <small>{i.e}</small>}
-                  <span className="dn-m2"><i>{c.e} {c.nombre}</i>{i.col && <i>📍 {i.col}</i>}{i.v && <i className="dn-vr">✅ Verificado</i>}{i.of && <i className="dn-of">🎟️ Oferta</i>}<Estrellas rp={i.rp} rn={i.rn} />{i.h && abiertoAhora(i.h) === true && <i className="pe-ab" data-testid="abierto-ahora">🟢 Abierto ahora</i>}{esOficial(i.s) ? <i className="dn-nv">🌟 OFICIAL DCUATES</i> : nv && nv.t && <i className="dn-nv">{nv.t}</i>}</span>
+                  <span className="dn-m2"><i>{c.e} {c.nombre}</i>{i.col && <i>📍 {i.col}</i>}{i.v && <i className="dn-vr">✅ Verificado</i>}{i.of && <i className="dn-of">🎟️ Oferta</i>}<Estrellas rp={i.rp} rn={i.rn} />{reac && reac["n:" + i.s] && (reac["n:" + i.s][0] + reac["n:" + i.s][1] + reac["n:" + i.s][2]) > 0 && <i className="dn-rx" data-testid="dir-reac" aria-label={`${reac["n:" + i.s][0] + reac["n:" + i.s][1] + reac["n:" + i.s][2]} reacciones`}>❤️ {reac["n:" + i.s][0] + reac["n:" + i.s][1] + reac["n:" + i.s][2]}</i>}{i.h && abiertoAhora(i.h) === true && <i className="pe-ab" data-testid="abierto-ahora">🟢 Abierto ahora</i>}{esOficial(i.s) ? <i className="dn-nv">🌟 OFICIAL DCUATES</i> : nv && nv.t && <i className="dn-nv">{nv.t}</i>}</span>
                 </span>
               </button>
               <BotonFavorito slug={i.s} nombre={i.n} clase="pe-fav dn-fv" />
@@ -230,5 +233,5 @@ ${CSS_PE}
 .dn-t small{font-size:12.5px;font-weight:700;color:#4a5b52;line-height:1.3}
 .dn-m2{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .dn-m2 i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--c);background:#f6f2e4;border-radius:999px;padding:2px 8px}
-.dn-m2 .dn-vr{color:#0b6b32;background:#DDF3E4}.dn-m2 .dn-of{color:#8a5a0c;background:#FFF4D6}.dn-m2 .dn-nv{color:#7a4a00;background:#FFE9A8}
+.dn-m2 .dn-rx{color:#a3123f;background:#FDE4EC}.dn-m2 .dn-vr{color:#0b6b32;background:#DDF3E4}.dn-m2 .dn-of{color:#8a5a0c;background:#FFF4D6}.dn-m2 .dn-nv{color:#7a4a00;background:#FFE9A8}
 `;

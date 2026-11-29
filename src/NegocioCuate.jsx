@@ -22,6 +22,8 @@ import { abrirPanelNegocio } from "./PanelNegocio.jsx";
 import { abrirTablon } from "./Tablon.jsx";
 import { BotonFavorito, Estrellas } from "./PiezasEmprendimientos.jsx";
 import Resenas from "./Resenas.jsx";
+import Reacciones from "./Reacciones.jsx"; // e104a
+import { claveSegura } from "./utilidades/reacciones.js";
 import { registrarVisita } from "./utilidades/reto.js";
 import { eventoNegocio } from "./utilidades/negocioStats.js";
 import { registrarPedido, confirmarPedido, descartarPedido, pedidoPendiente, paseGuardado } from "./utilidades/pedidos.js";
@@ -205,6 +207,7 @@ export default function NegocioCuate() {
               {n.e && <p className="ng-esl">{n.e}</p>}
               {abiertoAhora(n.h) === true && <p className="ng-abi" data-testid="negocio-abierto">🟢 Abierto ahora</p>}
               {n.v && <p className="ng-ver" data-testid="negocio-verificado">✅ CUATE VERIFICADO <small>Lo revisó DCUATES</small></p>}
+              <Reacciones clave={"n:" + slug} etiqueta="Reacciona a esta página" />
             </div>
             <div className="ng-acc">
               {n.wa && <a className="ng-b ng-wa" href={`https://wa.me/${n.wa}?text=${encodeURIComponent("¡Hola! Vi su página en DCUATES.")}`} target="_blank" rel="noopener noreferrer" onClick={() => clic("wa")}>💬 WhatsApp</a>}
@@ -247,7 +250,7 @@ export default function NegocioCuate() {
                 <ul className="ng-ct">
                   {n.ct.map((c, i) => (
                     <li key={i}>
-                      <div><b>{c.n}</b>{c.d && <VerMas className="ng-ctd" lineas={3}>{c.d}</VerMas>}</div>
+                      <div><b>{c.n}</b>{c.d && <VerMas className="ng-ctd" lineas={3}>{c.d}</VerMas>}<Reacciones clave={`c:${slug}:${claveSegura(c.n)}`} tipos="eu" compacto etiqueta={`Reacciona a ${c.n}`} /></div>
                       {c.p && <span className="ng-pr">{c.p}</span>}
                       {n.wa && <a className="ng-pd" href={urlPedido(c)} target="_blank" rel="noopener noreferrer" onClick={(e) => { const id = registrarPedido(slug, n.n, c.n, c.p); e.currentTarget.href = urlPedido(c, id); setVerPed((x) => x + 1); clic("pedido"); }} aria-label={`Pedir ${c.n} por WhatsApp`}>Pedir</a>}
                     </li>
@@ -267,7 +270,8 @@ export default function NegocioCuate() {
                     <li key={c.i} data-testid="ventas-item">
                       {c.m && <img src={c.m} alt="" loading="lazy" referrerPolicy="no-referrer" />}
                       <div><b>{c.n}</b>{c.d && <VerMas className="ng-ctd" lineas={3}>{c.d}</VerMas>}
-                        <span className={"ng-ve ng-ve-" + c.e} data-testid="ventas-estado">{c.e === "x" ? "Agotado" : c.e === "u" ? "Últimas piezas" : "Disponible"}</span></div>
+                        <span className={"ng-ve ng-ve-" + c.e} data-testid="ventas-estado">{c.e === "x" ? "Agotado" : c.e === "u" ? "Últimas piezas" : "Disponible"}</span>
+                        <Reacciones clave={`c:${slug}:${claveSegura(c.n)}`} tipos="eu" compacto etiqueta={`Reacciona a ${c.n}`} /></div>
                       {c.p && <span className="ng-pr">{c.p}</span>}
                       {n.wa && c.e !== "x" && <a className="ng-pd" href={urlPedido({ n: c.n, p: c.p }, "", "apartar")} target="_blank" rel="noopener noreferrer" onClick={(e) => { const id = registrarPedido(slug, n.n, c.n, c.p, c.i); e.currentTarget.href = urlPedido({ n: c.n, p: c.p }, id, "apartar"); setVerPed((x) => x + 1); clic("pedido"); }} aria-label={`Apartar ${c.n} por WhatsApp`} data-testid="ventas-apartar">Apartar</a>}
                     </li>
@@ -288,6 +292,7 @@ export default function NegocioCuate() {
                     <span>🎟️ {promos.length > 1 ? `PROMOCIÓN ${k + 1} DE ${promos.length} PARA CUATES` : "OFERTA PARA CUATES"}</span><b>{o.t}</b>
                     {o.d && <VerMas className="ng-od" lineas={4}>{o.d}</VerMas>}
                     {o.v && textoCuenta(diasHasta(o.v)) && <p className="ng-cd" data-testid={k === 0 ? "oferta-cuenta" : undefined}>⏳ {textoCuenta(diasHasta(o.v))}</p>}
+                    <Reacciones clave={`p:${slug}:${k}`} tipos="meu" compacto etiqueta="Reacciona a esta promoción" />
                   </section>
                 ))}
               </div>

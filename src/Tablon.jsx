@@ -18,6 +18,8 @@ import { abrirNegocio } from "./NegocioCuate.jsx";
 import { abrirDirectorio } from "./PaginaCuateCTA.jsx";
 import { ListaNegocios } from "./PaginaCategoria.jsx";
 import { texto, useTextos } from "./utilidades/tema.js";
+import Reacciones from "./Reacciones.jsx"; // e104a
+import { claveSegura } from "./utilidades/reacciones.js";
 
 export const abrirTablon = (filtro = "") => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablon", { detail: filtro }));
 
@@ -120,6 +122,7 @@ export default function Tablon() {
             <h4>{x.t}</h4>
             {x.d ? <p className="tb-d">{x.d}</p> : null}
             {x.vence ? <p className="tb-vc">Vigente hasta {x.vence}</p> : null}
+            {x.sec !== "Extraviados" && x.id && <Reacciones clave={"t:" + claveSegura(x.id, 50)} tipos="u" compacto etiqueta="Marcar como útil" />}
             <button type="button" className="tb-mi" onClick={() => meInteresa(x)}>{x.sec === "Extraviados" ? "📞 Tengo información" : "🙋 Me interesa"}</button>
           </article>
         ))}
