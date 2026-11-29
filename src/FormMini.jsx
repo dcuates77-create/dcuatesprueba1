@@ -11,6 +11,8 @@ import React, { useState } from "react";
 import { guardarEnHoja, registrar } from "./analitica.js";
 import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from "./datos/config.js";
 import { abrirLegal } from "./componentes/legal.jsx";
+import AmbitoSelector from "./AmbitoSelector.jsx"; // e105
+import { ambitoActual, localidadGuardada, guardarLocalidad, MODALIDADES, SUGERENCIAS_LOCALIDAD } from "./utilidades/ambito.js";
 
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const nuevoFolio = (pref) => {
@@ -28,6 +30,9 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   const [enviado, setEnviado] = useState(false);
   const [folio, setFolio] = useState("");
   const [trampa, setTrampa] = useState("");
+  const [ambito, setAmbito] = useState(ambitoActual); // e105: ámbito, localidad y modalidad (solo registros con cfg.ambito)
+  const [localidad, setLocalidad] = useState(localidadGuardada);
+  const [modalidad, setModalidad] = useState("");
   const [acepto, setAcepto] = useState(false); // e59: casilla del Aviso de Privacidad (solo registros con folio)
   const cambia = (k, val) => { setV((x) => ({ ...x, [k]: val })); setErr(""); };
   const armar = () => {
@@ -41,6 +46,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
       else if (c.campo === "Contacto") contacto = val;
       else partes.push(`${c.etiqueta.replace(/[¿?:]/g, "").trim()}: ${val}`);
     });
+    if (cfg.ambito) partes.push(`Ámbito: ${ambito}${localidad.trim() ? " · " + localidad.trim() : ""}${cfg.modalidad && modalidad ? " · " + modalidad : ""}`);
     return { nombre, contacto, extras, mensaje: partes.join(" | ") };
   };
   const perfilElegido = () => { const c = cfg.campos.find((x) => x.perfilDe); return c ? String(v[c.k] || "").trim() : ""; }; // e61: la modalidad del Club va a la columna «Perfil»
@@ -57,7 +63,8 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     try { const ult = parseInt(localStorage.getItem(llaveT) || "0", 10); if (Date.now() - ult < 20000) { setErr("Ya recibimos tu registro hace un momento. Espera unos segundos."); return; } localStorage.setItem(llaveT, String(Date.now())); } catch (e2) { /* sin almacenamiento */ }
     const f = cfg.folio ? nuevoFolio(cfg.folio) : "";
     setFolio(f);
-    guardarEnHoja({ Tipo: cfg.tipo, Perfil: perfilElegido() || cfg.perfil || "", Nombre: nombre, Contacto: contacto, Mensaje: mensaje.slice(0, 1200), ...(f ? { Aviso: "Sí · " + VERSION_AVISO, Folio: f, Proyecto: cfg.proyecto || cfg.tipo, Urgente: cfg.urgente ? "Sí" : "", ...(cfg.seccion ? { Seccion: cfg.seccion } : {}), ...(cfg.lado ? { Lado: cfg.lado } : {}), ...(codigoInvitacion() && !cfg.acuse ? { InvitadoPor: codigoInvitacion() } : {}), ...extras } : {}) });
+    if (cfg.ambito) guardarLocalidad(localidad);
+    guardarEnHoja({ ...(cfg.ambito ? { Ambito: ambito, Localidad: localidad.trim().slice(0, 80), Modalidad: cfg.modalidad ? modalidad : "" } : {}), Tipo: cfg.tipo, Perfil: perfilElegido() || cfg.perfil || "", Nombre: nombre, Contacto: contacto, Mensaje: mensaje.slice(0, 1200), ...(f ? { Aviso: "Sí · " + VERSION_AVISO, Folio: f, Proyecto: cfg.proyecto || cfg.tipo, Urgente: cfg.urgente ? "Sí" : "", ...(cfg.seccion ? { Seccion: cfg.seccion } : {}), ...(cfg.lado ? { Lado: cfg.lado } : {}), ...(codigoInvitacion() && !cfg.acuse ? { InvitadoPor: codigoInvitacion() } : {}), ...extras } : {}) });
     registrar("form_mini_enviado", { tipo: cfg.tipo });
     setEnviado(true);
     onListo && onListo();
@@ -128,6 +135,26 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
           </div>
         );
       })}
+      {cfg.ambito && (
+        <fieldset className="fm-am" data-testid="fm-ambito">
+          <legend>¿Desde dónde nos escribes?</legend>
+          <AmbitoSelector valor={ambito} onChange={setAmbito} origen="registro" />
+          <div className="fm-c">
+            <label htmlFor={clave + "-loc"}>{ambito === "Local" ? "Tu colonia o municipio" : ambito === "Nacional" ? "Tu ciudad y estado" : "Tu ciudad y país"} (opcional)</label>
+            <input id={clave + "-loc"} type="text" maxLength={80} list={clave + "-locs"} value={localidad} onChange={(e) => setLocalidad(e.target.value)} placeholder={ambito === "Local" ? "Ej. Ecatepec, Jardines de Morelos" : ambito === "Nacional" ? "Ej. Puebla, Puebla" : "Ej. Houston, Estados Unidos"} autoComplete="off" />
+            {ambito === "Local" && <datalist id={clave + "-locs"}>{SUGERENCIAS_LOCALIDAD.map((x) => <option key={x} value={x} />)}</datalist>}
+          </div>
+          {cfg.modalidad && (
+            <div className="fm-c">
+              <label>¿Cómo prefieres que sea? (opcional)</label>
+              <div className="fm-op" role="group" aria-label="Modalidad">
+                {MODALIDADES.map((o) => <button key={o} type="button" aria-pressed={modalidad === o} className={modalidad === o ? "on" : ""} onClick={() => setModalidad(modalidad === o ? "" : o)} data-testid={"fm-mod-" + o}>{o}</button>)}
+              </div>
+            </div>
+          )}
+          {ambito !== "Local" && <small className="fm-am-n" data-testid="fm-am-nota">Escribe tu WhatsApp con lada o código de país (ej. 52 55… o 1 713…). Te orientamos y vinculamos en línea; no prometemos cobertura presencial fuera de la zona.</small>}
+        </fieldset>
+      )}
       <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={(e) => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {cfg.folio && (
         <label className="fm-ac">
@@ -167,5 +194,6 @@ const CSS = `
 .fm-w.fm-f{background:#fff;color:#128c7e;border:2px solid #128c7e}.fm-24{background:#fff;border-radius:10px;padding:8px 10px}
 .fm-ac{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;line-height:1.35;background:#fff;border:2px solid #d8d2bd;border-radius:12px;padding:8px 10px}.fm-ac input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:#0e7c4f}.fm-ac button{border:0;background:none;padding:0;font:inherit;font-weight:900;color:#128c7e;text-decoration:underline;cursor:pointer}
 .fm-d{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.fm-d small{font-size:12px;font-weight:700;color:#5b6b62}
+.fm-am{border:2px solid #d8d2bd;border-radius:14px;background:#fff;padding:8px 10px 10px;margin:0;display:flex;flex-direction:column;gap:8px}.fm-am legend{font-size:13.5px;font-weight:900;padding:0 4px}.fm-am-n{font-size:12.5px;font-weight:700;color:#4a5b52;line-height:1.35}
 .fm-ok b{font-size:16px}.fm-ok small{font-size:13.5px;font-weight:700;line-height:1.35}
 `;
