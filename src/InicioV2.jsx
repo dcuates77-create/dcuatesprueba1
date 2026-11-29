@@ -6,6 +6,7 @@ import EntradaDcuates, { elegirPuerta, abrirVentanaEntrada, abrirTour } from "./
 import { BandaImpacto, TABS } from "./BloqueCentral.jsx";
 import { Hoja, Atajos, BloqueLado, CSS as CSS_VI } from "./InicioNuevo.jsx";
 import PieSeccion from "./PieSeccion.jsx";
+import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
 import { proximos, fechaLinda } from "./utilidades/calendario.js";
 import { agendaDesdeZona } from "./datos/zona.js";
@@ -449,6 +450,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Atajos />
       <div id="vi-resultados" />
       {variante === "2" && registra}
+      <VidaDcuates />
       <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
         <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
           <span className="v2-pg-e" aria-hidden="true">🏪</span>
