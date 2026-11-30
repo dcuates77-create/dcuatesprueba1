@@ -7,6 +7,10 @@
 //           {aliados:1} · {chat:"mensaje"} WhatsApp a DCUATES · {wa:"mensaje"} compartir · {scroll:"id"}
 // sensible:true → no se recuerda la elección ni se registra nada (privacidad).
 // =========================================================================
+// e106b — textos que explican cada bloque al abrir un perfil (editables aquí).
+export const TEXTO_CON = "Con DCUATES todos ganamos: puedes compartir, ofrecer o pedir lo que necesitas. Elige una opción:";
+export const TEXTO_OPCIONES = "Elige qué quieres hacer hoy:";
+export const TEXTO_CAMINO = "Estos son los cuatro pasos para empezar según lo que elegiste. Toca el que quieras:";
 const INV = "¡Hola! Te comparto DCUATES, una comunidad de apoyo mutuo con libros, asesorías, mascotas, cupones y más: dcuates.com 💛";
 const DES = (t, d) => ["🚧", t, d];
 const MAS = { chat: "¡Hola DCUATES! Me gustaría participar o proponer algo para esta idea en desarrollo: ___" };

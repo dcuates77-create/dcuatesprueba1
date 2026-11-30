@@ -241,3 +241,21 @@ export const CIERRE = {
   p: "Puedes llegar por lo que necesitas, por lo que tienes para compartir o por lo que deseas construir. Lo importante es descubrir las posibilidades que podemos generar juntos.",
   fin: "Una comunidad donde todos podemos necesitar, recibir, aportar, apoyar y desarrollarnos."
 };
+
+// e106b — MENÚ NUEVO de «¿Qué es DCUATES?»: 1) CONOCE PASO A PASO (los 8 apartados) · 2) lo que encuentras en MI CAMINO · SOLICITAR · SUMAR · 3) la entrada (los perfiles).
+export const MENU_NUEVO = [
+  { v: "pasos", n: "01", e: "🧭", c: "#0E7C86", t: "CONOCE DCUATES PASO A PASO", l: "Qué es, nuestra visión, el camino CUATES y cómo participar (8 apartados)" },
+  { v: "mc", n: "02", e: "💡", c: "#B85400", t: "¿QUÉ ENCUENTRAS EN MI CAMINO · SOLICITAR · SUMAR?", l: "Cómo funciona y cómo se relaciona con todos los proyectos" },
+  { v: "puertas", n: "03", e: "🚪", c: "#1F65A8", t: "MI CAMINO · SOLICITAR · SUMAR", l: "Elige tu perfil y te guiamos paso a paso" }
+];
+export const MC = {
+  lead: "Es la entrada a DCUATES hecha a tu medida: eliges quién eres hoy y te guiamos paso a paso, sin formularios largos.",
+  tres: [
+    { k: "camino", e: "🧭", c: "#1F65A8", t: "MI CAMINO", p: "Eliges tu perfil (vecino, cliente, negocio, organización, joven, familia, adulto mayor, voluntario…). Cada perfil te muestra TU CAMINO en cuatro pasos y todo lo que puedes hacer." },
+    { k: "solicitar", e: "🔎", c: "#0E7C86", t: "SOLICITAR", p: "Si buscas o necesitas algo —productos, servicios, orientación, apoyo— aquí lo encuentras o lo pides. Pedir apoyo no exige dar algo a cambio." },
+    { k: "sumar", e: "🌱", c: "#B85400", t: "SUMAR", p: "Si tienes algo que ofrecer —conocimientos, productos, tiempo, un proyecto— aquí lo compartes y descubres cómo se multiplica." }
+  ],
+  dentro: ["CON DCUATES TODOS GANAMOS: Compartimos, Ofrezco y Necesito.", "Tus dos opciones del perfil (por ejemplo «Necesito algo» o «Quiero sumar»).", "TU CAMINO: cuatro pasos para empezar.", "Más opciones, ideas y proyectos en desarrollo, y WhatsApp si prefieres platicarlo."],
+  proyectos: ["Directorio de negocios y Páginas CUATE", "Lo que compartimos", "Club DCUATES", "Causas y Beneficios", "La Bibliobici y libros", "Ecatepets", "Asesorías", "Alianzas solidarias", "Voluntariado", "Eventos y agenda"],
+  cta: "ENTRAR A MI CAMINO · SOLICITAR · SUMAR"
+};
