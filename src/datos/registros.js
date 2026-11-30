@@ -239,7 +239,7 @@ export const REGISTROS = {
       { k: "cat", pub: "Categoria", etiqueta: "¿Qué es?", tipo: "opciones", opciones: ["Negocio", "Organización", "Persona", "Servicio"], req: true },
       { k: "quien", pub: "Titulo", etiqueta: "¿A quién recomiendas?", ph: "Nombre del negocio, organización o persona", max: 90, req: true },
       { k: "porque", pub: "Texto", etiqueta: "¿Por qué la recomiendas?", tipo: "area", ph: "Cuéntanos tu buena experiencia", max: 300, req: true },
-      { k: "donde", etiqueta: "¿Dónde la encontramos? (colonia o redes)", max: 140 },
+      { k: "donde", etiqueta: "Redes o referencias para encontrarla", max: 140 },
     ], { seccion: "Recomendaciones", wa: "¡Hola DCUATES! Acabo de registrar una recomendación." }),
   // e61 — CLUB DCUATES «Sé NUESTRO CUATE». Queda «En revisión» en «Registros» hasta que escribas «Cuate» en Estado. Sin cobro: solo compromiso.
   club: R("club", "🧡", "Únete al Club DCUATES", "CLB", "Club DCUATES", "Club DCUATES",
@@ -311,12 +311,14 @@ const RELACIONADOS = {
   club: [{ ev: "dcuates:club-info", e: "🧡", t: "Ver qué incluye el Club" }, "pagina", "ofrezco", "necesito", "invitar"]
 };
 // e105 — ÁMBITO (Local · Nacional · Internacional): todos los registros con folio lo piden, salvo los que no tienen sentido fuera de la zona o son solo de difusión.
-const SIN_AMBITO = ["gratitud", "invitar", "difusion", "recomendar", "horario", "clave", "reto", "regalo", "retovisitas"];
+const SIN_AMBITO = ["gratitud", "horario", "clave", "reto", "regalo", "retovisitas"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
 // MODALIDAD (Presencial / En línea / Cualquiera): solo donde la persona pide o ofrece algo concreto.
 const CON_MODALIDAD = ["ofrezco", "necesito", "solicitud", "interesa", "voluntario", "asesorias", "asesor", "iniciativa", "alianza", "aportacion", "puerta-participar", "libros"];
 Object.keys(REGISTROS).forEach((id) => {
   const r = REGISTROS[id];
   r.ambito = !SIN_AMBITO.includes(id);
+  if (r.ambito) r.campos = r.campos.filter((c) => c.k !== "zona"); // e106a: la colonia/localidad se pide una sola vez, junto al ámbito
+  if (id === "recomendar") r.ambitoDe = "lo que recomiendas";
   r.modalidad = CON_MODALIDAD.includes(id);
   if (CON_EVIDENCIA.includes(id) && !r.campos.some((c) => c.k === "evid")) {
     const i = r.campos.findIndex((c) => c.k === "perm");
