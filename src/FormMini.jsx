@@ -12,7 +12,7 @@ import { guardarEnHoja, registrar } from "./analitica.js";
 import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from "./datos/config.js";
 import { abrirLegal } from "./componentes/legal.jsx";
 import AmbitoSelector from "./AmbitoSelector.jsx"; // e105
-import { ambitoActual, localidadGuardada, guardarLocalidad, MODALIDADES, SUGERENCIAS_LOCALIDAD } from "./utilidades/ambito.js";
+import { ambitoGuardado, guardarAmbitoForm, localidadGuardada, guardarLocalidad, MODALIDADES, SUGERENCIAS_LOCALIDAD } from "./utilidades/ambito.js";
 
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const nuevoFolio = (pref) => {
@@ -30,7 +30,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   const [enviado, setEnviado] = useState(false);
   const [folio, setFolio] = useState("");
   const [trampa, setTrampa] = useState("");
-  const [ambito, setAmbito] = useState(ambitoActual); // e105: ámbito, localidad y modalidad (solo registros con cfg.ambito)
+  const [ambito, setAmbito] = useState(ambitoGuardado); // e105b: ámbito (Local/Nacional/Internacional o «» = sin indicar), localidad y modalidad (solo registros con cfg.ambito)
   const [localidad, setLocalidad] = useState(localidadGuardada);
   const [modalidad, setModalidad] = useState("");
   const [acepto, setAcepto] = useState(false); // e59: casilla del Aviso de Privacidad (solo registros con folio)
@@ -46,7 +46,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
       else if (c.campo === "Contacto") contacto = val;
       else partes.push(`${c.etiqueta.replace(/[¿?:]/g, "").trim()}: ${val}`);
     });
-    if (cfg.ambito) partes.push(`Ámbito: ${ambito}${localidad.trim() ? " · " + localidad.trim() : ""}${cfg.modalidad && modalidad ? " · " + modalidad : ""}`);
+    if (cfg.ambito && (ambito || localidad.trim() || (cfg.modalidad && modalidad))) partes.push(`Ámbito: ${ambito || "sin indicar"}${localidad.trim() ? " · " + localidad.trim() : ""}${cfg.modalidad && modalidad ? " · " + modalidad : ""}`);
     return { nombre, contacto, extras, mensaje: partes.join(" | ") };
   };
   const perfilElegido = () => { const c = cfg.campos.find((x) => x.perfilDe); return c ? String(v[c.k] || "").trim() : ""; }; // e61: la modalidad del Club va a la columna «Perfil»
@@ -138,9 +138,9 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
       {cfg.ambito && (
         <fieldset className="fm-am" data-testid="fm-ambito">
           <legend>¿Desde dónde nos escribes?</legend>
-          <AmbitoSelector valor={ambito} onChange={setAmbito} origen="registro" />
+          <AmbitoSelector valor={ambito} onChange={(k) => { const n = k === ambito ? "" : k; setAmbito(n); guardarAmbitoForm(n); }} prefijo="ambito" etiqueta="Ámbito" />
           <div className="fm-c">
-            <label htmlFor={clave + "-loc"}>{ambito === "Local" ? "Tu colonia o municipio" : ambito === "Nacional" ? "Tu ciudad y estado" : "Tu ciudad y país"} (opcional)</label>
+            <label htmlFor={clave + "-loc"}>{ambito === "Local" ? "Tu colonia o municipio" : ambito === "Nacional" ? "Tu ciudad y estado" : ambito === "Internacional" ? "Tu ciudad y país" : "Tu localidad"} (opcional)</label>
             <input id={clave + "-loc"} type="text" maxLength={80} list={clave + "-locs"} value={localidad} onChange={(e) => setLocalidad(e.target.value)} placeholder={ambito === "Local" ? "Ej. Ecatepec, Jardines de Morelos" : ambito === "Nacional" ? "Ej. Puebla, Puebla" : "Ej. Houston, Estados Unidos"} autoComplete="off" />
             {ambito === "Local" && <datalist id={clave + "-locs"}>{SUGERENCIAS_LOCALIDAD.map((x) => <option key={x} value={x} />)}</datalist>}
           </div>
@@ -152,7 +152,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
               </div>
             </div>
           )}
-          {ambito !== "Local" && <small className="fm-am-n" data-testid="fm-am-nota">Escribe tu WhatsApp con lada o código de país (ej. 52 55… o 1 713…). Te orientamos y vinculamos en línea; no prometemos cobertura presencial fuera de la zona.</small>}
+          {ambito === "Internacional" && <small className="fm-am-n" data-testid="fm-am-nota">Escribe tu WhatsApp con lada o código de país (ej. 52 55… o 1 713…). Te orientamos y vinculamos en línea; no prometemos cobertura presencial fuera de la zona.</small>}
         </fieldset>
       )}
       <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={(e) => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />

@@ -2,7 +2,8 @@
 // Nivel 1: ventana de menú (botones con leyenda, estilo EXPLORA). Nivel 2: pantallas con vista (logo con D naranja, foto, tarjetas).
 // Todo el texto vive en src/datos/queEsDcuates.js. Fotos: public/images/que-es/<clave>.webp (reemplazables).
 import PieSeccion from "./PieSeccion.jsx";
-import { AMBITOS, ambitoPorClave, elegirAmbito, omitirAmbito, yaVioAmbito, useAmbito, POSIBILIDADES, NOTA_COBERTURA } from "./utilidades/ambito.js"; // e105
+import AmbitoSelector from "./AmbitoSelector.jsx"; // e105b
+import { AMBITOS, TODOS, ambitoPorClave, elegirAmbitoPuerta, useAmbitoPuerta, POSIBILIDADES, NOTA_COBERTURA, SOLO_LOCAL } from "./utilidades/ambito.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -23,11 +24,13 @@ const HASH = "#que-es-dcuates";
 // e89: cada pantalla tiene su enlace: #que-es-dcuates (menú) · #que-es-p1 · #que-es-a3 …
 const vistaDeHash = () => {
   if (typeof window === "undefined") return null;
-  const m = window.location.hash.match(/^#que-es-(dcuates|p1|p2|a[1-8])$/);
-  return m ? (m[1] === "dcuates" ? "menu" : m[1]) : null;
+  const m = window.location.hash.match(/^#que-es-(dcuates|p1|p2|a[1-8])(?:-(local|nacional|internacional|todos))?$/);
+  if (!m) return null;
+  if (m[2] && (m[1] === "p1" || m[1] === "p2")) { const k = AMBITOS.concat([TODOS]).find((a) => a.k.toLowerCase() === m[2]); if (k) elegirAmbitoPuerta(Number(m[1][1]), k.k, "enlace"); } // e105b: enlace con ámbito
+  return m[1] === "dcuates" ? "menu" : m[1];
 };
 const sinAc = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const VISTAS = ["menu", "ambito", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+const VISTAS = ["menu", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
 
 function Hero({ h, c, e, t, sub, children }) {
   const [ok, setOk] = useState(!!h);
@@ -70,12 +73,12 @@ export default function QueEsDcuates() {
   const [masAt, setMasAt] = useState({});
   const [mas, setMas] = useState(null);
   const p2 = useRef(null);
-  const amb = useAmbito(); // e105
+  const amb1 = useAmbitoPuerta(1), amb2 = useAmbitoPuerta(2); // e105b: ámbito de cada puerta
   useEffect(() => {
     const quitar = () => { try { history.replaceState(history.state, "", window.location.pathname + window.location.search); } catch (x) { /* sin historial */ } };
     if (vistaDeHash()) quitar();
     const al = () => { const v = vistaDeHash(); if (v) { setVista(v); setAbierto(true); quitar(); } };
-    const ev = (e) => { const v = VISTAS.includes(e.detail) ? e.detail : "menu"; setVista(v === "menu" && !yaVioAmbito() ? "ambito" : v); setAbierto(true); }; // e105: la primera vez se elige el ámbito
+    const ev = (e) => { setVista(VISTAS.includes(e.detail) ? e.detail : "menu"); setAbierto(true); };
     window.addEventListener("hashchange", al);
     window.addEventListener("dcuates:que-es", ev);
     return () => { window.removeEventListener("hashchange", al); window.removeEventListener("dcuates:que-es", ev); };
@@ -84,12 +87,12 @@ export default function QueEsDcuates() {
   // e93: dentro de una opción (Quiero buscar, Descubre…) «Atrás» regresa al MENÚ de «¿Qué es DCUATES?» (se vuelve a armar la entrada del historial); en el menú, cierra.
   const vistaRef = useRef(vista); vistaRef.current = vista;
   const alAtras = () => {
-    if (vistaRef.current === "menu" || vistaRef.current === "ambito") { cerrar(); return; }
+    if (vistaRef.current === "menu") { cerrar(); return; }
     setMas(null); setVista("menu"); setAbierto(false); setTimeout(() => setAbierto(true), 0);
   };
   const oculta = useAtras(abierto, alAtras, { hub: true });
   const ocultaMas = useAtras(!!mas, () => setMas(null));
-  const salirVista = () => { if (vista === "menu" || vista === "ambito") cerrar(); else { setMas(null); setVista("menu"); } };
+  const salirVista = () => { if (vista === "menu") cerrar(); else { setMas(null); setVista("menu"); } };
   useEffect(() => { if (abierto) registrar("que_es_abrir"); }, [abierto]);
   useEffect(() => { if (abierto) registrar("que_es_vista", { v: vista }); }, [abierto, vista]);
   useEffect(() => { if (abierto) { const el = document.querySelector(".qe-cuerpo"); if (el) el.scrollTop = 0; } }, [vista, abierto]);
@@ -127,14 +130,26 @@ export default function QueEsDcuates() {
       <button type="button" className="qe-nav qe-nav-c" onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
     </div>
   );
-  const Puerta = ({ d, atajos, extra, id, accCta, pos, children }) => (
+  const Puerta = ({ d, atajos, extra, id, accCta, pos, amb, children }) => (
     <>
       <Hero h={d.h} c={d.c} e={d.e}><span className="qe-hero-n" style={{ background: d.c }}>PUERTA {d.n}</span><h2>{d.t}</h2></Hero>
       <section className="qe-puerta" style={{ borderColor: d.c, background: d.f }} data-testid={id}>
         <p className="qe-p-lema">{d.lema}</p>
         <div className="qe-pos" style={{ borderColor: d.c }} data-testid={id + "-ambito"}>
-          <div className="qe-pos-h"><span aria-hidden="true">{ambitoPorClave(amb).e}</span><span>Qué puedes hacer en <b>{ambitoPorClave(amb).t}</b></span><button type="button" style={{ color: d.c }} onClick={() => ir("ambito")} data-testid={id + "-cambiar"}>Cambiar</button></div>
-          <ul>{POSIBILIDADES.filter((x) => x.p === pos).map((x) => <li key={x.t}><b>{x.t}</b><span>{x[amb]}</span></li>)}</ul>
+          <p className="qe-pos-q">¿En qué ámbito?</p>
+          <AmbitoSelector valor={amb} conTodos onChange={(k) => elegirAmbitoPuerta(pos, k, "puerta")} prefijo={id + "-amb"} etiqueta="Ámbito" />
+          {amb !== "Todos" ? (
+            <>
+              <div className="qe-pos-e" style={{ background: ambitoPorClave(amb).f, color: ambitoPorClave(amb).c }} data-testid={id + "-amb-enc"}><b>{ambitoPorClave(amb).e} {ambitoPorClave(amb).t} · {ambitoPorClave(amb).h}</b><span>{ambitoPorClave(amb).d}</span><em>{ambitoPorClave(amb).tag}</em></div>
+              <ul data-testid={id + "-amb-lista"}>{POSIBILIDADES.filter((x) => x.p === pos).map((x) => <li key={x.t}><b>{x.t}</b><span>{x[amb]}</span></li>)}</ul>
+            </>
+          ) : (
+            <div className="qe-pos-t" data-testid={id + "-amb-todos"}>
+              {POSIBILIDADES.filter((x) => x.p === pos).map((x) => (
+                <div key={x.t}><b>{x.t}</b>{AMBITOS.map((a) => <span key={a.k}><i aria-hidden="true">{a.e}</i><u style={{ color: a.c }}>{a.k}</u> {x[a.k]}</span>)}</div>
+              ))}
+            </div>
+          )}
           <small>{NOTA_COBERTURA}</small>
         </div>
         <ul className="qe-p-ej">{d.ejemplos.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -142,7 +157,7 @@ export default function QueEsDcuates() {
         <p className="qe-p-nota">{d.nota}</p>
         {d.apoyo && <p className="qe-p-nota">{d.apoyo}</p>}
         <button type="button" className="qe-p-cta" style={{ background: d.c }} onClick={() => ejecutar(accCta)} data-testid={id + "-cta"}>{d.cta} ›</button>
-        <div className="qe-atajos">{atajos.map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc}><span aria-hidden="true">{a.e}</span> {a.t}</button>)}</div>
+        <div className="qe-atajos">{atajos.filter((a) => amb === "Local" || amb === "Todos" || !SOLO_LOCAL.includes(a.acc)).map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc}><span aria-hidden="true">{a.e}</span> {a.t}</button>)}</div>
         {extra && (
           <>
             {masAt[id] && <div className="qe-atajos" data-testid={id + "-mas"}>{extra.map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc + "-x"}><span aria-hidden="true">{a.e}</span> {a.t}</button>)}</div>}
@@ -175,7 +190,7 @@ export default function QueEsDcuates() {
   let cuerpo = null;
   if (vista === "p1") {
     cuerpo = (
-      <Puerta d={PUERTA1} atajos={ATAJOS1} extra={ATAJOS1_MAS} id="qe-puerta1" accCta="tablon" pos={1}>
+      <Puerta d={PUERTA1} atajos={ATAJOS1} extra={ATAJOS1_MAS} id="qe-puerta1" accCta="tablon" pos={1} amb={amb1}>
         <div className="qe-puente" data-testid="qe-puente">
           <div className="qe-puente-l" aria-hidden="true">⌄</div>
           <h3>{PUENTE.t}</h3>
@@ -188,7 +203,7 @@ export default function QueEsDcuates() {
     );
   } else if (vista === "p2") {
     cuerpo = (
-      <Puerta d={PUERTA2} atajos={ATAJOS2} extra={ATAJOS2_MAS} id="qe-puerta2" accCta="participar" pos={2}>
+      <Puerta d={PUERTA2} atajos={ATAJOS2} extra={ATAJOS2_MAS} id="qe-puerta2" accCta="participar" pos={2} amb={amb2}>
         <div className="qe-ambas" data-testid="qe-ambas"><b>{AMBAS.t}</b><span>{AMBAS.p}</span>
           <button type="button" className="qe-nav" onClick={() => ir("p1")} data-testid="qe-a-p1">‹ Ver la Puerta 01: Quiero buscar / solicitar</button></div>
         <div className="qe-frase qe-frase-g" data-testid="qe-rectora">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
@@ -304,27 +319,9 @@ export default function QueEsDcuates() {
     { v: "p2", t: PUERTA2.t, l: PUERTA2.l, e: PUERTA2.e, c: PUERTA2.c, n: "02" }
   ];
   return createPortal(
-    <div className={"qe-ov" + (vista === "menu" || vista === "ambito" ? " qe-ov-m" : "")} role="dialog" aria-modal="true" aria-label="¿Qué es DCUATES?" style={oculta && !mas ? { display: "none" } : undefined} data-testid="qe-overlay" onClick={(e) => { if ((vista === "menu" || vista === "ambito") && e.target === e.currentTarget) cerrar(); }}>
+    <div className={"qe-ov" + (vista === "menu" ? " qe-ov-m" : "")} role="dialog" aria-modal="true" aria-label="¿Qué es DCUATES?" style={oculta && !mas ? { display: "none" } : undefined} data-testid="qe-overlay" onClick={(e) => { if (vista === "menu" && e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
-      {vista === "ambito" ? (
-        <div className="qe-caja" data-testid="qe-ambito">
-          <div className="qe-cab"><LogoDcuates alto={36} /><span className="qe-cab-s" /><button type="button" className="qe-x qe-x-l" onClick={cerrar} aria-label="Cerrar" data-testid="qe-ambito-cerrar">✕</button></div>
-          <h2 className="qe-m-t">DCUATES EN RED</h2>
-          <p className="qe-m-s"><b>¡Conectamos desde donde estés!</b></p>
-          <p className="qe-m-p" style={{ fontSize: 14, fontWeight: 700 }}>Elige tu ámbito de conexión y descubre todo lo que podemos hacer juntos.</p>
-          <div className="qe-amb" role="radiogroup" aria-label="Ámbito de conexión">
-            {AMBITOS.map((a) => (
-              <button key={a.k} type="button" role="radio" aria-checked={amb === a.k && yaVioAmbito()} className={"qe-amb-c" + (amb === a.k && yaVioAmbito() ? " on" : "")} style={{ borderColor: a.c, background: a.f }} data-testid={"qe-amb-" + a.k}
-                onClick={() => { elegirAmbito(a.k, "que-es"); ir("menu"); }}>
-                <span className="qe-amb-t" style={{ color: a.c }}><i aria-hidden="true">{a.e}</i>{a.n}. {a.t}</span>
-                <b>{a.h}</b><span className="qe-amb-d">{a.d}</span><em style={{ color: a.c, borderColor: a.c }}>{a.tag}</em>
-              </button>
-            ))}
-          </div>
-          <p className="qe-amb-n">Puedes conectar con otros ámbitos aunque no correspondan a tu lugar de residencia.</p>
-          <button type="button" className="qe-nav qe-nav-c" style={{ width: "100%" }} onClick={() => { omitirAmbito(); ir("menu"); }} data-testid="qe-amb-omitir">Seguir sin elegir por ahora ›</button>
-        </div>
-      ) : vista === "menu" ? (
+      {vista === "menu" ? (
         <div className="qe-caja" data-testid="qe-menu">
           <div className="qe-cab"><LogoDcuates alto={36} /><span className="qe-cab-s" /><BotonCompartir hash="que-es-dcuates" titulo="¿Qué es DCUATES?" texto="Conoce DCUATES: una comunidad donde todos tenemos algo que buscar, ofrecer y compartir" variante="circulo" /><button type="button" className="qe-x" onClick={cerrar} aria-label="Cerrar" data-testid="qe-cerrar">✕</button></div>
           <h2 className="qe-m-t">¿QUÉ ES <i>D</i>CUATES?</h2>
@@ -345,10 +342,7 @@ export default function QueEsDcuates() {
               <span aria-hidden="true">{sugerida.e}</span><span>Elegiste «{sugerida.p}». Te sugerimos empezar por <b>{sugerida.t}</b></span><em>›</em>
             </button>
           )}
-          <button type="button" className="qe-amc" style={{ borderColor: ambitoPorClave(amb).c, color: ambitoPorClave(amb).c }} onClick={() => ir("ambito")} data-testid="qe-ambito-chip">
-            <span aria-hidden="true">{ambitoPorClave(amb).e}</span><span>Tu ámbito: <b>{ambitoPorClave(amb).t}</b> · {ambitoPorClave(amb).h}</span><em>Cambiar ›</em>
-          </button>
-          <div className="qe-g">Elige por dónde empezar</div>
+          <div className="qe-g">¿Qué quieres hacer?</div>
           <div className="qe-col">
             {MENU1.map((m) => (
               <button key={m.v} type="button" style={{ background: m.c }} onClick={() => ir(m.v)} data-testid={"qe-m-" + m.v}>
@@ -375,7 +369,7 @@ export default function QueEsDcuates() {
             <button type="button" className="qe-x qe-x-l" onClick={() => ir("menu")} aria-label="Volver al menú" data-testid="qe-atras">‹</button>
             <LogoDcuates alto={32} />
             <span className="qe-cab-s" />
-            <BotonCompartir key={vista} hash={"que-es-" + vista} variante="circulo" titulo={`${A ? A.t : vista === "p1" ? PUERTA1.t : PUERTA2.t} — ¿Qué es DCUATES?`} texto="Conoce DCUATES: una comunidad donde todos tenemos algo que buscar, ofrecer y compartir" />
+            <BotonCompartir key={vista + amb1 + amb2} hash={"que-es-" + vista + ((vista === "p1" && amb1 !== "Todos") ? "-" + amb1.toLowerCase() : (vista === "p2" && amb2 !== "Todos") ? "-" + amb2.toLowerCase() : "")} variante="circulo" titulo={`${A ? A.t : vista === "p1" ? PUERTA1.t : PUERTA2.t} — ¿Qué es DCUATES?`} texto="Conoce DCUATES: una comunidad donde todos tenemos algo que buscar, ofrecer y compartir" />
             <button type="button" className="qe-x qe-x-l" onClick={salirVista} aria-label="Cerrar y volver al menú" data-testid="qe-cerrar">✕</button>
           </header>
           {nAp > 0 && (
@@ -405,16 +399,11 @@ export default function QueEsDcuates() {
 }
 
 const CSS = `
-.qe-amb{display:flex;flex-direction:column;gap:10px;margin:10px 0}
-.qe-amb-c{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:2px solid;border-radius:16px;font:inherit;color:#0f2d1e;cursor:pointer;min-height:48px}
-.qe-amb-c.on{box-shadow:0 0 0 3px #0f2d1e inset}.qe-amb-t{font-size:13.5px;font-weight:900;letter-spacing:.3px;display:flex;align-items:center;gap:6px}.qe-amb-t i{font-style:normal;font-size:18px}
-.qe-amb-c b{font-size:18px;font-weight:900;line-height:1.15}.qe-amb-d{font-size:13.5px;font-weight:700;color:#3f4f46;line-height:1.35}
-.qe-amb-c em{font-style:normal;font-size:11.5px;font-weight:900;letter-spacing:.4px;border:1.5px solid;border-radius:999px;padding:2px 9px;background:#fff;margin-top:3px}
-.qe-amb-n{margin:4px 0 10px;text-align:center;font-size:13px;font-weight:700;color:#4a5b52;line-height:1.35}
-.qe-amc{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:8px 12px;border:2px solid;border-radius:14px;background:#fff;font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;min-height:46px}.qe-amc span:nth-child(2){flex:1;min-width:0;color:#0f2d1e}.qe-amc em{font-style:normal;font-weight:900;font-size:12.5px}
-.qe-pos{margin:8px 14px 6px;padding:10px 12px;border:2px solid;border-radius:14px;background:#fff}
-.qe-pos-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:6px}.qe-pos-h span:nth-child(2){flex:1}.qe-pos-h button{border:0;background:none;font:inherit;font-weight:900;font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}
+.qe-pos{margin:8px 14px 6px;padding:10px 12px;border:2px solid;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.qe-pos-q{margin:0;font-size:13.5px;font-weight:900}
+.qe-pos-e{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px}.qe-pos-e b{font-size:14.5px;font-weight:900;line-height:1.2}.qe-pos-e span{font-size:13px;font-weight:700;color:#3f4f46;line-height:1.35}.qe-pos-e em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.4px;border:1.5px solid currentColor;border-radius:999px;padding:1px 8px;background:#fff;margin-top:3px}
 .qe-pos ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.qe-pos li{display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.3}.qe-pos li b{font-weight:900}.qe-pos li span{font-weight:700;color:#3f4f46}
+.qe-pos-t{display:flex;flex-direction:column;gap:8px}.qe-pos-t>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:#F3F0E4;font-size:13px;line-height:1.3}.qe-pos-t b{font-size:13.5px;font-weight:900}.qe-pos-t span{font-weight:700;color:#3f4f46}.qe-pos-t i{font-style:normal;margin-right:3px}.qe-pos-t u{text-decoration:none;font-weight:900}
 .qe-pos small{display:block;margin-top:8px;font-size:12px;font-weight:700;color:#5b6b62;line-height:1.35}
 .qe-ov{position:fixed;inset:0;z-index:97;background:#FBF6EC;display:flex;flex-direction:column;font-family:inherit;color:#2b2b2b}
 .qe-ov-m{background:rgba(15,25,20,.65);align-items:center;justify-content:flex-end}
