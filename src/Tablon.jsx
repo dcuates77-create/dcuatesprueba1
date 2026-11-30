@@ -90,8 +90,6 @@ export default function Tablon() {
         </div>
         <p className="tb-i">Cosas, servicios, ayuda, adopciones y libros que alguien de la comunidad ofrece o necesita. Nadie publica su nombre ni su teléfono: DCUATES hace la conexión.</p>
         <div className="tb-acc">
-          <button type="button" onClick={ofrecer}>🎁 OFREZCO algo</button>
-          <button type="button" onClick={necesitar}>🙏 NECESITO algo</button>
           <button type="button" className="tb-cb" data-testid="tb-btn-catalogo" onClick={() => setFiltro("Otros")}>🗂️ CATÁLOGO CUATES<small>Todo lo que DCUATES comparte</small></button>
           <button type="button" className="tb-eb" data-testid="tb-btn-emprendimientos" onClick={() => setFiltro("Emprendimientos")}>🏪 EMPRENDIMIENTOS CUATE<small>Emprendimientos de la comunidad</small></button>
           <button type="button" className="tb-rec" onClick={() => abrirRegistroPrevio("recomendar")}>⭐ RECOMIENDO a alguien (pública o privada)</button>

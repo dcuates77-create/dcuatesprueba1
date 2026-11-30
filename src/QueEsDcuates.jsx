@@ -2,8 +2,8 @@
 // Nivel 1: ventana de menú (botones con leyenda, estilo EXPLORA). Nivel 2: pantallas con vista (logo con D naranja, foto, tarjetas).
 // Todo el texto vive en src/datos/queEsDcuates.js. Fotos: public/images/que-es/<clave>.webp (reemplazables).
 import PieSeccion from "./PieSeccion.jsx";
-import AmbitoSelector from "./AmbitoSelector.jsx"; // e105b
-import { AMBITOS, TODOS, ambitoPorClave, elegirAmbitoPuerta, useAmbitoPuerta, POSIBILIDADES, NOTA_COBERTURA, SOLO_LOCAL } from "./utilidades/ambito.js";
+import AmbitoAyuda from "./AmbitoAyuda.jsx"; // e106a
+import { AMBITOS, POSIBILIDADES, NOTA_COBERTURA, SOLO_LOCAL } from "./utilidades/ambito.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -17,20 +17,19 @@ import { ejecutar as ejecutarAccion } from "./datos/secciones.js";
 import { expandirBusqueda } from "./datos/sinonimos.js";
 import { puertaPorId } from "./datos/puertas.js";
 import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
-import { FRASES, APARTADOS, VISION, ACCIONES, FUNDAMENTOS, RELACION, IDENTIDAD, MOTIVOS, DIMENSIONES, FORMAS, FUTURO, PUERTA1, ATAJOS1, PUENTE, PUERTA2, ATAJOS2, ATAJOS1_MAS, ATAJOS2_MAS, PUERTA_A_ENTRADA, CLAVES_BUSCADOR, AMBAS, CULTIVAR, TEJER, CULTIVAR_TEJER_NOTA, CADENA, CIERRE, POR_QUE, ACCIONES_PASO } from "./datos/queEsDcuates.js";
+import { MENU_NUEVO, MC, FRASES, APARTADOS, VISION, ACCIONES, FUNDAMENTOS, RELACION, IDENTIDAD, MOTIVOS, DIMENSIONES, FORMAS, FUTURO, PUERTA1, ATAJOS1, PUENTE, PUERTA2, ATAJOS2, ATAJOS1_MAS, ATAJOS2_MAS, PUERTA_A_ENTRADA, CLAVES_BUSCADOR, AMBAS, CULTIVAR, TEJER, CULTIVAR_TEJER_NOTA, CADENA, CIERRE, POR_QUE, ACCIONES_PASO } from "./datos/queEsDcuates.js";
 
 export const abrirQueEs = (v) => window.dispatchEvent(new CustomEvent("dcuates:que-es", { detail: typeof v === "string" ? v : "menu" }));
 const HASH = "#que-es-dcuates";
 // e89: cada pantalla tiene su enlace: #que-es-dcuates (menú) · #que-es-p1 · #que-es-a3 …
 const vistaDeHash = () => {
   if (typeof window === "undefined") return null;
-  const m = window.location.hash.match(/^#que-es-(dcuates|p1|p2|a[1-8])(?:-(local|nacional|internacional|todos))?$/);
+  const m = window.location.hash.match(/^#que-es-(dcuates|pasos|mc|p1|p2|a[1-8])(?:-(local|nacional|internacional|todos))?$/);
   if (!m) return null;
-  if (m[2] && (m[1] === "p1" || m[1] === "p2")) { const k = AMBITOS.concat([TODOS]).find((a) => a.k.toLowerCase() === m[2]); if (k) elegirAmbitoPuerta(Number(m[1][1]), k.k, "enlace"); } // e105b: enlace con ámbito
   return m[1] === "dcuates" ? "menu" : m[1];
 };
 const sinAc = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const VISTAS = ["menu", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+const VISTAS = ["menu", "pasos", "mc", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
 
 function Hero({ h, c, e, t, sub, children }) {
   const [ok, setOk] = useState(!!h);
@@ -73,7 +72,6 @@ export default function QueEsDcuates() {
   const [masAt, setMasAt] = useState({});
   const [mas, setMas] = useState(null);
   const p2 = useRef(null);
-  const amb1 = useAmbitoPuerta(1), amb2 = useAmbitoPuerta(2); // e105b: ámbito de cada puerta
   useEffect(() => {
     const quitar = () => { try { history.replaceState(history.state, "", window.location.pathname + window.location.search); } catch (x) { /* sin historial */ } };
     if (vistaDeHash()) quitar();
@@ -130,26 +128,19 @@ export default function QueEsDcuates() {
       <button type="button" className="qe-nav qe-nav-c" onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
     </div>
   );
-  const Puerta = ({ d, atajos, extra, id, accCta, pos, amb, children }) => (
+  const Puerta = ({ d, atajos, extra, id, accCta, pos, children }) => (
     <>
       <Hero h={d.h} c={d.c} e={d.e}><span className="qe-hero-n" style={{ background: d.c }}>PUERTA {d.n}</span><h2>{d.t}</h2></Hero>
       <section className="qe-puerta" style={{ borderColor: d.c, background: d.f }} data-testid={id}>
         <p className="qe-p-lema">{d.lema}</p>
         <div className="qe-pos" style={{ borderColor: d.c }} data-testid={id + "-ambito"}>
-          <p className="qe-pos-q">¿En qué ámbito?</p>
-          <AmbitoSelector valor={amb} conTodos onChange={(k) => elegirAmbitoPuerta(pos, k, "puerta")} prefijo={id + "-amb"} etiqueta="Ámbito" />
-          {amb !== "Todos" ? (
-            <>
-              <div className="qe-pos-e" style={{ background: ambitoPorClave(amb).f, color: ambitoPorClave(amb).c }} data-testid={id + "-amb-enc"}><b>{ambitoPorClave(amb).e} {ambitoPorClave(amb).t} · {ambitoPorClave(amb).h}</b><span>{ambitoPorClave(amb).d}</span><em>{ambitoPorClave(amb).tag}</em></div>
-              <ul data-testid={id + "-amb-lista"}>{POSIBILIDADES.filter((x) => x.p === pos).map((x) => <li key={x.t}><b>{x.t}</b><span>{x[amb]}</span></li>)}</ul>
-            </>
-          ) : (
-            <div className="qe-pos-t" data-testid={id + "-amb-todos"}>
-              {POSIBILIDADES.filter((x) => x.p === pos).map((x) => (
-                <div key={x.t}><b>{x.t}</b>{AMBITOS.map((a) => <span key={a.k}><i aria-hidden="true">{a.e}</i><u style={{ color: a.c }}>{a.k}</u> {x[a.k]}</span>)}</div>
-              ))}
-            </div>
-          )}
+          <p className="qe-pos-q">¿Qué puedes hacer según tu ámbito?</p>
+          <div className="qe-pos-t" data-testid={id + "-amb-todos"}>
+            {POSIBILIDADES.filter((x) => x.p === pos).map((x) => (
+              <div key={x.t}><b>{x.t}</b>{AMBITOS.map((a) => <span key={a.k}><i aria-hidden="true">{a.e}</i><u style={{ color: a.c }}>{a.k}</u> {x[a.k]}</span>)}</div>
+            ))}
+          </div>
+          <AmbitoAyuda />
           <small>{NOTA_COBERTURA}</small>
         </div>
         <ul className="qe-p-ej">{d.ejemplos.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -157,7 +148,7 @@ export default function QueEsDcuates() {
         <p className="qe-p-nota">{d.nota}</p>
         {d.apoyo && <p className="qe-p-nota">{d.apoyo}</p>}
         <button type="button" className="qe-p-cta" style={{ background: d.c }} onClick={() => ejecutar(accCta)} data-testid={id + "-cta"}>{d.cta} ›</button>
-        <div className="qe-atajos">{atajos.filter((a) => amb === "Local" || amb === "Todos" || !SOLO_LOCAL.includes(a.acc)).map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc}><span aria-hidden="true">{a.e}</span> {a.t}</button>)}</div>
+        <div className="qe-atajos">{atajos.map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc}><span aria-hidden="true">{a.e}</span> {a.t}{SOLO_LOCAL.includes(a.acc) ? <small className="qe-loc"> · solo local</small> : null}</button>)}</div>
         {extra && (
           <>
             {masAt[id] && <div className="qe-atajos" data-testid={id + "-mas"}>{extra.map((a) => <button key={a.t} type="button" style={{ borderColor: d.c, color: d.c }} onClick={() => ejecutar(a.acc)} data-testid={"qe-atajo-" + a.acc + "-x"}><span aria-hidden="true">{a.e}</span> {a.t}</button>)}</div>}
@@ -171,6 +162,7 @@ export default function QueEsDcuates() {
 
   // Buscador (e89): palabras escritas + sinónimos del sitio; busca en los títulos, textos cortos y palabras clave de cada pantalla.
   const indice = [
+    { v: "mc", t: "MI CAMINO · SOLICITAR · SUMAR", e: "🚪", d: "Elige tu perfil y entra paso a paso", x: "mi camino solicitar sumar puertas perfil vecino cliente negocio joven familia proyectos como funciona" },
     ...[PUERTA1, PUERTA2].map((d, i) => ({ v: "p" + (i + 1), t: d.t, e: d.e, d: d.l, x: [d.t, d.l, d.lema, (d.ejemplos || []).join(" "), CLAVES_BUSCADOR["p" + (i + 1)]].join(" ") })),
     ...APARTADOS.map((a) => ({ v: "a" + a.n, t: a.t, e: a.e, d: "Paso " + a.n + " de 8", x: [a.t, a.l, CLAVES_BUSCADOR["a" + a.n]].join(" ") })),
     ...[[ACCIONES, "a3"], [FUNDAMENTOS, "a4"], [IDENTIDAD, "a5"], [DIMENSIONES, "a6"], [FORMAS, "a7"]].flatMap(([lista, v]) => lista.map((it) => ({ v, t: it.t || it.v, e: it.e, d: it.corto, x: [it.t, it.v, it.corto].join(" ") })))
@@ -190,7 +182,7 @@ export default function QueEsDcuates() {
   let cuerpo = null;
   if (vista === "p1") {
     cuerpo = (
-      <Puerta d={PUERTA1} atajos={ATAJOS1} extra={ATAJOS1_MAS} id="qe-puerta1" accCta="tablon" pos={1} amb={amb1}>
+      <Puerta d={PUERTA1} atajos={ATAJOS1} extra={ATAJOS1_MAS} id="qe-puerta1" accCta="tablon" pos={1}>
         <div className="qe-puente" data-testid="qe-puente">
           <div className="qe-puente-l" aria-hidden="true">⌄</div>
           <h3>{PUENTE.t}</h3>
@@ -203,12 +195,50 @@ export default function QueEsDcuates() {
     );
   } else if (vista === "p2") {
     cuerpo = (
-      <Puerta d={PUERTA2} atajos={ATAJOS2} extra={ATAJOS2_MAS} id="qe-puerta2" accCta="participar" pos={2} amb={amb2}>
+      <Puerta d={PUERTA2} atajos={ATAJOS2} extra={ATAJOS2_MAS} id="qe-puerta2" accCta="participar" pos={2}>
         <div className="qe-ambas" data-testid="qe-ambas"><b>{AMBAS.t}</b><span>{AMBAS.p}</span>
           <button type="button" className="qe-nav" onClick={() => ir("p1")} data-testid="qe-a-p1">‹ Ver la Puerta 01: Quiero buscar / solicitar</button></div>
         <div className="qe-frase qe-frase-g" data-testid="qe-rectora">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </Puerta>
+    );
+  } else if (vista === "pasos") {
+    cuerpo = (
+      <>
+        <Hero h="descubre" c="#0E7C86" e="🧭"><h2>CONOCE DCUATES PASO A PASO</h2><small>8 APARTADOS</small></Hero>
+        <p className="qe-lead">Recorre DCUATES en orden, o entra directo al apartado que más te llame la atención.</p>
+        <div className="qe-col" style={{ padding: "0 14px" }}>
+          {APARTADOS.map((a) => (
+            <button key={a.k} type="button" style={{ background: a.c }} onClick={() => ir("a" + a.n)} data-testid={"qe-ap-" + a.n}>
+              <span className="qe-m-n">{a.n}</span><span className="qe-m-e" aria-hidden="true">{a.e}</span>
+              <span className="qe-m-x"><b>{a.t}</b><small>{a.l}</small></span><em>›</em>
+            </button>
+          ))}
+        </div>
+        <div className="qe-frase qe-frase-g">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
+        <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
+      </>
+    );
+  } else if (vista === "mc") {
+    cuerpo = (
+      <>
+        <Hero h="participa" c="#B85400" e="💡"><h2>MI CAMINO · SOLICITAR · SUMAR</h2><small>LO QUE ENCUENTRAS AHÍ</small></Hero>
+        <p className="qe-lead" data-testid="qe-mc-lead">{MC.lead}</p>
+        <div className="qe-mc" data-testid="qe-mc-tres">
+          {MC.tres.map((x) => <div key={x.k} style={{ borderColor: x.c }}><b style={{ color: x.c }}>{x.e} {x.t}</b><span>{x.p}</span></div>)}
+        </div>
+        <div className="qe-sub">Dentro de cada perfil verás, en este orden</div>
+        <ol className="qe-mc-o" data-testid="qe-mc-dentro">{MC.dentro.map((x) => <li key={x}>{x}</li>)}</ol>
+        <div className="qe-sub">Y se conecta con todos los proyectos</div>
+        <div className="qe-chips" data-testid="qe-mc-proy">{MC.proyectos.map((m) => <span key={m}>{m}</span>)}</div>
+        <div className="qe-mc-l">
+          <button type="button" className="qe-nav" onClick={() => ir("p1")} data-testid="qe-mc-p1">🔎 Más sobre SOLICITAR: {PUERTA1.t} ›</button>
+          <button type="button" className="qe-nav" onClick={() => ir("p2")} data-testid="qe-mc-p2">🌱 Más sobre SUMAR: {PUERTA2.t} ›</button>
+          <AmbitoAyuda />
+        </div>
+        <button type="button" className="qe-p-cta" style={{ background: "#1F65A8", width: "calc(100% - 28px)", margin: "10px 14px" }} onClick={() => ejecutar("puertas")} data-testid="qe-mc-cta">{MC.cta} ›</button>
+        <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
+      </>
     );
   } else if (nAp === 1) {
     cuerpo = (
@@ -314,10 +344,6 @@ export default function QueEsDcuates() {
     );
   }
 
-  const MENU1 = [
-    { v: "p1", t: PUERTA1.t, l: PUERTA1.l, e: PUERTA1.e, c: PUERTA1.c, n: "01" },
-    { v: "p2", t: PUERTA2.t, l: PUERTA2.l, e: PUERTA2.e, c: PUERTA2.c, n: "02" }
-  ];
   return createPortal(
     <div className={"qe-ov" + (vista === "menu" ? " qe-ov-m" : "")} role="dialog" aria-modal="true" aria-label="¿Qué es DCUATES?" style={oculta && !mas ? { display: "none" } : undefined} data-testid="qe-overlay" onClick={(e) => { if (vista === "menu" && e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
@@ -344,19 +370,10 @@ export default function QueEsDcuates() {
           )}
           <div className="qe-g">¿Qué quieres hacer?</div>
           <div className="qe-col">
-            {MENU1.map((m) => (
-              <button key={m.v} type="button" style={{ background: m.c }} onClick={() => ir(m.v)} data-testid={"qe-m-" + m.v}>
+            {MENU_NUEVO.map((m) => (
+              <button key={m.v} type="button" style={{ background: m.c }} onClick={() => (m.v === "puertas" ? ejecutar("puertas") : ir(m.v))} data-testid={"qe-m-" + m.v}>
                 <span className="qe-m-n">{m.n}</span><span className="qe-m-e" aria-hidden="true">{m.e}</span>
                 <span className="qe-m-x"><b>{m.t}</b><small>{m.l}</small></span><em>›</em>
-              </button>
-            ))}
-          </div>
-          <div className="qe-g">Conoce DCUATES paso a paso</div>
-          <div className="qe-col">
-            {APARTADOS.map((a) => (
-              <button key={a.k} type="button" style={{ background: a.c }} onClick={() => ir("a" + a.n)} data-testid={"qe-ap-" + a.n}>
-                <span className="qe-m-n">{a.n}</span><span className="qe-m-e" aria-hidden="true">{a.e}</span>
-                <span className="qe-m-x"><b>{a.t}</b><small>{a.l}</small></span><em>›</em>
               </button>
             ))}
           </div>
@@ -369,7 +386,7 @@ export default function QueEsDcuates() {
             <button type="button" className="qe-x qe-x-l" onClick={() => ir("menu")} aria-label="Volver al menú" data-testid="qe-atras">‹</button>
             <LogoDcuates alto={32} />
             <span className="qe-cab-s" />
-            <BotonCompartir key={vista + amb1 + amb2} hash={"que-es-" + vista + ((vista === "p1" && amb1 !== "Todos") ? "-" + amb1.toLowerCase() : (vista === "p2" && amb2 !== "Todos") ? "-" + amb2.toLowerCase() : "")} variante="circulo" titulo={`${A ? A.t : vista === "p1" ? PUERTA1.t : PUERTA2.t} — ¿Qué es DCUATES?`} texto="Conoce DCUATES: una comunidad donde todos tenemos algo que buscar, ofrecer y compartir" />
+            <BotonCompartir key={vista} hash={"que-es-" + vista} variante="circulo" titulo={`${A ? A.t : vista === "p1" ? PUERTA1.t : PUERTA2.t} — ¿Qué es DCUATES?`} texto="Conoce DCUATES: una comunidad donde todos tenemos algo que buscar, ofrecer y compartir" />
             <button type="button" className="qe-x qe-x-l" onClick={salirVista} aria-label="Cerrar y volver al menú" data-testid="qe-cerrar">✕</button>
           </header>
           {nAp > 0 && (
@@ -423,6 +440,7 @@ const CSS = `
 .qe-sug{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;background:#FFF7E0;border:2px dashed #E8731A;border-radius:12px;padding:8px 10px;text-align:left;font-family:inherit;font-size:13px;cursor:pointer;min-height:46px}.qe-sug>span:first-child{font-size:22px}.qe-sug em{margin-left:auto;font-style:normal;font-size:20px}
 .qe-nav{box-sizing:border-box;max-width:100%}
 .qe-vmas{all:unset;cursor:pointer;display:block;margin:8px auto 0;font-weight:800;font-size:13px;padding:8px 12px;min-height:30px}.qe-vmas:focus-visible{outline:3px solid #FFD54F}
+.qe-mc{display:flex;flex-direction:column;gap:8px;margin:8px 14px}.qe-mc>div{border:2px solid;border-radius:14px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:3px}.qe-mc b{font-size:14.5px;font-weight:900}.qe-mc span{font-size:13.5px;font-weight:700;line-height:1.35;color:#2f4d3f}.qe-mc-o{margin:6px 14px;padding-left:22px;font-size:13.5px;font-weight:700;line-height:1.4;color:#2f4d3f}.qe-mc-l{display:flex;flex-direction:column;gap:6px;margin:10px 14px 0;align-items:stretch}.qe-loc{font-weight:700;opacity:.8}
 .qe-g{margin:14px 2px 2px;font-weight:900;font-size:15px;color:#0B6E78;text-align:center}
 .qe-col button{width:100%;margin-top:7px;border:0;border-radius:14px;padding:9px 10px;color:#fff;font-family:inherit;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;min-height:56px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .qe-m-n{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.28);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}

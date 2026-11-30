@@ -504,7 +504,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Hoja abierta={ven === "participar"} onCerrar={cierra} titulo="¿Cómo puedo participar?" compartir={{ hash: "como-participar", texto: "Empieza aquí: es fácil y gratis" }}>
         <p className="v2-p">Elige por dónde empezar. Todo es gratis y puedes volver cuando quieras.</p>
         <Fila pal={PAL} n="ayuda" t="Cómo funciona" s="Te lo explicamos con ejemplos" fam="participar" f={() => { registrar("como_funciona"); setVen("como"); }} />
-        <Fila pal={PAL} n="puerta" t="Puertas" s="Elige cómo quieres participar" fam="participar" f={va(elegirPuerta, "puertas")} />
+        <Fila pal={PAL} n="puerta" t="Mi camino · Solicitar · Sumar" s="Elige tu perfil y cómo quieres participar" fam="participar" f={va(elegirPuerta, "puertas")} />
         <Fila pal={PAL} n="brujula" t="Tour DCUATES" s="Recuerda cómo moverte por la página" fam="participar" f={va(abrirTour, "tour")} />
       </Hoja>
 
