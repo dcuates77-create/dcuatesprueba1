@@ -12,6 +12,7 @@ import { guardarEnHoja, registrar } from "./analitica.js";
 import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from "./datos/config.js";
 import { abrirLegal } from "./componentes/legal.jsx";
 import AmbitoSelector from "./AmbitoSelector.jsx"; // e105
+import AmbitoAyuda from "./AmbitoAyuda.jsx"; // e106a
 import { ambitoGuardado, guardarAmbitoForm, localidadGuardada, guardarLocalidad, MODALIDADES, SUGERENCIAS_LOCALIDAD } from "./utilidades/ambito.js";
 
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -49,11 +50,21 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     if (cfg.ambito && (ambito || localidad.trim() || (cfg.modalidad && modalidad))) partes.push(`Ámbito: ${ambito || "sin indicar"}${localidad.trim() ? " · " + localidad.trim() : ""}${cfg.modalidad && modalidad ? " · " + modalidad : ""}`);
     return { nombre, contacto, extras, mensaje: partes.join(" | ") };
   };
+  // e106a: ámbito y localidad son OBLIGATORIOS en los registros que lo piden (para ubicar de dónde viene lo que se registra).
+  const sujeto = cfg.ambitoDe ? "su" : "tu";
+  const etiquetaLoc = ambito === "Local" ? (sujeto === "su" ? "Su colonia y municipio" : "Tu colonia y municipio") : ambito === "Nacional" ? (sujeto === "su" ? "Su ciudad y estado" : "Tu ciudad y estado") : ambito === "Internacional" ? (sujeto === "su" ? "Su ciudad y país" : "Tu ciudad y país") : (sujeto === "su" ? "Su localidad" : "Tu localidad");
+  const faltaAmbito = () => {
+    if (!cfg.ambito) return "";
+    if (!ambito) return cfg.ambitoDe ? "Elige el ámbito: Local, Nacional o Internacional." : "Elige el ámbito: desde dónde nos escribes (Local, Nacional o Internacional).";
+    if (!localidad.trim()) return "Falta: " + etiquetaLoc.toLowerCase() + ".";
+    return "";
+  };
   const perfilElegido = () => { const c = cfg.campos.find((x) => x.perfilDe); return c ? String(v[c.k] || "").trim() : ""; }; // e61: la modalidad del Club va a la columna «Perfil»
   const enviar = (e) => {
     e.preventDefault();
     const falta = cfg.campos.find((c) => c.req && !String(v[c.k] || "").trim());
     if (falta) { setErr(`Falta: ${falta.etiqueta.replace(/[¿?]/g, "").trim()}`); return; }
+    const fa = faltaAmbito(); if (fa) { setErr(fa); return; }
     const { nombre, contacto, mensaje, extras } = armar();
     if (cfg.folio && digitos(contacto).length < 10) { setErr("Escribe tu WhatsApp con 10 dígitos para poder contactarte."); return; }
     if (cfg.folio && !acepto) { setErr("Marca la casilla del Aviso de Privacidad para registrarte. Si prefieres, mándalo directo por WhatsApp."); return; }
@@ -80,6 +91,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   const directoWA = () => {
     const falta = cfg.campos.find((c) => c.req && c.campo !== "Contacto" && c.campo !== "Nombre" && !String(v[c.k] || "").trim());
     if (falta) { setErr(`Falta: ${falta.etiqueta.replace(/[¿?]/g, "").trim()}`); return; }
+    const fa = faltaAmbito(); if (fa) { setErr(fa); return; }
     const { nombre, mensaje } = armar();
     registrar("registro_wa_directo", { tipo: cfg.tipo });
     const t = `${cfg.wa || "¡Hola DCUATES!"}\n\n${mensaje.replace(/ \| /g, "\n")}${nombre ? "\nMi nombre: " + nombre : ""}`;
@@ -111,10 +123,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
       </div>
     );
   }
-  return (
-    <form className="fm" onSubmit={enviar} noValidate style={{ position: "relative" }}>
-      <style>{CSS}</style>
-      {cfg.campos.map((c) => {
+  const pintar = (c) => {
         const id = `${clave}-${c.k}`;
         return (
           <div className="fm-c" key={c.k}>
@@ -134,27 +143,36 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
             )}
           </div>
         );
-      })}
-      {cfg.ambito && (
-        <fieldset className="fm-am" data-testid="fm-ambito">
-          <legend>¿Desde dónde nos escribes?</legend>
-          <AmbitoSelector valor={ambito} onChange={(k) => { const n = k === ambito ? "" : k; setAmbito(n); guardarAmbitoForm(n); }} prefijo="ambito" etiqueta="Ámbito" />
-          <div className="fm-c">
-            <label htmlFor={clave + "-loc"}>{ambito === "Local" ? "Tu colonia o municipio" : ambito === "Nacional" ? "Tu ciudad y estado" : ambito === "Internacional" ? "Tu ciudad y país" : "Tu localidad"} (opcional)</label>
-            <input id={clave + "-loc"} type="text" maxLength={80} list={clave + "-locs"} value={localidad} onChange={(e) => setLocalidad(e.target.value)} placeholder={ambito === "Local" ? "Ej. Ecatepec, Jardines de Morelos" : ambito === "Nacional" ? "Ej. Puebla, Puebla" : "Ej. Houston, Estados Unidos"} autoComplete="off" />
-            {ambito === "Local" && <datalist id={clave + "-locs"}>{SUGERENCIAS_LOCALIDAD.map((x) => <option key={x} value={x} />)}</datalist>}
-          </div>
-          {cfg.modalidad && (
-            <div className="fm-c">
-              <label>¿Cómo prefieres que sea? (opcional)</label>
-              <div className="fm-op" role="group" aria-label="Modalidad">
-                {MODALIDADES.map((o) => <button key={o} type="button" aria-pressed={modalidad === o} className={modalidad === o ? "on" : ""} onClick={() => setModalidad(modalidad === o ? "" : o)} data-testid={"fm-mod-" + o}>{o}</button>)}
-              </div>
-            </div>
+      };
+  return (
+    <form className="fm" onSubmit={enviar} noValidate style={{ position: "relative" }}>
+      <style>{CSS}</style>
+      {cfg.campos.map((c, i) => (
+        <React.Fragment key={c.k}>
+          {pintar(c)}
+          {c.campo === "Contacto" && cfg.ambito && (
+              <fieldset className="fm-am" data-testid="fm-ambito">
+                <legend>{cfg.ambitoDe ? "¿En qué ámbito está " + cfg.ambitoDe + "?" : "¿Desde dónde nos escribes?"}</legend>
+                <AmbitoAyuda />
+                <AmbitoSelector valor={ambito} onChange={(k) => { const n = k === ambito ? "" : k; setAmbito(n); guardarAmbitoForm(n); }} prefijo="ambito" etiqueta="Ámbito" />
+                <div className="fm-c">
+                  <label htmlFor={clave + "-loc"}>{etiquetaLoc}</label>
+                  <input id={clave + "-loc"} type="text" required aria-required="true" maxLength={80} list={clave + "-locs"} value={localidad} onChange={(e) => setLocalidad(e.target.value)} placeholder={ambito === "Local" ? "Ej. Ecatepec, Jardines de Morelos" : ambito === "Nacional" ? "Ej. Puebla, Puebla" : "Ej. Houston, Estados Unidos"} autoComplete="off" />
+                  {ambito === "Local" && <datalist id={clave + "-locs"}>{SUGERENCIAS_LOCALIDAD.map((x) => <option key={x} value={x} />)}</datalist>}
+                </div>
+                {cfg.modalidad && (
+                  <div className="fm-c">
+                    <label>¿Cómo prefieres que sea? (opcional)</label>
+                    <div className="fm-op" role="group" aria-label="Modalidad">
+                      {MODALIDADES.map((o) => <button key={o} type="button" aria-pressed={modalidad === o} className={modalidad === o ? "on" : ""} onClick={() => setModalidad(modalidad === o ? "" : o)} data-testid={"fm-mod-" + o}>{o}</button>)}
+                    </div>
+                  </div>
+                )}
+                {ambito === "Internacional" && <small className="fm-am-n" data-testid="fm-am-nota">Escribe tu WhatsApp con lada o código de país (ej. 52 55… o 1 713…). Te orientamos y vinculamos en línea; no prometemos cobertura presencial fuera de la zona.</small>}
+              </fieldset>
           )}
-          {ambito === "Internacional" && <small className="fm-am-n" data-testid="fm-am-nota">Escribe tu WhatsApp con lada o código de país (ej. 52 55… o 1 713…). Te orientamos y vinculamos en línea; no prometemos cobertura presencial fuera de la zona.</small>}
-        </fieldset>
-      )}
+        </React.Fragment>
+      ))}
       <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={(e) => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {cfg.folio && (
         <label className="fm-ac">
