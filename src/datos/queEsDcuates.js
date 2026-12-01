@@ -245,8 +245,12 @@ export const CIERRE = {
 // e106b — MENÚ NUEVO de «¿Qué es DCUATES?»: 1) CONOCE PASO A PASO (los 8 apartados) · 2) lo que encuentras en MI CAMINO · SOLICITAR · SUMAR · 3) la entrada (los perfiles).
 export const MENU_NUEVO = [
   { v: "pasos", n: "01", e: "🧭", c: "#0E7C86", t: "CONOCE DCUATES PASO A PASO", l: "Qué es, nuestra visión, el camino CUATES y cómo participar (8 apartados)" },
-  { v: "mc", n: "02", e: "💡", c: "#B85400", t: "¿QUÉ ENCUENTRAS EN MI CAMINO · SOLICITAR · SUMAR?", l: "Cómo funciona y cómo se relaciona con todos los proyectos" },
-  { v: "puertas", n: "03", e: "🚪", c: "#1F65A8", t: "MI CAMINO · SOLICITAR · SUMAR", l: "Elige tu perfil y te guiamos paso a paso" }
+  { v: "camino", n: "02", e: "💡", c: "#B85400", t: "TU CAMINO EN DCUATES", l: "Guía rápida y elige tu camino: solicitar · sumar · compartir" }
+];
+// e107b — contenido del botón 02 (fusión de «lo que encuentras» + «elegir camino»).
+export const CAMINO = [
+  { v: "mc", n: "01", e: "💡", c: "#B85400", t: "ENCUENTRA TU CAMINO EN DCUATES: GUÍA RÁPIDA", l: "Descubre quiénes somos y qué hacemos" },
+  { v: "puertas", n: "02", e: "🚪", c: "#1F65A8", t: "ELEGIR MI CAMINO: SOLICITAR · SUMAR · COMPARTIR", l: "Elige tu perfil y te guiamos paso a paso" }
 ];
 export const MC = {
   lead: "Es la entrada a DCUATES hecha a tu medida: eliges quién eres hoy y te guiamos paso a paso, sin formularios largos.",
@@ -257,5 +261,6 @@ export const MC = {
   ],
   dentro: ["CON DCUATES TODOS GANAMOS: Compartimos, Ofrezco y Necesito.", "Tus dos opciones del perfil (por ejemplo «Necesito algo» o «Quiero sumar»).", "TU CAMINO: cuatro pasos para empezar.", "Más opciones, ideas y proyectos en desarrollo, y WhatsApp si prefieres platicarlo."],
   proyectos: ["Directorio de negocios y Páginas CUATE", "Lo que compartimos", "Club DCUATES", "Causas y Beneficios", "La Bibliobici y libros", "Ecatepets", "Asesorías", "Alianzas solidarias", "Voluntariado", "Eventos y agenda"],
-  cta: "ENTRAR A MI CAMINO · SOLICITAR · SUMAR"
+  cta: "ELEGIR MI CAMINO: SOLICITAR · SUMAR · COMPARTIR",
+  ejemplos: "VER EJEMPLOS PASO A PASO (CÓMO FUNCIONA)"
 };
