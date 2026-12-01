@@ -19,19 +19,19 @@ import { ejecutar as ejecutarAccion } from "./datos/secciones.js";
 import { expandirBusqueda } from "./datos/sinonimos.js";
 import { puertaPorId } from "./datos/puertas.js";
 import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
-import { MENU_NUEVO, MC, FRASES, APARTADOS, VISION, ACCIONES, FUNDAMENTOS, RELACION, IDENTIDAD, MOTIVOS, DIMENSIONES, FORMAS, FUTURO, PUERTA1, ATAJOS1, PUENTE, PUERTA2, ATAJOS2, ATAJOS1_MAS, ATAJOS2_MAS, PUERTA_A_ENTRADA, CLAVES_BUSCADOR, AMBAS, CULTIVAR, TEJER, CULTIVAR_TEJER_NOTA, CADENA, CIERRE, POR_QUE, ACCIONES_PASO } from "./datos/queEsDcuates.js";
+import { MENU_NUEVO, CAMINO, MC, FRASES, APARTADOS, VISION, ACCIONES, FUNDAMENTOS, RELACION, IDENTIDAD, MOTIVOS, DIMENSIONES, FORMAS, FUTURO, PUERTA1, ATAJOS1, PUENTE, PUERTA2, ATAJOS2, ATAJOS1_MAS, ATAJOS2_MAS, PUERTA_A_ENTRADA, CLAVES_BUSCADOR, AMBAS, CULTIVAR, TEJER, CULTIVAR_TEJER_NOTA, CADENA, CIERRE, POR_QUE, ACCIONES_PASO } from "./datos/queEsDcuates.js";
 
 export const abrirQueEs = (v) => window.dispatchEvent(new CustomEvent("dcuates:que-es", { detail: typeof v === "string" ? v : "menu" }));
 const HASH = "#que-es-dcuates";
 // e89: cada pantalla tiene su enlace: #que-es-dcuates (menú) · #que-es-p1 · #que-es-a3 …
 const vistaDeHash = () => {
   if (typeof window === "undefined") return null;
-  const m = window.location.hash.match(/^#que-es-(dcuates|pasos|mc|p1|p2|a[1-8])(?:-(local|nacional|internacional|todos))?$/);
+  const m = window.location.hash.match(/^#que-es-(dcuates|pasos|camino|mc|p1|p2|a[1-8])(?:-(local|nacional|internacional|todos))?$/);
   if (!m) return null;
   return m[1] === "dcuates" ? "menu" : m[1];
 };
 const sinAc = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const VISTAS = ["menu", "pasos", "mc", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+const VISTAS = ["menu", "pasos", "camino", "mc", "p1", "p2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
 
 function Hero({ h, c, e, t, sub, children }) {
   const [ok, setOk] = useState(!!h);
@@ -88,6 +88,7 @@ export default function QueEsDcuates() {
   const vistaRef = useRef(vista); vistaRef.current = vista;
   const alAtras = () => {
     if (vistaRef.current === "menu") { cerrar(); return; }
+    if (vistaRef.current === "mc") { ir("camino"); return; } // e107b: la Guía rápida vuelve al botón «Tu camino»
     setMas(null); setVista("menu"); setAbierto(false); setTimeout(() => setAbierto(true), 0);
   };
   const oculta = useAtras(abierto, alAtras, { hub: true });
@@ -164,7 +165,7 @@ export default function QueEsDcuates() {
 
   // Buscador (e89): palabras escritas + sinónimos del sitio; busca en los títulos, textos cortos y palabras clave de cada pantalla.
   const indice = [
-    { v: "mc", t: "ENCUENTRA TU CAMINO EN DCUATES: GUÍA RÁPIDA", e: "🧭", d: "Descubre quiénes somos y qué hacemos", x: "mi camino solicitar sumar puertas perfil vecino cliente negocio joven familia proyectos como funciona" },
+    { v: "mc", t: "ENCUENTRA TU CAMINO EN DCUATES: GUÍA RÁPIDA", e: "🧭", d: "Descubre quiénes somos y qué hacemos", x: "mi camino elegir solicitar sumar compartir puertas perfil vecino cliente negocio joven familia proyectos como funciona" },
     ...[PUERTA1, PUERTA2].map((d, i) => ({ v: "p" + (i + 1), t: d.t, e: d.e, d: d.l, x: [d.t, d.l, d.lema, (d.ejemplos || []).join(" "), CLAVES_BUSCADOR["p" + (i + 1)]].join(" ") })),
     ...APARTADOS.map((a) => ({ v: "a" + a.n, t: a.t, e: a.e, d: "Paso " + a.n + " de 8", x: [a.t, a.l, CLAVES_BUSCADOR["a" + a.n]].join(" ") })),
     ...[[ACCIONES, "a3"], [FUNDAMENTOS, "a4"], [IDENTIDAD, "a5"], [DIMENSIONES, "a6"], [FORMAS, "a7"]].flatMap(([lista, v]) => lista.map((it) => ({ v, t: it.t || it.v, e: it.e, d: it.corto, x: [it.t, it.v, it.corto].join(" ") })))
@@ -204,6 +205,22 @@ export default function QueEsDcuates() {
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </Puerta>
     );
+  } else if (vista === "camino") {
+    cuerpo = (
+      <>
+        <Hero h="participa" c="#B85400" e="💡"><h2>TU CAMINO EN DCUATES</h2><small>GUÍA RÁPIDA Y ELEGIR TU CAMINO</small></Hero>
+        <p className="qe-lead">Primero conoce de qué va DCUATES; después elige tu camino y te guiamos paso a paso.</p>
+        <div className="qe-col" style={{ padding: "0 14px" }} data-testid="qe-camino">
+          {CAMINO.map((m) => (
+            <button key={m.v} type="button" style={{ background: m.c }} onClick={() => (m.v === "puertas" ? ejecutar("puertas") : ir(m.v))} data-testid={"qe-c-" + m.v}>
+              <span className="qe-m-n">{m.n}</span><span className="qe-m-e" aria-hidden="true">{m.e}</span>
+              <span className="qe-m-x"><b>{m.t}</b><small>{m.l}</small></span><em>›</em>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)", margin: "12px 14px 0" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
+      </>
+    );
   } else if (vista === "pasos") {
     cuerpo = (
       <>
@@ -240,7 +257,7 @@ export default function QueEsDcuates() {
           <AmbitoAyuda />
         </div>
         <button type="button" className="qe-nav" style={{ width: "calc(100% - 28px)", margin: "10px 14px 0" }} onClick={() => abrirComoFunciona()} data-testid="qe-mc-ej">📖 {MC.ejemplos} ›</button>
-        <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
+        <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("camino")} data-testid="qe-central">Volver a «Tu camino»</button>
       </>
     );
   } else if (nAp === 1) {
@@ -375,7 +392,7 @@ export default function QueEsDcuates() {
           <div className="qe-g">¿Qué quieres hacer?</div>
           <div className="qe-col">
             {MENU_NUEVO.map((m) => (
-              <button key={m.v} type="button" style={{ background: m.c }} onClick={() => (m.v === "puertas" ? ejecutar("puertas") : ir(m.v))} data-testid={"qe-m-" + m.v}>
+              <button key={m.v} type="button" style={{ background: m.c }} onClick={() => ir(m.v)} data-testid={"qe-m-" + m.v}>
                 <span className="qe-m-n">{m.n}</span><span className="qe-m-e" aria-hidden="true">{m.e}</span>
                 <span className="qe-m-x"><b>{m.t}</b><small>{m.l}</small></span><em>›</em>
               </button>

@@ -9,6 +9,7 @@ import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
 import BotonCompartir from "./BotonCompartir.jsx";
+import BotonNavegacion from "./Navegacion.jsx"; // e107b
 import { cargarPublicados } from "./utilidades/hojaPublica.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { registrar } from "./analitica.js";
@@ -39,7 +40,7 @@ export function BotonTablon({ filtro = "", texto, sub }) {
     <>
       <button type="button" className="tb-btn" onClick={() => abrirTablon(filtro)}>
         <span className="tb-btn-e" aria-hidden="true">🧺</span>
-        <span className="tb-btn-t"><b>{texto || "LO QUE COMPARTIMOS"}</b><small>{sub || "Lo que la comunidad ofrece y necesita"}</small></span>
+        <span className="tb-btn-t"><b>{texto || "¿QUÉ COMPARTIMOS?"}</b><small>{sub || "Lo que la comunidad ofrece y necesita"}</small></span>
       </button>
       <style>{`.tb-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;min-height:58px;padding:8px 14px;border:2px solid #fff;border-radius:16px;background:var(--dc-dorado,#B7791F);color:#fff;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.25)}.tb-btn:active{filter:brightness(.92)}.tb-btn-e{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;font-size:20px;line-height:34px;text-align:center}.tb-btn-t{display:flex;flex-direction:column}.tb-btn-t b{font-size:17px;font-weight:900;letter-spacing:.04em;color:#fff}.tb-btn-t small{font-size:12.5px;font-weight:700;color:#fff}`}</style>
     </>
@@ -79,12 +80,13 @@ export default function Tablon() {
   const necesitar = () => abrirRegistroPrevio("necesito");
   const meInteresa = (x) => abrirRegistroPrevio("interesa", { valores: { ref: `${x.id} · ${x.t}`.slice(0, 160) } });
   return createPortal(
-    <div className="tb-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Lo que compartimos" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
+    <div className="tb-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="¿Qué compartimos?" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
       <div className="tb-caja">
         <div style={{ background: "#fff", padding: "8px 14px 4px" }}><MarcaVentana /></div>
         <div className="tb-cab">
-          <b>🧺 Lo que compartimos</b>
+          <b>🧺 ¿Qué compartimos?</b>
+          <BotonNavegacion />
           <BotonCompartir hash="lo-que-compartimos" titulo="Lo que compartimos — DCUATES" texto="Lo que la comunidad ofrece y necesita" variante="circulo" />
           <button type="button" className="tb-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>

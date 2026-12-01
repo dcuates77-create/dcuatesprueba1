@@ -129,9 +129,9 @@ function Selector({ onCerrar, onAbrirProyecto }) {
   const actual = leerPuerta();
   const lista = [...PUERTAS_BASE, "dificil", ...PUERTAS_MAS].map(puertaPorId);
   return (
-    <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Mi camino, solicitar, sumar" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
+    <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Elegir mi camino: solicitar, sumar, compartir" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <MarcaVentana /><div className="zj-cab"><b>🧭 MI CAMINO · SOLICITAR · SUMAR</b><BotonCompartir hash="puertas" titulo="MI CAMINO · SOLICITAR · SUMAR — DCUATES" texto="Elige tu perfil y entra a DCUATES por donde te toque" variante="circulo" /><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
+        <MarcaVentana /><div className="zj-cab"><b>🧭 ELEGIR MI CAMINO: SOLICITAR · SUMAR · COMPARTIR</b><BotonCompartir hash="puertas" titulo="ELEGIR MI CAMINO — DCUATES" texto="Elige tu perfil y entra a DCUATES por donde te toque" variante="circulo" /><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         <p className="zj-p">Elige cómo quieres participar y te guiamos paso a paso. Puedes cambiarla cuando quieras.</p>
         <div className="pu-chips pu-chips2">
           <button type="button" onClick={() => lanza({ z: "empieza" }, onCerrar, onAbrirProyecto)}>👀 Solo vengo a conocer</button>

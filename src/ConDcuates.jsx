@@ -9,7 +9,7 @@ import { registrar } from "./analitica.js";
 
 export const NARANJA_CLUB = "#E65100";
 const VERBOS = [
-  ["compartimos", "COMPARTIMOS", "🤝", "lo que hay y se recomienda"],
+  ["compartimos", "¿QUÉ COMPARTIMOS?", "🤝", "lo que hay y se recomienda"],
   ["ofrezco", "OFREZCO", "🎁", "lo que puedo dar o hacer"],
   ["necesito", "NECESITO", "🙏", "lo que me hace falta"]
 ];
