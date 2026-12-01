@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
 import FormMini from "./FormMini.jsx";
 import BotonCompartir from "./BotonCompartir.jsx";
+import BotonNavegacion from "./Navegacion.jsx"; // e107
 import { REGISTROS } from "./datos/registros.js";
 import { registrar } from "./analitica.js";
 import { abrirTablon } from "./Tablon.jsx";
@@ -60,6 +61,7 @@ export default function RegistroPrevio() {
         <div className="rp-cab">
           {pila.length > 0 && <button type="button" className="rp-x rp-v" onClick={cerrar} aria-label="Volver">‹</button>}
           <b>{base.e} {base.titulo}</b>
+          <BotonNavegacion />
           <BotonCompartir hash="registros" titulo={base.titulo + " — DCUATES"} texto="Regístrate y participa en DCUATES" variante="circulo" />
           <button type="button" className="rp-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>

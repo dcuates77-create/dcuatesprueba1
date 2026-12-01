@@ -13,6 +13,7 @@ import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from ".
 import { abrirLegal } from "./componentes/legal.jsx";
 import AmbitoSelector from "./AmbitoSelector.jsx"; // e105
 import AmbitoAyuda from "./AmbitoAyuda.jsx"; // e106a
+import BotonNavegacion from "./Navegacion.jsx"; // e107
 import { ambitoGuardado, guardarAmbitoForm, localidadGuardada, guardarLocalidad, MODALIDADES, SUGERENCIAS_LOCALIDAD } from "./utilidades/ambito.js";
 
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -147,6 +148,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   return (
     <form className="fm" onSubmit={enviar} noValidate style={{ position: "relative" }}>
       <style>{CSS}</style>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}><BotonNavegacion /></div>
       {cfg.campos.map((c, i) => (
         <React.Fragment key={c.k}>
           {pintar(c)}

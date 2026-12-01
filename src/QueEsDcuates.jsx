@@ -3,6 +3,8 @@
 // Todo el texto vive en src/datos/queEsDcuates.js. Fotos: public/images/que-es/<clave>.webp (reemplazables).
 import PieSeccion from "./PieSeccion.jsx";
 import AmbitoAyuda from "./AmbitoAyuda.jsx"; // e106a
+import { BotonConfigNavegacion } from "./Navegacion.jsx"; // e107
+import { abrirComoFunciona } from "./ComoFunciona.jsx"; // e107
 import { AMBITOS, POSIBILIDADES, NOTA_COBERTURA, SOLO_LOCAL } from "./utilidades/ambito.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -162,7 +164,7 @@ export default function QueEsDcuates() {
 
   // Buscador (e89): palabras escritas + sinónimos del sitio; busca en los títulos, textos cortos y palabras clave de cada pantalla.
   const indice = [
-    { v: "mc", t: "MI CAMINO · SOLICITAR · SUMAR", e: "🚪", d: "Elige tu perfil y entra paso a paso", x: "mi camino solicitar sumar puertas perfil vecino cliente negocio joven familia proyectos como funciona" },
+    { v: "mc", t: "ENCUENTRA TU CAMINO EN DCUATES: GUÍA RÁPIDA", e: "🧭", d: "Descubre quiénes somos y qué hacemos", x: "mi camino solicitar sumar puertas perfil vecino cliente negocio joven familia proyectos como funciona" },
     ...[PUERTA1, PUERTA2].map((d, i) => ({ v: "p" + (i + 1), t: d.t, e: d.e, d: d.l, x: [d.t, d.l, d.lema, (d.ejemplos || []).join(" "), CLAVES_BUSCADOR["p" + (i + 1)]].join(" ") })),
     ...APARTADOS.map((a) => ({ v: "a" + a.n, t: a.t, e: a.e, d: "Paso " + a.n + " de 8", x: [a.t, a.l, CLAVES_BUSCADOR["a" + a.n]].join(" ") })),
     ...[[ACCIONES, "a3"], [FUNDAMENTOS, "a4"], [IDENTIDAD, "a5"], [DIMENSIONES, "a6"], [FORMAS, "a7"]].flatMap(([lista, v]) => lista.map((it) => ({ v, t: it.t || it.v, e: it.e, d: it.corto, x: [it.t, it.v, it.corto].join(" ") })))
@@ -222,8 +224,9 @@ export default function QueEsDcuates() {
   } else if (vista === "mc") {
     cuerpo = (
       <>
-        <Hero h="participa" c="#B85400" e="💡"><h2>MI CAMINO · SOLICITAR · SUMAR</h2><small>LO QUE ENCUENTRAS AHÍ</small></Hero>
+        <Hero h="participa" c="#B85400" e="💡"><h2>ENCUENTRA TU CAMINO EN DCUATES</h2><small>GUÍA RÁPIDA</small></Hero>
         <p className="qe-lead" data-testid="qe-mc-lead">{MC.lead}</p>
+        <button type="button" className="qe-p-cta" style={{ background: "#1F65A8", width: "calc(100% - 28px)", margin: "6px 14px 8px" }} onClick={() => ejecutar("puertas")} data-testid="qe-mc-cta">🚪 {MC.cta} ›</button>
         <div className="qe-mc" data-testid="qe-mc-tres">
           {MC.tres.map((x) => <div key={x.k} style={{ borderColor: x.c }}><b style={{ color: x.c }}>{x.e} {x.t}</b><span>{x.p}</span></div>)}
         </div>
@@ -236,7 +239,7 @@ export default function QueEsDcuates() {
           <button type="button" className="qe-nav" onClick={() => ir("p2")} data-testid="qe-mc-p2">🌱 Más sobre SUMAR: {PUERTA2.t} ›</button>
           <AmbitoAyuda />
         </div>
-        <button type="button" className="qe-p-cta" style={{ background: "#1F65A8", width: "calc(100% - 28px)", margin: "10px 14px" }} onClick={() => ejecutar("puertas")} data-testid="qe-mc-cta">{MC.cta} ›</button>
+        <button type="button" className="qe-nav" style={{ width: "calc(100% - 28px)", margin: "10px 14px 0" }} onClick={() => abrirComoFunciona()} data-testid="qe-mc-ej">📖 {MC.ejemplos} ›</button>
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </>
     );
@@ -363,6 +366,7 @@ export default function QueEsDcuates() {
               </div>
             )}
           </div>
+          <div style={{ padding: "0 14px" }}><BotonConfigNavegacion /></div>
           {sugerida && !busca.trim() && (
             <button type="button" className="qe-sug" onClick={() => ir(sugerida.v)} data-testid="qe-sugerida">
               <span aria-hidden="true">{sugerida.e}</span><span>Elegiste «{sugerida.p}». Te sugerimos empezar por <b>{sugerida.t}</b></span><em>›</em>

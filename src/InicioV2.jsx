@@ -276,7 +276,6 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
   );
   const base = (
     <>
-      <Ancho n="alzada" fam="azul" t="¿CÓMO PUEDO PARTICIPAR?" sub="Empieza aquí: es fácil y gratis" f={abre("participar")} />
       <Ancho n="ayuda" fam="naranja" t="¿QUÉ ES DCUATES?" sub="Descubre quiénes somos" f={queEs} />
       <div className="v2-tres">
         {tres.map(([k, t, s, fam, ic]) => (
@@ -302,9 +301,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
   const solido = (
     <>
       <section className="v3-sol" aria-label="Explora DCUATES">
-        {banda("q", "ayuda", "¿QUÉ ES DCUATES?", "Descubre quiénes somos", "linear-gradient(120deg,#E07410,#F2A900)", queEs)}
+        {banda("q", "ayuda", "¿QUÉ ES DCUATES?", "Encuentra tu camino: guía rápida", "linear-gradient(120deg,#E07410,#F2A900)", queEs)}
         {banda("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(120deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
-        {banda("p", "alzada", "¿Cómo puedo participar?", "Empieza aquí: es fácil y gratis", "linear-gradient(120deg,#E8553F,#FF8F6B)", abre("participar"))}
         {banda("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(120deg,#D6246E,#FF6FA3)", abre("causas"))}
         {banda("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
         {banda("s", "compartir", "COMPARTIMOS", "Lo que hay y se recomienda", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
@@ -505,7 +503,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <p className="v2-p">Elige por dónde empezar. Todo es gratis y puedes volver cuando quieras.</p>
         <Fila pal={PAL} n="ayuda" t="Cómo funciona" s="Te lo explicamos con ejemplos" fam="participar" f={() => { registrar("como_funciona"); setVen("como"); }} />
         <Fila pal={PAL} n="puerta" t="Mi camino · Solicitar · Sumar" s="Elige tu perfil y cómo quieres participar" fam="participar" f={va(elegirPuerta, "puertas")} />
-        <Fila pal={PAL} n="brujula" t="Tour DCUATES" s="Recuerda cómo moverte por la página" fam="participar" f={va(abrirTour, "tour")} />
+        <Fila pal={PAL} n="brujula" t="Bienvenida y guía rápida" s="Recuerda cómo moverte por la página" fam="participar" f={va(abrirTour, "tour")} />
       </Hoja>
 
       <Hoja abierta={ven === "como"} onCerrar={() => setVen("participar")} titulo="Cómo funciona DCUATES">
