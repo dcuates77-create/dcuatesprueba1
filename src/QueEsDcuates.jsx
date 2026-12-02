@@ -3,6 +3,7 @@
 // Todo el texto vive en src/datos/queEsDcuates.js. Fotos: public/images/que-es/<clave>.webp (reemplazables).
 import PieSeccion from "./PieSeccion.jsx";
 import AmbitoAyuda from "./AmbitoAyuda.jsx"; // e106a
+import VideoEspacio from "./VideoEspacio.jsx"; // e109
 import { BotonConfigNavegacion } from "./Navegacion.jsx"; // e107
 import { abrirComoFunciona } from "./ComoFunciona.jsx"; // e107
 import { AMBITOS, POSIBILIDADES, NOTA_COBERTURA, SOLO_LOCAL } from "./utilidades/ambito.js";
@@ -193,6 +194,7 @@ export default function QueEsDcuates() {
           <b className="qe-puente-i">{PUENTE.inv}</b>
           <button type="button" className="qe-p-cta qe-puente-b" onClick={() => ir("p2")} data-testid="qe-puente-cta">{PUENTE.cta} ›</button>
         </div>
+        <VideoEspacio clave="solicitar" titulo="Cómo solicitar apoyo en DCUATES" />
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </Puerta>
     );
@@ -201,7 +203,9 @@ export default function QueEsDcuates() {
       <Puerta d={PUERTA2} atajos={ATAJOS2} extra={ATAJOS2_MAS} id="qe-puerta2" accCta="participar" pos={2}>
         <div className="qe-ambas" data-testid="qe-ambas"><b>{AMBAS.t}</b><span>{AMBAS.p}</span>
           <button type="button" className="qe-nav" onClick={() => ir("p1")} data-testid="qe-a-p1">‹ Ver la Puerta 01: Quiero buscar / solicitar</button></div>
+        <VideoEspacio clave="sumar" titulo="Cómo sumar y multiplicar en DCUATES" />
         <div className="qe-frase qe-frase-g" data-testid="qe-rectora">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
+        <VideoEspacio clave="que_es" titulo="¿Qué es DCUATES? en un minuto" />
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </Puerta>
     );
@@ -235,6 +239,7 @@ export default function QueEsDcuates() {
           ))}
         </div>
         <div className="qe-frase qe-frase-g">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
+        <VideoEspacio clave="que_es" titulo="¿Qué es DCUATES? en un minuto" />
         <button type="button" className="qe-nav qe-nav-c" style={{ width: "calc(100% - 28px)" }} onClick={() => ir("menu")} data-testid="qe-central">Volver al menú</button>
       </>
     );
@@ -289,6 +294,7 @@ export default function QueEsDcuates() {
         </div>
         <p className="qe-ct-n">{CULTIVAR_TEJER_NOTA}</p>
         <div className="qe-frase qe-frase-g" data-testid="qe-rectora">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
+        <VideoEspacio clave="que_es" titulo="¿Qué es DCUATES? en un minuto" />
         <div className="qe-sub">Nuestro camino: CUATES</div>
         <div className="qe-mini">{ACCIONES.map((a) => <button key={a.l} type="button" onClick={() => ir("a3")} style={{ borderColor: a.c }}><i style={{ background: a.c }}>{a.l}</i>{a.v}<em>›</em></button>)}</div>
         <Sig />
@@ -399,6 +405,7 @@ export default function QueEsDcuates() {
             ))}
           </div>
           <div className="qe-frase qe-frase-g">{FRASES.cultivamos}<small>{FRASES.desarrollo}</small></div>
+        <VideoEspacio clave="que_es" titulo="¿Qué es DCUATES? en un minuto" />
           <PieSeccion desde="menu" onClub={() => ejecutar("club")} onInicio={irInicio} />
         </div>
       ) : (

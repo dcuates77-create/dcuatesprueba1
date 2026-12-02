@@ -7,6 +7,7 @@
 // cfg = { tipo, perfil, boton, gracias, campos: [{ k, etiqueta, ph, max, req, tipo: "texto"|"area"|"opciones"|"fecha"|"hora", opciones: [], campo: "Nombre"|"Contacto" }], wa }
 //  - Los campos con «campo» van a la columna Nombre o Contacto; los demás se juntan en la columna Mensaje («Etiqueta: valor»).
 //  - Nunca bloquea: si no hay internet, el mensaje se puede mandar por WhatsApp.
+import VideoEspacio from "./VideoEspacio.jsx"; // e109
 import React, { useState } from "react";
 import { guardarEnHoja, registrar } from "./analitica.js";
 import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from "./datos/config.js";
@@ -151,6 +152,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     <form className="fm" onSubmit={enviar} noValidate style={{ position: "relative" }}>
       <style>{CSS}</style>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}><BotonNavegacion /></div>
+      <VideoEspacio clave={"form_" + cfg.id} alt="formularios" titulo="Cómo llenar este registro" />
       {cfg.campos.map((c, i) => (
         <React.Fragment key={c.k}>
           {pintar(c)}

@@ -5,6 +5,7 @@ import { useAtras } from "./atras.js";
 import { abrirQueEs } from "./QueEsDcuates.jsx";
 import { ComoFuncionaVentana } from "./ComoFunciona.jsx";
 import { OpcionesLeer } from "./accesibilidad.jsx";
+import VideoEspacio from "./VideoEspacio.jsx"; // e109
 import BotonCompartir from "./BotonCompartir.jsx";
 import { abrirNegocio } from "./NegocioCuate.jsx";
 
@@ -42,6 +43,7 @@ export default function PrimeraVisita() {
         {(paso !== 0 || fallo) && <div className="pv-e">{e}</div>}
         <h2 className="pv-t">{t}</h2>
         <p className="pv-d">{d.split("\\n").map((l, i) => <span key={i}>{l}<br /></span>)}</p>
+        {paso === 0 && <VideoEspacio clave="bienvenida" titulo="Bienvenida a DCUATES" />}
         {opciones && <><p className="pv-pers">🎛️ Personaliza tu navegación (opcional)</p><div style={{ marginBottom: 12 }}><OpcionesLeer /></div></>}
         <div className="pv-puntos" aria-hidden="true">{PASOS.map((_, i) => <i key={i} className={i === paso ? "on" : ""} />)}</div>
         <div className="zj-col">
