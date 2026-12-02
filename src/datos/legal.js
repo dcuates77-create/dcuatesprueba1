@@ -36,12 +36,14 @@ export const AVISO_PRIVACIDAD_INTEGRAL = {
       lista: [
         "Nombre completo (o alias del usuario).",
         "Número de teléfono celular (WhatsApp).",
-        "Colonia de residencia.",
+        "Colonia de residencia o localidad, y el ámbito desde el que escribe (Local, Nacional o Internacional).",
         "Tipo de apoyo solicitado o requerido.",
         "Descripción detallada de la necesidad o aportación.",
         "Folio de su registro y, si llegó por el enlace de otra persona, el código de quien la invitó."
       ],
       despues: [
+        "Personas que escriben desde otro país: sus datos se tratan igual que los demás, en México y con los mismos servicios (hoja de Google y WhatsApp). Al marcar la casilla de este aviso usted lo acepta; puede pedir su baja por los mismos medios.",
+        "Recomendaciones: al recomendar a un negocio, organización o persona, no escriba teléfonos, domicilios ni datos privados de terceros. Si recomienda a una persona, ella debe saberlo y estar de acuerdo; podemos retirar cualquier recomendación que nos pidan quitar.",
         "DCUATES no recaba, almacena ni trata bajo ninguna circunstancia datos personales sensibles (como ideología, religión, política, estado de salud o datos financieros).",
         "Estadísticas de uso: para saber qué secciones se usan más y mejorar el sitio, contamos visitas y toques en botones de forma anónima, con herramientas que no usan cookies de seguimiento ni guardan su nombre, teléfono o identidad."
       ]
@@ -180,7 +182,7 @@ export const FAQ_TEMAS = [{"id": "Empezar", "titulo": "🌱 Empezar"}, {"id": "A
 
 export const FAQ_ITEMS = [
   { tema: "Empezar", pregunta: "¿Qué es DCUATES?", respuesta: "Es una comunidad ciudadana y autónoma de Jardines de Morelos, Ecatepec, que une personas, negocios y organizaciones para sumar apoyos: libros, asesorías, mascotas, publicidad gratuita, voluntariado y más. En la sección «Nosotros» puedes leer nuestro Manifiesto." },
-  { tema: "Empezar", pregunta: "¿Cómo funciona la página? ¿Por dónde empiezo?", respuesta: "En Inicio, toca «❓ Cómo funciona» (junto a «Conoce cómo participar»). Ahí se explican los 4 botones: 1 Puertas (dinos quién eres), 2 Hoy (lo de la semana), 3 Regístrate (pide o suma) y 4 Explora (todo lo que hay). También puedes usar el Tour DCUATES." },
+  { tema: "Empezar", pregunta: "¿Cómo funciona la página? ¿Por dónde empiezo?", respuesta: "En Inicio, toca «¿QUÉ ES DCUATES?» y elige «ENCUENTRA TU CAMINO EN DCUATES: GUÍA RÁPIDA»: ahí se explica qué encuentras en MI CAMINO · SOLICITAR · SUMAR, y desde ahí puedes elegir tu camino o ver ejemplos paso a paso. También puedes ver otra vez la Bienvenida y guía rápida." },
   { tema: "Empezar", pregunta: "¿Cómo busco algo en la página?", respuesta: "Escribe una palabra (por ejemplo «libros», «mascota» o «negocio») en el buscador de Inicio y toca Buscar, o usa la lupa del menú de arriba. Si no encuentras nada, cuéntanos qué buscabas desde el botón ¿Necesitas algo?; así mejoramos el buscador." },
   { tema: "Empezar", pregunta: "¿Puedo instalar DCUATES en mi teléfono?", respuesta: "Sí. Si tu navegador lo permite, verás la opción «Instalar app» en Inicio (en «Tu entrada a DCUATES») o en el menú del navegador (Agregar a pantalla de inicio). Así se abre como una aplicación." },
   { tema: "Empezar", pregunta: "¿Cómo hago más grande la letra o veo mejor?", respuesta: "En Inicio, dentro de «Conoce cómo participar», toca el botón A+ para agrandar la letra. También puedes abrir «Explora» y buscar «Para leer mejor», que tiene más opciones de lectura." },

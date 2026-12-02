@@ -319,6 +319,7 @@ Object.keys(REGISTROS).forEach((id) => {
   r.ambito = !SIN_AMBITO.includes(id);
   if (r.ambito) r.campos = r.campos.filter((c) => c.k !== "zona"); // e106a: la colonia/localidad se pide una sola vez, junto al ámbito
   if (id === "recomendar") r.ambitoDe = "lo que recomiendas";
+  if (id === "recomendar") r.terceros = true; // e108: casilla de datos de terceros
   r.modalidad = CON_MODALIDAD.includes(id);
   if (CON_EVIDENCIA.includes(id) && !r.campos.some((c) => c.k === "evid")) {
     const i = r.campos.findIndex((c) => c.k === "perm");
