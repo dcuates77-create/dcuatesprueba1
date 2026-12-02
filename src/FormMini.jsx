@@ -35,6 +35,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   const [ambito, setAmbito] = useState(ambitoGuardado); // e105b: ámbito (Local/Nacional/Internacional o «» = sin indicar), localidad y modalidad (solo registros con cfg.ambito)
   const [localidad, setLocalidad] = useState(localidadGuardada);
   const [modalidad, setModalidad] = useState("");
+  const [aceptoTer, setAceptoTer] = useState(false); // e108: Recomiendo — confirma que no incluye datos privados de terceros
   const [acepto, setAcepto] = useState(false); // e59: casilla del Aviso de Privacidad (solo registros con folio)
   const cambia = (k, val) => { setV((x) => ({ ...x, [k]: val })); setErr(""); };
   const armar = () => {
@@ -68,6 +69,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     const fa = faltaAmbito(); if (fa) { setErr(fa); return; }
     const { nombre, contacto, mensaje, extras } = armar();
     if (cfg.folio && digitos(contacto).length < 10) { setErr("Escribe tu WhatsApp con 10 dígitos para poder contactarte."); return; }
+    if (cfg.terceros && !aceptoTer) { setErr("Marca la casilla sobre la persona o negocio que recomiendas (sin teléfonos ni domicilios privados)."); return; }
     if (cfg.folio && !acepto) { setErr("Marca la casilla del Aviso de Privacidad para registrarte. Si prefieres, mándalo directo por WhatsApp."); return; }
     // Anti-spam: campo oculto (los robots lo llenan) y un mismo registro no se envía dos veces en 20 segundos.
     if (trampa) { setFolio(cfg.folio ? nuevoFolio(cfg.folio) : ""); setEnviado(true); return; }
@@ -176,10 +178,16 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
         </React.Fragment>
       ))}
       <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={(e) => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+      {cfg.terceros && (
+        <label className="fm-ac" data-testid="fm-terceros">
+          <input type="checkbox" checked={aceptoTer} onChange={(e) => { setAceptoTer(e.target.checked); setErr(""); }} />
+          <span>Lo que recomiendo no incluye teléfono, domicilio ni datos privados de nadie. Si es una persona, sabe que la recomiendo y está de acuerdo; si es un negocio u organización, escribí solo datos públicos.</span>
+        </label>
+      )}
       {cfg.folio && (
         <label className="fm-ac">
           <input type="checkbox" checked={acepto} onChange={(e) => { setAcepto(e.target.checked); setErr(""); }} />
-          <span>He leído el <button type="button" onClick={() => abrirLegal("privacidad")}>Aviso de Privacidad</button> y acepto que DCUATES guarde lo que escribí para atenderme. Si puse datos de otra persona, ella lo sabe y está de acuerdo.</span>
+          <span>He leído el <button type="button" onClick={() => abrirLegal("privacidad")}>Aviso de Privacidad</button> y acepto que DCUATES guarde lo que escribí para atenderme. Si puse datos de otra persona, ella lo sabe y está de acuerdo.{ambito === "Internacional" && " Como escribo desde otro país, acepto que mis datos se traten en México y en los servicios que usa DCUATES (hoja de Google y WhatsApp)."}</span>
         </label>
       )}
       {err && <p className="fm-e" role="alert">{err}</p>}
