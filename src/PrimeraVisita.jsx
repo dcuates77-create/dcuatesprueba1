@@ -75,6 +75,7 @@ export default function PrimeraVisita() {
             <button type="button" style={{ background: "#2E9E5B" }} onClick={() => { cerrar(); setTimeout(() => abrirQueEs("menu"), 120); }} data-testid="tour-camino">🧭 ELEGIR MI CAMINO</button>
             <button type="button" style={{ background: "#1B6F8A" }} onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablero", { detail: "conoce" })), 120); }}>📚 Ver los proyectos</button>
             <button type="button" style={{ background: "#7A4A00" }} data-testid="tour-express" onClick={() => { cerrar(); setTimeout(() => abrirNegocio("dcuates-express"), 120); }}>⚡ DCUATES Express: todo en una página</button>
+            <button type="button" style={{ background: "#0F4C5C" }} onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-legal", { detail: "faq" })), 120); }} data-testid="pv-faq">❓ Preguntas frecuentes</button>
             <button type="button" className="pv-sec" onClick={() => setPaso(0)} data-testid="pv-atras">‹ Volver a la primera pantalla</button>
             <button type="button" className="pv-sec" onClick={cerrar}>🌐 Ir a la página</button>
           </div>
