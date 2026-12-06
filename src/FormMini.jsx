@@ -116,8 +116,16 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
         {folio && <span className="fm-fol" aria-label={"Tu folio es " + folio}>Tu folio: <strong>{folio}</strong></span>}
         {folio ? (
           <>
-            <small>Guarda tu folio: con él damos seguimiento a tu registro.</small>
-            <small className="fm-24"><b>En las próximas 24 horas revisamos tu solicitud y en la primera oportunidad la atenderemos.</b> ¡MUCHAS GRACIAS POR TU CONFIANZA Y POR SUMAR CON DCUATES!</small>
+            <div className="fm-sig" data-testid="fm-que-sigue">
+              <b>¿Qué sigue?</b>
+              <ol>
+                <li><b>Recibimos tu registro.</b> Guarda tu folio: con él damos seguimiento.</li>
+                <li><b>En las próximas 24 horas</b> lo revisamos y, en la primera oportunidad, te escribimos por WhatsApp.</li>
+                <li><b>Mientras tanto,</b> consulta cómo va con tu folio o sigue explorando la página.</li>
+              </ol>
+              <small>¡MUCHAS GRACIAS POR TU CONFIANZA Y POR SUMAR CON DCUATES!</small>
+              <button type="button" className="fm-s fm-fo" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:consulta-folio"))} data-testid="fm-ver-folio">🔎 Consultar mi folio</button>
+            </div>
           </>
         ) : <small>Lo revisamos antes de publicar cualquier cosa. Si quieres que lo veamos más rápido, también puedes mandarlo por WhatsApp.</small>}
         {cfg.urgente && <small><b>Si es una urgencia o una persona en peligro, llama al 911.</b></small>}
@@ -221,7 +229,7 @@ const CSS = `
 .fm-n{display:block;font-size:12.5px;font-weight:700;color:#5b6b62;line-height:1.35}
 .fm-ok{display:flex;flex-direction:column;gap:6px;background:#e3f3e9;border-radius:14px;padding:12px;margin:8px 0 2px;font-family:Nunito,system-ui,sans-serif;color:#0f2d1e}
 .fm-fol{display:inline-block;align-self:flex-start;background:#fff;border:2px dashed #0e7c4f;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:800}.fm-fol strong{font-size:18px;letter-spacing:.04em}
-.fm-w.fm-f{background:#fff;color:#128c7e;border:2px solid #128c7e}.fm-24{background:#fff;border-radius:10px;padding:8px 10px}
+.fm-w.fm-f{background:#fff;color:#128c7e;border:2px solid #128c7e}.fm-24{background:#fff;border-radius:10px;padding:8px 10px}.fm-sig{background:#fff;border-radius:12px;padding:10px 12px;text-align:left}.fm-sig ol{margin:6px 0 8px 18px;padding:0;font-size:14px;line-height:1.35}.fm-sig li{margin-bottom:4px}.fm-sig small{display:block;font-weight:900;color:#14532d}.fm-fo{margin-top:8px;width:100%}
 .fm-ac{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;line-height:1.35;background:#fff;border:2px solid #d8d2bd;border-radius:12px;padding:8px 10px}.fm-ac input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:#0e7c4f}.fm-ac button{border:0;background:none;padding:0;font:inherit;font-weight:900;color:#128c7e;text-decoration:underline;cursor:pointer}
 .fm-d{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.fm-d small{font-size:12px;font-weight:700;color:#5b6b62}
 .fm-am{border:2px solid #d8d2bd;border-radius:14px;background:#fff;padding:8px 10px 10px;margin:0;display:flex;flex-direction:column;gap:8px}.fm-am legend{font-size:13.5px;font-weight:900;padding:0 4px}.fm-am-n{font-size:12.5px;font-weight:700;color:#4a5b52;line-height:1.35}

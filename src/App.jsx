@@ -39,6 +39,7 @@ import CaminoDcuates from "./CaminoDcuates.jsx";
 import EntradaDcuates, { PuertasHost, PuertaFranja } from "./PuertasDcuates.jsx";
 import Temporada from "./Temporada.jsx";
 import PrimeraVisita from "./PrimeraVisita.jsx";
+import AbrirEnChrome from "./AbrirEnChrome.jsx";
 import { LeerVoz, aplicarAccesibilidad } from "./accesibilidad.jsx";
 import ApoyoHost from "./ZonaApoyo.jsx";
 import AgendaHost from "./ZonaAgenda.jsx";
@@ -768,6 +769,7 @@ export default function App() {
       <PuertasHost onAbrirProyecto={(id) => setModalProyecto(id)} />
       <Temporada />
       <PrimeraVisita />
+      <AbrirEnChrome />
       <LeerVoz />
       <ApoyoHost onAbrirProyecto={(id) => setModalProyecto(id)} />
       <AgendaHost agenda={agendaEventos} negocios={negociosBaserow} />
