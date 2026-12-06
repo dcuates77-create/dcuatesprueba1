@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
-import { abrirQueEs } from "./QueEsDcuates.jsx";
 import { ComoFuncionaVentana } from "./ComoFunciona.jsx";
 import { OpcionesLeer } from "./accesibilidad.jsx";
 import VideoEspacio from "./VideoEspacio.jsx"; // e109
@@ -63,8 +62,7 @@ export default function PrimeraVisita() {
           <div className="zj-col">
             <button type="button" style={{ background: "#0F4C5C" }} onClick={() => setSub("nav")} data-testid="pv-nav">🎛️ Personaliza tu navegación</button>
             <button type="button" style={{ background: "#14532D" }} onClick={() => setSub("para")} data-testid="pv-para">💛 DCUATES es para ti si…</button>
-            <button type="button" style={{ background: "#1B6F8A" }} onClick={ir(() => abrirQueEs("p1"), "apoyo")} data-testid="pv-apoyo">🙋 Necesito apoyo</button>
-            <button type="button" style={{ background: "#B85400" }} onClick={ir(() => abrirQueEs("p2"), "sumar")} data-testid="pv-sumar">🌱 Quiero sumar</button>
+            <button type="button" style={{ background: "#1B6F8A", lineHeight: 1.25, padding: "12px 10px" }} onClick={ir(() => window.dispatchEvent(new CustomEvent("dcuates:elegir-puerta")), "camino")} data-testid="pv-camino">🧭 NECESITO APOYO-BUSCO<br />QUIERO SUMAR-MULTIPLICAR</button>
             <a className="pv-ayuda" href={enlaceWhatsApp("¡Hola DCUATES! Tengo una duda…")} target="_blank" rel="noopener noreferrer" onClick={() => registrar("bienvenida_ayuda")} data-testid="pv-ayuda">💬 ¿Dudas? Habla con una persona</a>
             <button type="button" style={{ background: "#1F7A44" }} onClick={() => setPaso(1)} data-testid="pv-sig">Siguiente ›</button>
             <button type="button" className="pv-sec" onClick={cerrar}>Saltar</button>
@@ -74,7 +72,7 @@ export default function PrimeraVisita() {
         {!sub && paso === 1 && <>
           <p className="pv-d">Elige tu camino (vecino, negocio, joven, familia…) y te guiamos paso a paso, tanto si buscas apoyo como si quieres sumar. También puedes ver los PROYECTOS o ir directo a la página.</p>
           <div className="zj-col">
-            <button type="button" style={{ background: "#1F7A44" }} onClick={() => { cerrar(); setTimeout(() => abrirQueEs("menu"), 120); }} data-testid="tour-camino">🧭 ELEGIR MI CAMINO</button>
+            <button type="button" style={{ background: "#1F7A44" }} onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:elegir-puerta")), 120); }} data-testid="tour-camino">🧭 ELEGIR MI CAMINO</button>
             <button type="button" style={{ background: "#1B6F8A" }} onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablero", { detail: "conoce" })), 120); }}>📚 Ver los proyectos</button>
             <button type="button" style={{ background: "#7A4A00" }} data-testid="tour-express" onClick={() => { cerrar(); setTimeout(() => abrirNegocio("dcuates-express"), 120); }}>⚡ DCUATES Express: todo en una página</button>
             <button type="button" style={{ background: "#0F4C5C" }} onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-legal", { detail: "faq" })), 120); }} data-testid="pv-faq">❓ Preguntas frecuentes</button>
@@ -85,6 +83,6 @@ export default function PrimeraVisita() {
 
         <div className="pv-puntos" aria-hidden="true">{Array.from({ length: TOTAL }).map((_, i) => <i key={i} className={i === paso ? "on" : ""} />)}</div>
       </div>
-      <style>{`.pv-ayuda{display:block;text-align:center;text-decoration:none;padding:12px 10px;border-radius:12px;background:#1B7F3B;color:#fff;font-weight:900;font-size:15px}.pv-tour{margin:0 0 8px;padding:5px 10px;border-radius:999px;background:#14532d;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.06em}.pv-caja{text-align:center;padding:18px 16px 18px}.pv-logo{width:96px;height:96px;object-fit:contain;margin:0 auto 6px;display:block}.pv-e{font-size:56px;line-height:1.1;margin-bottom:4px}.pv-t{margin:4px 0 6px;font-size:22px;font-weight:900;color:#14532d}.pv-d{margin:0 0 12px;font-size:15.5px;font-weight:700;line-height:1.4;text-align:left;color:#1f2a37}.pv-puntos{display:flex;gap:8px;justify-content:center;margin:10px 0 0}.pv-puntos i{width:10px;height:10px;border-radius:50%;background:#cbd5e1}.pv-puntos i.on{background:#1F7A44;width:24px;border-radius:6px}.pv-sec{background:#eef2f1!important;color:#334155!important}`}</style>
+      <style>{`.pv-ayuda{display:block;margin-top:12px;text-align:center;text-decoration:none;padding:12px 10px;border-radius:12px;background:#1B7F3B;color:#fff;font-weight:900;font-size:15px}.pv-tour{margin:0 0 8px;padding:5px 10px;border-radius:999px;background:#14532d;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.06em}.pv-caja{text-align:center;padding:18px 16px 18px}.pv-logo{width:96px;height:96px;object-fit:contain;margin:0 auto 6px;display:block}.pv-e{font-size:56px;line-height:1.1;margin-bottom:4px}.pv-t{margin:4px 0 6px;font-size:22px;font-weight:900;color:#14532d}.pv-d{margin:0 0 12px;font-size:15.5px;font-weight:700;line-height:1.4;text-align:left;color:#1f2a37}.pv-puntos{display:flex;gap:8px;justify-content:center;margin:10px 0 0}.pv-puntos i{width:10px;height:10px;border-radius:50%;background:#cbd5e1}.pv-puntos i.on{background:#1F7A44;width:24px;border-radius:6px}.pv-sec{background:#eef2f1!important;color:#334155!important}`}</style>
     </div></>, document.body);
 }
