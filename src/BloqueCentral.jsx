@@ -57,7 +57,7 @@ export const TABS = [
     texto: "Encuentra comercios aliados en Jardines de Morelos o registra el tuyo gratis.",
     banda: { titulo: "Comunidad que se mueve unida" },
     invitacion: { titulo: "Compra local, crece en comunidad", texto: "Alianzas que mueven la economía de la comunidad. Descubre cómo participar." },
-    wa: "¡Hola DCUATES! Quiero registrar mi negocio."
+    wa: "¡Hola DCUATES! Quiero registrar mi emprendimiento."
   },
   {
     id: "gratitud", label: "Gratitud", emoji: "🙏", color: "#B7791F", pastel: "#FFF4D6", boton: "#92610F",
@@ -79,9 +79,6 @@ const TABS_TODAS = esAdmin() ? [...TABS, TAB_RESERVADO] : TABS;
 // ids de secciones que ahora viven dentro de una pestaña: los enlaces
 // (#donaciones, irASeccion("chuy-video")…) abren la pestaña correcta.
 export const ID_A_TAB = {
-  donaciones: "causas",
-  "chuy-video": "causas",
-  "extraviados-registro": "causas",
   "quienes-somos": "nosotros",
   solicitudes: "beneficios",
   recursos: "causas",
@@ -92,7 +89,6 @@ export const ID_A_TAB = {
   "mapa-negocios": "negocios",
   "ventas-con-causa": "negocios",
   "registro-ventas": "negocios",
-  "registro-extraviados": "causas",
   publicidad: "negocios",
   "retos-regalos": "gratitud",
   manifiesto: "nosotros",
@@ -145,8 +141,8 @@ function MapaLocal({ url, color }) {
 
   return (
     <div className="bc-map" id="mapa-local">
-      <iframe src={url} title="Mapa de negocios locales DCUATES" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-      <BotonCompartir variante="flotante" className="bc-map-share" hash="mapa-negocios" titulo="Mapa de negocios locales" texto="Descubre los comercios aliados de Jardines de Morelos" />
+      <iframe src={url} title="Mapa de emprendimientos locales DCUATES" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+      <BotonCompartir variante="flotante" className="bc-map-share" hash="mapa-negocios" titulo="Mapa de emprendimientos locales" texto="Descubre los comercios aliados de Jardines de Morelos" />
       {tactil && !activo && (
         <div className="bc-map-lock" onTouchStart={(e) => { if (e.touches.length >= 2) setActivo(true); }}>
           <button type="button" className="bc-pill" onClick={() => setActivo(true)}>✌️ Dos dedos para mover el mapa</button>
@@ -666,6 +662,10 @@ export default function BloqueCentral({
     else if (a.acceso) onAcceso(a.acceso);
     else if (a.proy) onAbrirProyecto(a.proy);
     else if (a.zona) ev("dcuates:abrir-zona", a.zona);
+    else if (a.causaVent) window.dispatchEvent(new CustomEvent("dcuates:causa-vent", { detail: a.causaVent }));
+    else if (a.tabl !== undefined) ev("dcuates:abrir-tablon", a.tabl);
+    else if (a.dir) ev("dcuates:directorio");
+    else if (a.asist) ev("dcuates:asistente");
     else if (a.ir) irASeccion(a.ir);
     else if (a.wa) window.open(wa(a.wa), "_blank", "noopener");
     else if (a.tab) { const i = TABS_TODAS.findIndex((t) => t.id === a.tab); if (i >= 0) cambiar(i); }
@@ -690,7 +690,7 @@ export default function BloqueCentral({
           <div className="bc-mini-w">
             <article className="bc-ficha bc-mini bc-ficha-cta" style={{ borderColor: "#C2410C" }}>
               <span className="bc-ficha-ico" style={{ background: "#C2410C" }} aria-hidden="true">🏪</span>
-              <h3>TENGO UN NEGOCIO</h3>
+              <h3>TENGO UN EMPRENDIMIENTO</h3>
               <p>Publicidad, cupones, alianzas y más para ti.</p>
               <div className="bc-ficha-btns">
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:abrir-zona", { detail: "negocio" }))} style={{ background: "#C2410C" }}>Entrar ›</button>
@@ -700,7 +700,7 @@ export default function BloqueCentral({
           <div className="bc-mini-w">
             <article className="bc-ficha bc-mini bc-ficha-cta" style={{ borderColor: tab.color }}>
               <span className="bc-ficha-ico" style={{ background: tab.boton || tab.color }} aria-hidden="true">💼</span>
-              <h3>REGISTRA TU NEGOCIO GRATIS</h3>
+              <h3>REGISTRA TU EMPRENDIMIENTO GRATIS</h3>
               <p>Aparece en el mapa y en la lista.</p>
               <div className="bc-ficha-btns">
                 <button type="button" onClick={() => document.getElementById("publicidad")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ background: "#D1530A" }}>Empezar ›</button>
@@ -711,7 +711,7 @@ export default function BloqueCentral({
             <article className="bc-ficha bc-mini" style={{ borderColor: "#E5484D" }}>
               <span className="bc-ficha-ico" style={{ background: "#E5484D" }} aria-hidden="true">🏷️</span>
               <h3>CUPONES, PROMOS Y MÁS</h3>
-              <p>Descuentos en negocios locales.</p>
+              <p>Descuentos en emprendimientos locales.</p>
               <div className="bc-ficha-btns">
                 <button type="button" onClick={() => onAbrirProyecto("cupones-promos")} style={{ background: "#E5484D" }}>Ver ›</button>
               </div>
@@ -758,6 +758,11 @@ export default function BloqueCentral({
           ))}
         </TiraAuto>
       {tab.mapa && <MapaLocal url={mapaUrl} color={tab.color} />}
+      {tab.mapa && (
+        <button type="button" className="bc-pill" data-testid="elegir-mapas" style={{ display: "block", width: "100%", margin: "10px 0 4px", minHeight: 48, background: tab.boton || tab.color, fontSize: 14 }} onClick={() => window.dispatchEvent(new CustomEvent("dcuates:abrir-plus", { detail: "mapas" }))}>
+          🗺️ ELEGIR OTROS MAPAS DE LA ZONA
+        </button>
+      )}
     </>
   ) : null;
   const hayPortada = cargando || (portadasItems[tab.id] || []).length > 0;
@@ -776,6 +781,7 @@ export default function BloqueCentral({
   return (
     <section id="mapa-negocios" ref={rootRef} className="bc-root" aria-label="Explora DCUATES">
       <style>{CSS}</style>
+      <style>{CSS_MENU}</style>
       <div className="bc-shell">
         <div
           className={`bc-fija${pegado ? " bc-pegado" : ""}`}
@@ -800,10 +806,6 @@ export default function BloqueCentral({
             ))}
           </div>
 
-          <div className="bc-prog" role="progressbar" aria-valuemin={1} aria-valuemax={TABS_TODAS.length + 1} aria-valuenow={idx + 2} aria-label="Sección actual">
-            <div className="bc-track"><div className="bc-fill" style={{ width: `${pct}%`, background: tab.color }} /></div>
-            <div className="bc-prog-txt"><span>{pct}%</span><b>{idx + 2} / {TABS_TODAS.length + 1}</b></div>
-          </div>
         </div>
 
         <div className="bc-panel bc-nuevo" id="bc-panel" role="tabpanel" aria-labelledby={`bc-tab-${tab.id}`} key={tab.id} style={{ background: "#fbf7ec", "--tc": tab.boton || tab.color }}>
@@ -923,6 +925,17 @@ export default function BloqueCentral({
   );
 }
 
+// e93: el menú de secciones tiene el MISMO tamaño que el de Inicio (botones compactos, siempre con nombre) y sin barra de porcentaje.
+const CSS_MENU = `
+.bc-root .bc-prog{display:none}
+.bc-root .bc-tabs,.bc-root .bc-pegado .bc-tabs{gap:6px;padding:4px 6px 6px;justify-content:flex-start;overflow-x:auto}
+.bc-root .bc-fija .bc-tab,.bc-root .bc-fija .bc-tab-inicio{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;min-height:40px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid rgba(15,45,30,.1);background:#f1f4f2;font-size:13px;font-weight:800;scroll-snap-align:start}
+.bc-root .bc-fija .bc-tab[aria-selected="false"] .bc-tab-t,.bc-root .bc-fija.bc-pegado .bc-tab-inicio .bc-tab-t{display:inline}
+.bc-root .bc-fija .bc-tab[aria-selected="true"]{border-color:transparent}
+.bc-root .bc-fija .bc-ico{width:28px;height:28px;font-size:15px}
+.bc-root .bc-fija .bc-tab-t{white-space:nowrap}
+@media (min-width:768px){.bc-root .bc-tabs,.bc-root .bc-pegado .bc-tabs{overflow-x:auto;padding:6px 12px 8px}.bc-root .bc-fija .bc-tab{flex:0 0 auto;min-height:44px;font-size:14px}}
+`;
 const CSS = `
 .bc-root{--ink:#1f2a37;--pad:16px;font-family:"Nunito","Varela Round",ui-rounded,system-ui,sans-serif;color:var(--ink);width:100%;margin:0 auto;box-sizing:border-box;scroll-margin-top:192px}
 .bc-root *{font-family:inherit}

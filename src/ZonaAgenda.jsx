@@ -1,6 +1,7 @@
 // AGENDA Y UTILERÍAS: próximos eventos (Google Calendar), cuenta regresiva, clima, horarios de atención 24 h y recordatorios.
 // Se abre con el evento dcuates:abrir-agenda (la agenda de HOY, EXPLORA e Info clave lo usan).
 import React, { useEffect, useMemo, useState } from "react";
+import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
 import BotonCompartir from "./BotonCompartir.jsx";
@@ -10,6 +11,8 @@ import {
   alternarRecordatorio, atencion24h, bajarIcs, cargarClima, claveEvento, consejoClima, cuenta, enlaceGoogle, estadoCal,
   fechaLinda, useFechasEspeciales, leerRecordatorios, marcarAvisado, pendientesDeAviso, proximos, quitarRecordatorio, recargarCalendario, textoAtencion, tieneRecordatorio
 } from "./utilidades/calendario.js";
+import Reacciones from "./Reacciones.jsx"; // e104a
+import { claveSegura } from "./utilidades/reacciones.js";
 
 export const abrirAgenda = () => window.dispatchEvent(new CustomEvent("dcuates:abrir-agenda"));
 const COL = ["#2E9E5B", "#1B6F8A", "#7a5ad8", "#C2410C", "#C2255C"];
@@ -60,6 +63,7 @@ function Evento({ e, i }) {
         <div className="ag3-cuerpo">
           {e.lugar && <p>📍 {e.lugar}</p>}
           {e.info && <p>{e.info}</p>}
+          <Reacciones clave={"e:" + claveSegura(String(e.fecha || "") + "-" + String(e.titulo || ""), 60)} tipos="me" compacto etiqueta="Reacciona a este evento" />
           <div className="ag3-bots">
             <button type="button" onClick={() => alternarRecordatorio(e)}>{tiene ? "✅ Recordatorio activo (quitar)" : "🔔 Avisarme en esta página"}</button>
             <a href={enlaceGoogle(e)} target="_blank" rel="noopener noreferrer">📅 Guardar en Google Calendar</a>
@@ -194,7 +198,7 @@ function Ventana({ onCerrar, agenda, negocios }) {
   return createPortal(
     <div className="zj-fondo" role="dialog" aria-modal="true" aria-label="Agenda y utilerías" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <div className="zj-cab"><b>📅 Agenda y utilerías</b>
+        <MarcaVentana /><div className="zj-cab"><b>📅 Agenda y utilerías</b>
           <BotonCompartir hash="agenda" titulo="Agenda DCUATES" texto="Mira los próximos eventos de DCUATES" variante="circulo" />
           <button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         <p className="zj-p">Eventos, cuenta regresiva, clima, horarios de atención y recordatorios, en un solo lugar.</p>

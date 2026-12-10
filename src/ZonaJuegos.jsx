@@ -2,6 +2,7 @@
 //  👋 EMPIEZA AQUÍ · 🎉 JUEGA Y DIVIÉRTETE · 🧠 JUEGA Y APRENDE · 🏆 JUEGA Y GANA
 //  💡 RECOMIENDA Y GANA · 🛍️ DONA, COMPRA Y VENDE CON CAUSA · 📌 INFO CLAVE   (Semillas y nivel en el chip del encabezado)
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
 import TiraAuto from "./TiraAuto.jsx";
 import BotonCompartir from "./BotonCompartir.jsx";
@@ -69,7 +70,7 @@ function Marco({ juegos, onCerrar, onAbrirProyecto, alSumar }) {
   return (
     <div className="zj-fondo" role="dialog" aria-modal="true" aria-label="Juega y diviértete" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <div className="zj-cab">
+        <MarcaVentana /><div className="zj-cab">
           <b>🎉 Juega y diviértete</b>
           <span className="zj-sem" title="Tus Semillas">{niv.emoji} {semillas}</span>
           <button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button>
@@ -168,7 +169,7 @@ function Empieza({ onCerrar, onAbrirProyecto, alSumar, palabras, retos }) {
   return (
     <div className="zj-fondo" role="dialog" aria-modal="true" aria-label="Empieza aquí" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <div className="zj-cab"><b>👋 Empieza aquí</b><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
+        <MarcaVentana /><div className="zj-cab"><b>👋 Empieza aquí</b><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         {vista === "menu" && (
           <div className="zj-menu">
             <p className="zj-p">Pasos de un solo clic para conocernos. ¡Varios suman una Semilla! 🌱</p>
@@ -306,10 +307,12 @@ export default function ZonaJuegos({ onAbrirProyecto: abrirProy = () => {}, fila
   useEffect(() => {
     const oir = (e) => { let id = e.detail; if (id === "info:agenda") { window.dispatchEvent(new CustomEvent("dcuates:abrir-agenda")); return; } if (typeof id === "string" && id.startsWith("info:")) { setInfoSec(id.slice(5)); id = "info"; } else if (id === "info") setInfoSec("emergencias"); if (["empieza", "juegos", "aprende", "gana", "propon", "causa", "info", "negocio"].includes(id)) setAbierto(id); };
     const oirT = (e) => { if (e.detail === "participa") setTablero(true); };
+    const alCerrarZonas = () => setAbierto(null); // e90: lo usan los botones que bajan a un formulario de la página
+    window.addEventListener("dcuates:cerrar-zonas", alCerrarZonas);
     window.addEventListener("dcuates:abrir-zona", oir);
     window.addEventListener("dcuates:abrir-tablero", oirT);
     try { if (window.location.hash === "#zona-publica") setTablero(true); } catch (e) {}
-    return () => { window.removeEventListener("dcuates:abrir-zona", oir); window.removeEventListener("dcuates:abrir-tablero", oirT); };
+    return () => { window.removeEventListener("dcuates:cerrar-zonas", alCerrarZonas); window.removeEventListener("dcuates:abrir-zona", oir); window.removeEventListener("dcuates:abrir-tablero", oirT); };
   }, []);
   useEffect(() => { setSemillas(leerSemillas()); }, []);
   const sus = <Suspense fallback={<div className="zj-fondo"><div className="zj-caja"><p className="jg-info">Cargando…</p></div></div>}>
@@ -374,7 +377,7 @@ const CSS = `
 .zj-res{position:absolute;inset:0;z-index:5;background:rgba(255,255,255,.96);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center}
 .zj-res p{margin:0;font-size:15px;font-weight:700}
 .zj-res-t{font-size:19px!important;font-weight:900!important}
-.zj-res-s{color:#B7791F;font-weight:900!important}
+.zj-res-s{color:var(--dc-dorado,#B7791F);font-weight:900!important}
 .zj-res-b{display:flex;flex-direction:column;gap:8px;margin-top:6px;width:100%}
 .zj-res-b button{min-height:46px;border:0;border-radius:12px;color:#fff;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer}
 .zj-res-b .zj-sig{background:#1f2a37}
@@ -466,7 +469,7 @@ const CSS = `
 .ag-ev a{display:inline-block;margin-top:8px;font-weight:900;font-size:14px;color:#1B6F8A}
 .gn-area{margin-top:6px}
 .gn-reels{display:flex;justify-content:center;gap:8px;margin:8px 0}
-.gn-reels span{width:80px;height:80px;display:grid;place-items:center;font-size:46px;background:#fff;border:3px solid #B7791F;border-radius:16px;box-shadow:inset 0 3px 8px rgba(0,0,0,.15)}
+.gn-reels span{width:80px;height:80px;display:grid;place-items:center;font-size:46px;background:#fff;border:3px solid var(--dc-dorado,#B7791F);border-radius:16px;box-shadow:inset 0 3px 8px rgba(0,0,0,.15)}
 .gn-premio{background:#fff4d6!important;text-align:center}
 .gn-t{font-size:18px!important;font-weight:900!important}
 .gn-nota{font-size:12.5px!important;font-weight:700!important;color:#6b7785}

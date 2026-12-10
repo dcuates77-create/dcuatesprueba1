@@ -1,5 +1,6 @@
 // PUERTAS DCUATES — entrada de NOSOTROS: ¿Cómo quieres participar hoy? Cada puerta abre su guía con su propio camino.
 import React, { useEffect, useState } from "react";
+import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
 import BotonCompartir from "./BotonCompartir.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
@@ -17,7 +18,7 @@ import { OpcionesLeer } from "./accesibilidad.jsx";
 import { ciclarLetra, leerLetra, NOMBRES_LETRA } from "./tamanoLetra.js";
 import { ejecutar } from "./datos/secciones.js";
 import SubtiposPuerta from "./SubtiposPuerta.jsx";
-import { PUERTAS, PUERTAS_BASE, PUERTAS_MAS, puertaPorId } from "./datos/puertas.js";
+import { PUERTAS, PUERTAS_BASE, PUERTAS_MAS, puertaPorId, TEXTO_CON, TEXTO_OPCIONES, TEXTO_CAMINO } from "./datos/puertas.js";
 
 const lee = (k, d = null) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const guarda = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -42,17 +43,27 @@ function Guia({ p, onCerrar, onAbrirProyecto, modo, setModo }) {
   return (
     <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={p.titulo} onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja" style={{ "--pc": p.c }}>
-        <div className="zj-cab"><b>{p.e} {p.titulo}</b>
+        <MarcaVentana /><div className="zj-cab"><b>{p.e} {p.titulo}</b>
           {(!p.sensible || p.id === "dificil") && <BotonCompartir hash={"puerta-" + p.id} titulo={p.titulo + " — DCUATES"} texto={"Entra a DCUATES por tu puerta: " + p.titulo} variante="circulo" />}
           <button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         <p className="zj-p">{p.intro}</p>
+        {m.vender && <p className="pu-nota">💡 {m.nota.replace("💡 ", "")}</p>}
+        {!p.sensible && (
+          <>
+            <p className="pu-desc" data-testid="pu-desc-con">{TEXTO_CON}</p>
+            <ConDcuates compacto perfil={p.titulo} onElegir={(k) => ir({ reg: k === "compartimos" ? { id: "tablon" } : { id: k, perfil: p.titulo } })} />
+          </>
+        )}
         {p.modos.length > 1 && (
+          <>
+          <p className="pu-desc" data-testid="pu-desc-opciones">{TEXTO_OPCIONES}</p>
           <div className="pu-modos" role="tablist">
             {p.modos.map((x, i) => <button type="button" role="tab" aria-selected={i === modo} key={x.n} className={i === modo ? "pu-on" : ""} onClick={() => setModo(i)} style={i === modo ? { background: p.c } : { color: p.c, borderColor: p.c }}>{x.n}</button>)}
           </div>
+          </>
         )}
-        {m.vender && <p className="pu-nota">💡 {m.nota.replace("💡 ", "")}</p>}
         <p className="zj-et">🧭 Tu camino</p>
+        <p className="pu-desc" data-testid="pu-desc-camino">{TEXTO_CAMINO}</p>
         <ol className="pu-pasos">
           {m.pasos.map(([e, t, d, a], i) => (
             <li key={t}><button type="button" onClick={() => ir(a)} style={{ borderColor: p.c }}>
@@ -63,7 +74,6 @@ function Guia({ p, onCerrar, onAbrirProyecto, modo, setModo }) {
         {!p.sensible && (
           <>
             <BotonClubPuerta puertaId={p.id} ir={ir} />
-            <ConDcuates compacto perfil={p.titulo} onElegir={(k) => ir({ reg: k === "compartimos" ? { id: "tablon" } : { id: k, perfil: p.titulo } })} />
           </>
         )}
         {grupos.map(([titulo, items]) => (
@@ -105,7 +115,7 @@ function VentanaEntrada({ titulo, onCerrar, hash, texto, children }) {
   return (
     <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <div className="zj-cab"><b>{titulo}</b>
+        <MarcaVentana /><div className="zj-cab"><b>{titulo}</b>
           <BotonCompartir hash={hash} titulo={titulo + " — DCUATES"} texto={texto} variante="circulo" />
           <button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         {children}
@@ -119,9 +129,9 @@ function Selector({ onCerrar, onAbrirProyecto }) {
   const actual = leerPuerta();
   const lista = [...PUERTAS_BASE, "dificil", ...PUERTAS_MAS].map(puertaPorId);
   return (
-    <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Puertas" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
+    <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Elegir mi camino: solicitar, sumar, compartir" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja">
-        <div className="zj-cab"><b>🚪 Puertas</b><BotonCompartir hash="puertas" titulo="PUERTAS — DCUATES" texto="Elige tu puerta y entra a DCUATES por donde te toque" variante="circulo" /><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
+        <MarcaVentana /><div className="zj-cab"><b>🧭 ELEGIR MI CAMINO: SOLICITAR · SUMAR · COMPARTIR</b><BotonCompartir hash="puertas" titulo="ELEGIR MI CAMINO — DCUATES" texto="Elige tu perfil y entra a DCUATES por donde te toque" variante="circulo" /><button type="button" className="zj-x" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
         <p className="zj-p">Elige cómo quieres participar y te guiamos paso a paso. Puedes cambiarla cuando quieras.</p>
         <div className="pu-chips pu-chips2">
           <button type="button" onClick={() => lanza({ z: "empieza" }, onCerrar, onAbrirProyecto)}>👀 Solo vengo a conocer</button>
@@ -131,7 +141,7 @@ function Selector({ onCerrar, onAbrirProyecto }) {
           {lista.map((x) => (
             <React.Fragment key={x.id}>
               {x.id === "talento" && <button type="button" className="pu-otro" style={{ background: "#475569" }} onClick={() => abrirRegistroPrevio("otro-perfil")}>🧩 Otro perfil <small>(describe aquí tu perfil y tu solicitud)</small></button>}
-              <button type="button" style={{ background: x.c }} onClick={() => abrirPuerta(x.id)}>{x.e} {x.t}{actual === x.id ? "  ✅ tu puerta" : ""}</button>
+              <button type="button" style={{ background: x.c }} onClick={() => abrirPuerta(x.id)}>{x.e} {x.t}{actual === x.id ? "  ✅ tu perfil" : ""}</button>
             </React.Fragment>
           ))}
           <button type="button" style={{ background: "#1B6F8A" }} onClick={() => lanza({ tablero: "conoce" }, onCerrar, onAbrirProyecto)}>📚 Proyectos DCUATES</button>
@@ -182,7 +192,7 @@ export function PuertaFranja() {
       <span className="pf-t">{p ? <><small>Tu puerta:</small><b>{p.t}</b></> : <b>¿Cuál es tu puerta?</b>}</span>
       {p && <button type="button" onClick={() => abrirPuerta(p.id)}>Mi guía</button>}
       <button type="button" onClick={elegirPuerta}>{p ? "Cambiar" : "Elígela"}</button>
-      <button type="button" className="pf-tour" onClick={abrirTour}>🧭 TOUR DCUATES · recuerda cómo moverte</button>
+      <button type="button" className="pf-tour" onClick={abrirTour}>🧭 BIENVENIDA Y GUÍA RÁPIDA · recuerda cómo moverte</button>
     </section>
   );
 }
@@ -190,10 +200,10 @@ export function PuertaFranja() {
 // ENTRADA de NOSOTROS: 4 botones (Puertas · Hoy · Regístrate · Explora) + apoyo/urgencia
 const RANGO_E = [0, 1, 3, 2]; // latido en el sentido de las manecillas en la cuadrícula 2×2
 const EXPLORA = [
-  ["Conoce todo DCUATES", [["🧭 Proyectos y Mapa del sitio", { acc: "mapa" }], ["🎁 Beneficios (Para ti)", { acc: "beneficios" }], ["🗺️ Negocios y mapa", { sec: "negocios" }]]],
+  ["Conoce todo DCUATES", [["🧭 Proyectos y Mapa del sitio", { acc: "mapa" }], ["🎁 Beneficios (Para ti)", { acc: "beneficios" }], ["🗺️ Emprendimientos y mapa", { sec: "negocios" }]]],
   ["Participa y gana", [["🎮 Juegos y Semillas", { z: "juegos" }], ["🏆 Gana cupones", { z: "gana" }], ["💡 Recomienda y propón", { z: "propon" }], ["🛍️ Compra, vende y dona con causa", { z: "causa" }]]],
   ["Servicios, logros y agenda", [["💼 Servicios y promociones especiales", { serv: 1 }], ["🏆 Sé parte de nuestros logros", { logros: 1 }], ["➕ AGENDA PLUS (mapas, tablero, directorio)", { plus: 1 }], ["📅 Agenda, clima y recordatorios", { z: "info:agenda" }], ["📌 Info clave y teléfonos", { z: "info" }], ["💚 Apoyo psicológico gratuito", { apoyo: 1 }]]],
-  ["Confianza y ayuda", [["🌟 Zona de aliados", { aliados: 1 }], ["🛡️ Escudo de seguridad", { legal: "escudo" }], ["❓ Preguntas frecuentes", { faq: 1 }], ["🧭 Tour DCUATES (ver otra vez)", { bienvenida: 1 }]]]
+  ["Confianza y ayuda", [["🌟 Zona de aliados", { aliados: 1 }], ["🛡️ Escudo de seguridad", { legal: "escudo" }], ["❓ Preguntas frecuentes", { faq: 1 }], ["🧭 Bienvenida y guía rápida (ver otra vez)", { bienvenida: 1 }]]]
 ];
 const COLOR_T = ["#C2410C", "#E5484D", "#2E9E5B", "#7a5ad8"]; // PUERTAS naranja · HOY rojo · REGÍSTRATE verde · EXPLORA morado
 const COLOR_E = ["#2E9E5B", "#E5484D", "#C2410C", "#7a5ad8"];
@@ -227,7 +237,7 @@ export default function EntradaDcuates({ onAbrirProyecto = () => {}, agenda = []
   const modoAct = actual ? Math.min(leerModo(actual.id), actual.modos.length - 1) : 0;
   const dif = puertaPorId("dificil");
   const T = [
-    ["🚪", "PUERTAS", actual ? "Entraste como: " + actual.t : "Elige cómo participar", elegirPuerta],
+    ["🧭", "MI CAMINO", actual ? "Entraste como: " + actual.t : "Solicitar o sumar: elige tu perfil", elegirPuerta],
     ["☀️", "HOY", "Lo de la semana y el próximo evento", () => setVen("hoy")],
     ["📝", "REGÍSTRATE", "Pide o suma", () => abrirAcceso("registros")],
     ["🧭", "EXPLORA", "Proyectos, juegos, servicios y más", () => setVen("explora")]
@@ -249,7 +259,7 @@ export default function EntradaDcuates({ onAbrirProyecto = () => {}, agenda = []
         <span className="pu-e2">{dif.e}</span><span><b>¿Necesitas apoyo o tienes una urgencia?</b><small>Sin pedir datos · aquí te orientamos</small></span>
       </button>
       <button type="button" className="pu-dif" style={{ background: "#0f4c5c", minHeight: 48 }} onClick={abrirTour}>
-        <span className="pu-e2">🧭</span><span><b>TOUR DCUATES</b><small>Recuerda cómo moverte por la página</small></span>
+        <span className="pu-e2">🧭</span><span><b>BIENVENIDA Y GUÍA RÁPIDA</b><small>Recuerda cómo moverte por la página</small></span>
       </button>
       {actual && <CaminoDcuates key={actual.id + modoAct} compacto seccion={"p_" + actual.id + "_" + modoAct} pasos={actual.modos[modoAct].pasos} titulo={"TU CAMINO · " + actual.t.toUpperCase()} sinSoy menu={{}} onAbrirProyecto={onAbrirProyecto} />}
       <BotonPlus />
@@ -298,6 +308,7 @@ export default function EntradaDcuates({ onAbrirProyecto = () => {}, agenda = []
 .pu-sec .cm-sec{margin:10px 0 0;padding:10px 0 4px;background:transparent;border:0;box-shadow:none}
 .pu-ayuda{width:100%;margin-top:8px;min-height:44px;border:2px solid rgba(255,255,255,.8);border-radius:14px;background:transparent;color:#fff;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
 .pu-modos{display:flex;gap:6px;margin:2px 0 4px}
+.pu-desc{margin:8px 0 4px;font-size:13.5px;font-weight:700;line-height:1.35;color:#2f4d3f}
 .pu-modos button{flex:1;min-height:46px;padding:4px 6px;border:2px solid;border-radius:14px;background:#fff;font-family:inherit;font-size:14px;font-weight:900;line-height:1.1;cursor:pointer}
 .pu-modos .pu-on{color:#fff!important}
 .pu-pasos{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

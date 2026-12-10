@@ -1,9 +1,12 @@
 // INICIO v2 (e71) — portada rediseñada: se activa con ?v=2 (y se recuerda en este celular; ?v=1 regresa a la anterior).
 // Conserva el cintillo, el encabezado y la barra inferior (viven fuera de aquí). Todos los botones llevan a lo mismo que antes.
 import React, { useEffect, useState } from "react";
+import { abrirQueEs } from "./QueEsDcuates.jsx";
 import EntradaDcuates, { elegirPuerta, abrirVentanaEntrada, abrirTour } from "./PuertasDcuates.jsx";
 import { BandaImpacto, TABS } from "./BloqueCentral.jsx";
 import { Hoja, Atajos, BloqueLado, CSS as CSS_VI } from "./InicioNuevo.jsx";
+import PieSeccion from "./PieSeccion.jsx";
+import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
 import { proximos, fechaLinda } from "./utilidades/calendario.js";
 import { agendaDesdeZona } from "./datos/zona.js";
@@ -12,15 +15,21 @@ import { NOTICIAS_GALERIA_ITEMS, CUPONES_PROMOS_ITEMS } from "./datos/proyectos.
 import { abrirLegal } from "./componentes/legal.jsx";
 import { WHATSAPP_NUMERO } from "./datos/config.js";
 import { ACTIVIDADES_FIJAS } from "./datos/actividadesFijas.js";
+import { VERSION_BUILD, esAdmin, verSello } from "./datos/config.js";
 import { PUNTOS_EJEMPLOS, PREMIOS_EJEMPLOS, BENEFICIOS_EJEMPLOS } from "./datos/clubEjemplos.js";
 import ClubTarjeta from "./ClubDcuates.jsx";
+import PaginaCuateCTA, { abrirDirectorio } from "./PaginaCuateCTA.jsx";
+import { abrirNegocio } from "./NegocioCuate.jsx";
+import { useMisPuntos } from "./utilidades/tarjetaHoja.js";
 import ComoFunciona from "./ComoFunciona.jsx";
 import { abrirTablon } from "./Tablon.jsx";
+import { RetoVisitas } from "./PiezasEmprendimientos.jsx";
 import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { ejecutar } from "./datos/secciones.js";
-import { irASeccion } from "./utilidades/baserow.js";
+import { irASeccion, enlaceWhatsApp } from "./utilidades/baserow.js";
 import { registrar } from "./analitica.js";
+import { texto } from "./utilidades/tema.js";
 
 const FOTOS = ["/images/portada-inicio.webp", "/images/bibliobici-movil.webp"];
 const FOTO_CLUB = "/images/cuate/dcuates.webp";
@@ -130,6 +139,10 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
         ))}
       </div>
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
+      <div className="v2-act-cat" data-testid="act-catalogo">
+        <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablon("Otros"); }}>🗂️ Catálogo CUATES</button>
+        <button type="button" className="v2-ac2" onClick={() => { registrar("v2_actividad", { tab: "emprendimientos" }); abrirTablon("Emprendimientos"); }}>🏪 Emprendimientos CUATE</button>
+      </div>
       {lista.map((x, i) => (
         <button key={tab + i} type="button" className="v2-it" onClick={abre}>
           <span className="v2-it-i"><Ico n={tab === "avisos" ? "ayuda" : "agenda"} c="#08743B" s={40} />{x.img && <img src={x.img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}</span>
@@ -160,18 +173,54 @@ function Pie({ onSugerencias }) {
         {L.map(([t, f]) => <button key={t} type="button" onClick={f}>{t}</button>)}
       </nav>
       <p>© {new Date().getFullYear()} DCUATES, un programa de CONEXIONES CON CAUSA ♥</p>
+      {verSello() && <p className="v2-sello" data-testid="sello-version">Versión {VERSION_BUILD}</p>}
     </footer>
   );
 }
 
+// e78 — «MIS PUNTOS»: pequeña ventana en el Club de la portada. Con Pase guardado muestra los puntos (los ve solo ese celular); sin Pase invita a unirse.
+function MisPuntos({ onPase, onUnirse }) {
+  const m = useMisPuntos();
+  const num = !m.tiene ? "0" : m.oculto ? "•••" : m.puntos === null ? "…" : String(m.puntos);
+  const frase = !m.tiene ? "Únete y recibe 50 puntos de bienvenida"
+    : m.oculto || m.puntos === null ? "Toca para ver tu Pase y seguir sumando"
+    : m.faltan ? "¡Te faltan " + m.faltan + " para tu próximo premio!"
+    : m.puntos < 50 ? "¡Suma tus primeros puntos hoy!"
+    : "Sigue SUMANDO y ganando";
+  return (
+    <button type="button" className="v2-mp" onClick={() => { registrar("v2_mis_puntos", { tiene: m.tiene }); (m.tiene ? onPase : onUnirse)(); }} aria-label={"Mis puntos: " + num + ". " + frase}>
+      <span className="v2-mp-e" aria-hidden="true">✦</span>
+      <span className="v2-mp-t"><small>MIS PUNTOS</small><b className={num.length >= 4 ? "v2-mp-n4" : num.length === 3 ? "v2-mp-n3" : ""}>{num}</b></span>
+      <span className="v2-mp-f">{frase}</span>
+    </button>
+  );
+}
+// Frases que cambian solas (se detienen si la persona pidió menos movimiento: el CSS las deja fijas)
+const FRASES_CLUB = ["Suma, comparte y gana: ¡tu comunidad te espera!", "Cada recomendación y cada ayuda suman puntos.", "Canjea tus puntos por libros, cursos, regalos y más.", "¡Hoy es un buen día para ser CUATE!"];
+function FraseClub() {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % FRASES_CLUB.length), 4200); return () => clearInterval(t); }, []);
+  return <p className="v2-frase" key={i} aria-live="off">{FRASES_CLUB[i]}</p>;
+}
+
 export default function InicioV2({ onIr, logros = [], cargando = false, entrada = {}, portadas = {}, anuncios = [], onSugerencias, variante = "2" }) {
   const [ven, setVen] = useState(null); // participar | conocer | causas | negocios | club | como
+  // e113 (D194): cuenta qué botones se tocan en Inicio (sin guardar datos personales)
+  const medirToque = (e) => {
+    try {
+      const el = e.target && e.target.closest ? e.target.closest("button,a") : null;
+      if (!el) return;
+      const t = (el.getAttribute("data-testid") || el.textContent || "").trim().toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+      if (t) registrar("inicio_toque", { b: t });
+    } catch (x) { /* ignorar */ }
+  };
   const imgs = (k) => (portadas[k] || []).filter((x) => x && x.tipo === "imagen" && x.img).map((x) => x.img);
   const fotosHero = imgs("inicio");
   const fotoClub = imgs("club")[0] || FOTO_CLUB;
   const tabNosotros = TABS[0];
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   const cierra = () => setVen(null);
+  const irInicio = () => { setVen(null); try { window.scrollTo({ top: 0 }); } catch (x) { /* sin scroll */ } };
   // La ventana se queda abierta debajo: al abrirse otra cosa encima (o al cambiar de sección) se oculta sola y REAPARECE al dar «Atrás».
   const va = (f, tag) => () => { if (tag) registrar("v2_boton", { b: tag }); f(); };
 
@@ -183,6 +232,11 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
     window.addEventListener("dcuates:inicio-directo", directo);
     window.addEventListener("hashchange", leer);
     return () => { window.removeEventListener("dcuates:inicio-directo", directo); window.removeEventListener("hashchange", leer); };
+  }, []);
+  useEffect(() => {
+    const ir = (e) => { const k = e.detail; if (k === "causas" || k === "club" || k === "participar") setVen(k); };
+    window.addEventListener("dcuates:que-es-ir", ir);
+    return () => window.removeEventListener("dcuates:que-es-ir", ir);
   }, []);
   useEffect(() => {
     const abrir = () => setVen("participar");
@@ -198,10 +252,11 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
     negocios: { f: "#D6F1EC", b: "#82CFC2", t: "#0B5A53", i: "#0B6E66", tt: "#07504A" }
   };
   const PAL = variante === "3" || variante === "5" || variante === "6" ? { ...C, ...P3 } : { ...C, conocer: C.azul, participar: C.azul, causas: C.naranja, negocios: C.verde };
+  const queEs = () => { registrar("v2_tarjeta", { k: "que_es" }); abrirQueEs(); };
   const tres = [
     ["conocer", "Quiero conocer DCUATES", "Todos ganamos", "azul", "carita"],
     ["causas", "Causas y Beneficios", "Apoya y gana", "naranja", "corazon"],
-    ["negocios", "Negocios, alianzas y patrocinios", "Crecemos juntos", "verde", "tienda"]
+    ["negocios", "Emprendimientos, alianzas y patrocinios", "Crecemos juntos", "verde", "tienda"]
   ];
   const compartir = () => { registrar("v2_tarjeta", { k: "compartimos" }); abrirTablon(""); };
   const reg3 = [
@@ -230,7 +285,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
   );
   const base = (
     <>
-      <Ancho n="alzada" fam="azul" t="¿CÓMO PUEDO PARTICIPAR?" sub="Empieza aquí: es fácil y gratis" f={abre("participar")} />
+      <Ancho n="ayuda" fam="naranja" t="¿QUÉ ES DCUATES?" sub="Descubre quiénes somos" f={queEs} />
       <div className="v2-tres">
         {tres.map(([k, t, s, fam, ic]) => (
           <button key={k} type="button" className="v2-card" style={{ background: C[fam].f, borderColor: C[fam].b, boxShadow: "0 4px 0 " + C[fam].b }} onClick={abre(k)}>
@@ -241,25 +296,25 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </div>
-      <Ancho n="compartir" fam="verde" t="COMPARTIMOS" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
     </>
   );
   // v3 «Impacto»: bandas de color sólido (índigo · coral · dorado · verde azulado), letras blancas y ícono grande.
   const banda = (k, ic, t, sub, g, f, oscuro) => (
     <button key={k} type="button" className={"v3-b" + (oscuro ? " v3-osc" : "")} style={{ background: g }} onClick={f}>
-      <span className="v3-b-i"><Ico n={ic} c="#fff" s={52} /></span>
+      <span className="v3-b-i"><Ico n={ic} c="#fff" s={34} /></span>
       <span className="v3-b-t"><b>{t}</b><small>{sub}</small></span>
-      <span className="v3-b-f"><Ico n="flecha" c={oscuro ? "#3b2a00" : "#fff"} s={22} /></span>
+      <span className="v3-b-f"><Ico n="flecha" c={oscuro ? "#3b2a00" : "#fff"} s={17} /></span>
     </button>
   );
   const solido = (
     <>
       <section className="v3-sol" aria-label="Explora DCUATES">
+        {banda("q", "ayuda", "¿QUÉ ES DCUATES?", "Encuentra tu camino: guía rápida", "linear-gradient(120deg,#E07410,#F2A900)", queEs)}
         {banda("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(120deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
-        {banda("p", "alzada", "¿Cómo puedo participar?", "Empieza aquí: es fácil y gratis", "linear-gradient(120deg,#E8553F,#FF8F6B)", abre("participar"))}
         {banda("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(120deg,#D6246E,#FF6FA3)", abre("causas"))}
-        {banda("n", "tienda", "Ganar-Ganar", "Negocios, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {banda("s", "compartir", "COMPARTIMOS", "Lo que hay y se recomienda", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
+        {banda("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
+        {banda("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
       </section>
       <section className="v3-reg" aria-label="Registra aquí tu información">
         <div className="v2-reg-t"><span className="v2-reg-i" style={{ background: "#12355B" }}><Ico n="mas" c="#fff" s={22} /></span><b>Registra aquí tu información</b></div>
@@ -286,10 +341,11 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <h2>Elige tu camino</h2>
         <div className="v5-grid">
           {bt("p", "v5-big", "linear-gradient(160deg,#E8553F,#FF9A6F)", "alzada", "¿CÓMO PUEDO PARTICIPAR?", "Empieza aquí: es fácil y gratis", abre("participar"))}
+          {bt("q", "v5-s", "linear-gradient(135deg,#E07410,#F2A900)", "ayuda", "¿QUÉ ES DCUATES?", "", queEs)}
           {bt("c", "v5-s", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", "carita", "Quiero conocer DCUATES", "", abre("conocer"))}
           {bt("a", "v5-s", "linear-gradient(135deg,#D6246E,#FF6FA3)", "corazon", "Causas y Beneficios", "", abre("causas"))}
-          {bt("n", "v5-m", "linear-gradient(135deg,#0B6E66,#2BB3A3)", "tienda", "Ganar-Ganar", "Negocios, alianzas y patrocinios", abre("negocios"))}
-          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "COMPARTIMOS", "Lo que hay y se recomienda", compartir, true)}
+          {bt("n", "v5-m", "linear-gradient(135deg,#0B6E66,#2BB3A3)", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", abre("negocios"))}
+          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", compartir, true)}
           <button type="button" className="v5-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
             <Ico n="sol" c="#FFD24D" s={34} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#FFD24D" s={22} />
           </button>
@@ -308,6 +364,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
   // v6 «Vitrina»: accesos redondos arriba, gran tarjeta de bienvenida con 3 pasos y tarjetas "de cristal".
   const hist = [
     ["alzada", "Participa", "linear-gradient(135deg,#E8553F,#FF9A6F)", abre("participar")],
+    ["ayuda", "¿Qué es?", "linear-gradient(135deg,#E07410,#F2A900)", queEs],
     ["carita", "Conoce", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", abre("conocer")],
     ["corazon", "Causas", "linear-gradient(135deg,#D6246E,#FF6FA3)", abre("causas")],
     ["tienda", "Ganar-Ganar", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios")],
@@ -336,10 +393,11 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <span className="v6-feat-b">Empezar ›</span>
       </button>
       <section className="v6-g">
+        {tarjeta6("q", "ayuda", "¿QUÉ ES DCUATES?", "Descubre quiénes somos", "linear-gradient(135deg,#E07410,#F2A900)", queEs)}
         {tarjeta6("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
         {tarjeta6("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(135deg,#D6246E,#FF6FA3)", abre("causas"))}
-        {tarjeta6("n", "tienda", "Ganar-Ganar", "Negocios, alianzas y patrocinios", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {tarjeta6("s", "compartir", "COMPARTIMOS", "Lo que hay y se recomienda", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
+        {tarjeta6("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios"))}
+        {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
       </section>
       <button type="button" className="v6-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
         <Ico n="sol" c="#B67A00" s={32} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#B67A00" s={22} />
@@ -360,10 +418,11 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <section className="v4-ruta" aria-label="Tu ruta en DCUATES">
         <h2>Tu ruta en DCUATES</h2>
         {[
+          ["?", "¿Qué es DCUATES?", "Descubre quiénes somos", "naranja", "ayuda", queEs],
           ["1", "Conoce", "Quiénes somos y qué hay", "amarillo", "carita", abre("conocer")],
           ["2", "Participa", "Cómo puedes empezar hoy", "azul", "alzada", abre("participar")],
           ["3", "Apoya", "Causas y beneficios", "naranja", "corazon", abre("causas")],
-          ["4", "Ganar-Ganar", "Negocios, alianzas y patrocinios", "verde", "tienda", abre("negocios")]
+          ["4", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "verde", "tienda", abre("negocios")]
         ].map(([n, t, sub, fam, ic, f]) => (
           <button key={n} type="button" className="v4-p" onClick={f}>
             <span className="v4-n" style={{ background: C[fam].i }}>{n}</span>
@@ -375,39 +434,60 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </section>
-      <Ancho n="compartir" fam="verde" t="COMPARTIMOS" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
       {registra}
     </>
   );
   return (
-    <div className="vi-root v2-root">
+    <div className="vi-root v2-root" onClickCapture={medirToque}>
       <style>{CSS_VI}</style>
       <style>{CSS}</style>
+      {/* e91: menú de secciones (el mismo de las demás pantallas, en pequeño) + portada reducida + lema */}
+      <nav className="v2-menu" aria-label="Secciones de DCUATES" data-testid="inicio-menu">
+        <span className="v2-mn v2-mn-on" aria-current="page"><i style={{ background: "#17472d" }} aria-hidden="true">🏠</i><b>Inicio</b></span>
+        {TABS.map((t) => (
+          <button key={t.id} type="button" className="v2-mn" onClick={() => { registrar("menu_inicio", { id: t.id }); onIr(t.id); }} data-testid={"inicio-menu-" + t.id}>
+            <i style={{ background: t.color }} aria-hidden="true">{t.emoji}</i><b>{t.label}</b>
+          </button>
+        ))}
+      </nav>
       <HeroFade fotos={fotosHero} />
+      <p className="v2-lema" data-testid="inicio-lema">{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</p>
       {variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
       <Atajos />
       <div id="vi-resultados" />
       {variante === "2" && registra}
+      <VidaDcuates />
+      <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
+        <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
+          <span className="v2-pg-e" aria-hidden="true">🏪</span>
+          <span className="v2-pg-t"><b>TU PÁGINA GRATIS</b><small>Tu emprendimiento con página propia, WhatsApp, promos y Pase</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </section>
       <section className="v2-club" aria-label="Club DCUATES">
         <style>{CSS_PASEEJ + CSS_PASECOMPLETO}</style>
+        <span className="v2-sp s1" aria-hidden="true">✦</span><span className="v2-sp s2" aria-hidden="true">✦</span><span className="v2-sp s3" aria-hidden="true">✧</span><span className="v2-sp s4" aria-hidden="true">✦</span><span className="v2-sp s5" aria-hidden="true">✧</span>
         <div className="v2-club-g">
           <div className="v2-club-l">
             <div className="v2-club-t">
               <h2>CLUB DCUATES</h2>
               <em>Tu pase DCUATES te da BENEFICIOS ESPECIALES !</em>
             </div>
+            <MisPuntos onPase={() => ev("dcuates:tarjeta")} onUnirse={abre("club")} />
             <div className="v2-fichas">
               <button type="button" onClick={abre("club-puntos")}><Ico n="estrella" c="#E06A12" s={26} /><span>Puntos</span><i>›</i></button>
               <button type="button" onClick={abre("club-premios")}><Ico n="premio" c="#2C8A2E" s={26} /><span>Premios</span><i>›</i></button>
               <button type="button" onClick={abre("club-benef")}><Ico n="llave" c="#2B5BD7" s={26} /><span>Beneficios especiales</span><i>›</i></button>
             </div>
-            <button type="button" className="v2-ver v2-club-b" onClick={abre("club")}>Únete aquí ›</button>
           </div>
           <button type="button" className="v2-club-r" onClick={abre("club")} aria-label="Mira cómo es tu Pase DCUATES">
             <PaseCompleto id="vecino" quien="mujer" foto="/images/pase-ejemplo-mujer.jpg" nombre="Ana Pérez" num="VEC100A" pts={100} inclinar={-2} />
             <PaseCompleto id="voluntario" quien="hombre" foto="/images/pase-ejemplo-hombre.jpg" nombre="Luis Ramírez" num="VOL250B" pts={250} inclinar={2} />
           </button>
         </div>
+        <button type="button" className="v2-unete" onClick={abre("club")}><span>ÚNETE AL CLUB !!!</span><i aria-hidden="true"><Ico n="flecha" c="#0A5A2C" s={34} /></i></button>
+        <FraseClub />
       </section>
 
       <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
@@ -423,6 +503,15 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <BandaImpacto logros={logros} cargando={cargando} tab={{ ...tabNosotros, banda: { titulo: "LO QUE HEMOS LOGRADO JUNTOS" } }} />
       </div>
 
+      <section className="v2-bv" aria-label="Bienvenida y ayuda" data-testid="v2-bienvenida">
+        <h2>👋 ¡BIENVENIDO(A) A DCUATES!</h2>
+        <p>¿Quieres recordar cómo moverte por la página o tienes cualquier duda? Aquí estamos.</p>
+        <button type="button" className="v2-bv-a" onClick={() => { registrar("v2_bienvenida"); abrirTour(); }} data-testid="v2-bv-tour">🧭 Ver la bienvenida otra vez</button>
+        <button type="button" className="v2-bv-b" onClick={() => { registrar("v2_bv_necesitas"); window.dispatchEvent(new CustomEvent("dcuates:abrir-necesitas")); }}>❓ ¿Qué necesitas hoy?</button>
+        <div className="v2-bv-d"><button type="button" onClick={() => { registrar("v2_bv_faq"); window.dispatchEvent(new CustomEvent("dcuates:abrir-legal", { detail: "faq" })); }} data-testid="v2-bv-faq">❓ Preguntas frecuentes</button><button type="button" onClick={() => { registrar("v2_bv_folio"); window.dispatchEvent(new CustomEvent("dcuates:consulta-folio")); }} data-testid="v2-bv-folio">🔎 Consulta tu folio</button></div>
+        <a className="v2-bv-c" href={enlaceWhatsApp("¡Hola DCUATES! Tengo una duda…")} target="_blank" rel="noopener noreferrer" onClick={() => registrar("v2_bv_whatsapp")} data-testid="v2-bv-wa">💬 ¿Dudas? Escríbenos por WhatsApp</a>
+      </section>
+
       <Pie onSugerencias={onSugerencias} />
 
       {/* Anfitrión oculto: atiende las ventanas HOY y EXPLORA con los mismos datos de siempre. */}
@@ -431,8 +520,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Hoja abierta={ven === "participar"} onCerrar={cierra} titulo="¿Cómo puedo participar?" compartir={{ hash: "como-participar", texto: "Empieza aquí: es fácil y gratis" }}>
         <p className="v2-p">Elige por dónde empezar. Todo es gratis y puedes volver cuando quieras.</p>
         <Fila pal={PAL} n="ayuda" t="Cómo funciona" s="Te lo explicamos con ejemplos" fam="participar" f={() => { registrar("como_funciona"); setVen("como"); }} />
-        <Fila pal={PAL} n="puerta" t="Puertas" s="Elige cómo quieres participar" fam="participar" f={va(elegirPuerta, "puertas")} />
-        <Fila pal={PAL} n="brujula" t="Tour DCUATES" s="Recuerda cómo moverte por la página" fam="participar" f={va(abrirTour, "tour")} />
+        <Fila pal={PAL} n="puerta" t="Elegir mi camino" s="Solicitar · Sumar · Compartir" fam="participar" f={va(elegirPuerta, "puertas")} />
+        <Fila pal={PAL} n="brujula" t="Bienvenida y guía rápida" s="Recuerda cómo moverte por la página" fam="participar" f={va(abrirTour, "tour")} />
       </Hoja>
 
       <Hoja abierta={ven === "como"} onCerrar={() => setVen("participar")} titulo="Cómo funciona DCUATES">
@@ -453,14 +542,36 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <Fila pal={PAL} n="regalo" t="Beneficios" s="Lo que puedes obtener" fam="causas" f={va(() => onIr("beneficios"), "beneficios")} />
         <Fila pal={PAL} n="video" t="Ejemplo: Chuy" s="Mira una causa que sí se logró" fam="causas" f={va(() => irASeccion("chuy-video"), "chuy")} />
         <Fila pal={PAL} n="dar" t="Cómo apoyar causas" s="Dona o participa" fam="causas" f={va(() => irASeccion("donaciones"), "apoyar")} />
+        <PaginaCuateCTA compacto />
+        <PieSeccion desde="causas" onClub={() => setVen("club")} onInicio={irInicio} />
       </Hoja>
 
-      <Hoja abierta={ven === "negocios"} onCerrar={cierra} titulo="Negocios, alianzas y patrocinios" compartir={{ hash: "ganar-ganar", texto: "Ganar-Ganar" }}>
-        <p className="v2-p">Todos ganamos cuando los negocios, aliados y patrocinadores suman.</p>
-        <Fila pal={PAL} n="tienda" t="Negocios" s="Emprendimientos que multiplican valor" fam="negocios" f={va(() => onIr("negocios"), "negocios")} />
+      <Hoja abierta={ven === "pagina"} onCerrar={cierra} titulo="Tu página gratis" compartir={{ hash: "tu-pagina", texto: "Tu página CUATE para tu emprendimiento" }}>
+        <p className="v2-p">Una página con tu enlace propio (dcuates.com/n/tu-negocio), tu WhatsApp, tus promociones y tu Pase para los Cuates.</p>
+        <PaginaCuateCTA />
+        <p className="v2-p"><b>Mira cómo se ve:</b></p>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-salud"), "pg_ej_salud")}>🩺 Ejemplo de Salud</button>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-alimentos-panaderia"), "pg_ej_alim")}>🍞 Ejemplo de Alimentos</button>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-tecnologia"), "pg_ej_tec")}>💻 Ejemplo de Tecnología</button>
+        <button type="button" className="v2-ej-b v2-ej-b2" onClick={va(() => abrirDirectorio(), "pg_directorio")}>🔎 Ver todos los emprendimientos CUATE</button>
+        <p className="v2-p"><b>Más puertas Ganar-Ganar:</b></p>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("dcuates-vendedores"), "pg_vendedores")}>💼 Vende por comisión</button>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("dcuates-ventas"), "pg_ventas")}>🛒 Ventas DCUATES</button>
+        <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("dcuates-express"), "pg_express")}>⚡ DCUATES Express</button>
+      </Hoja>
+
+      <Hoja abierta={ven === "negocios"} onCerrar={cierra} titulo="Emprendimientos, alianzas y patrocinios" compartir={{ hash: "ganar-ganar", texto: "Ganar-Ganar" }}>
+        <p className="v2-p">Todos ganamos cuando los emprendimientos, aliados y patrocinadores suman.</p>
+        <Fila pal={PAL} n="tienda" t="Emprendimientos CUATE" s="Directorio de Páginas CUATE" fam="negocios" f={va(() => abrirDirectorio(), "directorio")} />
+        <PaginaCuateCTA />
+        <Fila pal={PAL} n="alianza" t="Vende por comisión" s="Página de vendedores DCUATES" fam="negocios" f={va(() => abrirNegocio("dcuates-vendedores"), "vendedores")} />
+        <Fila pal={PAL} n="tienda" t="Ventas DCUATES" s="Lo que hay a la venta" fam="negocios" f={va(() => abrirNegocio("dcuates-ventas"), "ventas_dc")} />
+        <Fila pal={PAL} n="estrella" t="DCUATES Express" s="Todo DCUATES en una sola página" fam="negocios" f={va(() => abrirNegocio("dcuates-express"), "express")} />
+        <Fila pal={PAL} n="tienda" t="Emprendimientos" s="Que multiplican valor" fam="negocios" f={va(() => onIr("negocios"), "negocios")} />
         <Fila pal={PAL} n="estrella" t="Gratitud" s="Gracias, reconocimientos y muro" fam="negocios" f={va(() => onIr("gratitud"), "gratitud")} />
         <Fila pal={PAL} n="alianza" t="Alianzas" s="Zona de aliados" fam="negocios" f={va(() => ejecutar({ aliados: 1 }), "alianzas")} />
         <Fila pal={PAL} n="libro" t="Patrocinios" s="Cómo patrocinar" fam="negocios" f={va(() => irASeccion("patrocinadores"), "patrocinios")} />
+        <PieSeccion desde="ganar-ganar" onClub={() => setVen("club")} onInicio={irInicio} />
       </Hoja>
 
       <Hoja abierta={ven === "club-puntos"} onCerrar={cierra} titulo="Puntos DCUATES" compartir={{ hash: "club-puntos", texto: "Suma puntos y cámbialos por premios" }}>
@@ -486,6 +597,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
 
       <Hoja abierta={ven === "club"} onCerrar={cierra} titulo="Club DCUATES" compartir={{ hash: "club-dcuates", texto: "Tu pase DCUATES te da beneficios especiales" }}>
         <ClubTarjeta ejemplos />
+        <RetoVisitas />
+        <PaginaCuateCTA compacto />
       </Hoja>
     </div>
   );
@@ -495,8 +608,16 @@ const CSS = `
 .v2-root{background:#FFFBEA;padding:8px 10px 10px;display:flex;flex-direction:column;gap:12px;border-radius:0}
 .v2-root button{font-family:inherit}
 .v2-i{flex:none;display:block}
-.v2-hero{position:relative;height:190px;border-radius:20px;overflow:hidden;background:#14532d;flex:none}
-.v2-hero-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.4s ease}
+.v2-menu{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 6px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.v2-menu::-webkit-scrollbar{display:none}
+.v2-mn{all:unset;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:40px;padding:3px 10px 3px 4px;border-radius:999px;background:#f1f4f2;border:1.5px solid rgba(15,45,30,.1);cursor:pointer;font-family:inherit}
+.v2-mn i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff}
+.v2-mn b{font-size:13px;font-weight:800;color:#14352a;white-space:nowrap}
+.v2-mn-on{background:#17472d;border-color:#17472d}.v2-mn-on b{color:#fff}.v2-mn-on i{background:#fff!important}
+.v2-mn:focus-visible{outline:3px solid #FFD54F;outline-offset:1px}
+.v2-lema{margin:7px 4px 8px;text-align:center;font-size:15.5px;line-height:1.25;font-weight:900;color:#0f3d24;letter-spacing:.1px}
+.v2-hero{position:relative;height:124px;border-radius:20px;overflow:hidden;background:#14532d;flex:none}
+.v2-hero-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity 1.4s ease}
 .v2-bigb{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:8px 10px;background:#fff;border:2px solid #d7e8bd;border-radius:18px;text-align:left;cursor:pointer;color:#0f3b22}
 .v2-bigb:active,.v2-card:active,.v2-rb:active,.v2-club:active{transform:scale(.97)}
 .v2-bi{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -519,15 +640,15 @@ const CSS = `
 .v2-aviso{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #cfe5b0;border-radius:18px;padding:10px}
 .v2-aviso-i{flex:none;width:52px;height:52px;border-radius:50%;background:#E9F6D5;display:flex;align-items:center;justify-content:center}
 .v2-aviso-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.v2-aviso-t b{font-size:16px;font-weight:900}.v2-aviso-t small{font-size:12px;font-weight:700;color:#2f4d3f}
-.v3-sol{display:flex;flex-direction:column;gap:10px}
-.v3-b{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:96px;padding:10px 12px;border:0;border-radius:22px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 14px rgba(18,53,91,.22);overflow:hidden}
-.v3-b::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.14)}
+.v3-sol{display:flex;flex-direction:column;gap:7px}
+.v3-b{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:66px;padding:6px 10px;border:0;border-radius:18px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 14px rgba(18,53,91,.22);overflow:hidden}
+.v3-b::after{content:"";position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.14)}
 .v3-b:active{transform:scale(.98)}
-.v3-b-i{flex:none;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.v3-b-i{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
 .v3-b-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;z-index:1}
-.v3-b-t b{font-size:19px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-.v3-b-t small{font-size:13px;font-weight:700;margin-top:3px;opacity:.95}
-.v3-b-f{flex:none;z-index:1;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
+.v3-b-t b{font-size:15.5px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.v3-b-t small{font-size:11.5px;font-weight:700;margin-top:2px;opacity:.95}
+.v3-b-f{flex:none;z-index:1;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
 .v3-osc{color:#3b2a00}.v3-osc .v3-b-t b{text-shadow:none}.v3-osc .v3-b-i{background:rgba(255,255,255,.55)}.v3-osc .v3-b-i svg{stroke:#8a5a00}
 .v3-reg{background:#fff;border:2px solid #dfe3ee;border-radius:20px;padding:10px 8px 12px}
 .v3-rt{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;justify-content:center;border:0;border-radius:18px;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 5px 10px rgba(0,0,0,.18)}
@@ -584,6 +705,8 @@ const CSS = `
 .v2-rb{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-height:116px;padding:10px 6px;border:2px solid;border-radius:16px;cursor:pointer;color:#0f3b22;min-width:0}
 .v2-rb b{font-size:14px;font-weight:900;letter-spacing:.3px}
 .v2-rb small{font-size:11.5px;font-weight:700;line-height:1.15}
+.v2-pg{margin:10px 0 0}.v2-pg-b{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:20px;background:linear-gradient(135deg,var(--dc-dorado,#B7791F),#E3A92C);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.v2-pg-e{font-size:30px}.v2-pg-t{flex:1;display:flex;flex-direction:column;gap:2px}.v2-pg-t b{font-size:18px;font-weight:900;letter-spacing:.02em}.v2-pg-t small{font-size:12.5px;font-weight:700;line-height:1.3}
 .v2-club{position:relative;display:block;width:100%;padding:12px;border-radius:22px;background:linear-gradient(135deg,#FFD24D 0%,#F7B500 55%,#E89B00 100%);border:2px solid #C98200;text-align:left;flex:none;color:#0B3D2E;box-shadow:0 5px 0 #B87400}
 .v2-club-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;align-items:center}
 .v2-club-l{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -598,6 +721,37 @@ const CSS = `
 .v2-pases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .v2-club-t h2{margin:0;font-size:22px;font-weight:900;line-height:1;color:#0A7A3C;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .v2-club-t em{font-style:normal;display:block;margin-top:5px;font-size:14px;font-weight:900;color:#12355B;line-height:1.2}
+/* e78 — Club: movimiento, MIS PUNTOS y botón ÚNETE; palpitar en secuencia en la v3 */
+.v2-club{overflow:hidden}
+.v2-club-l,.v2-club-r{position:relative;z-index:1}
+.v2-sp{position:absolute;z-index:0;color:#fff;font-size:20px;opacity:0;pointer-events:none;text-shadow:0 0 8px rgba(255,255,255,.9);animation:v2tw 4.5s ease-in-out infinite}
+.v2-sp.s1{left:6%;top:10%;animation-delay:0s}.v2-sp.s2{right:8%;top:6%;animation-delay:1.1s;font-size:26px}.v2-sp.s3{left:44%;top:42%;animation-delay:2.2s}.v2-sp.s4{right:6%;bottom:22%;animation-delay:3.1s;font-size:16px}.v2-sp.s5{left:4%;bottom:26%;animation-delay:1.7s;font-size:24px}
+@keyframes v2tw{0%,100%{opacity:0;transform:scale(.5) rotate(0)}45%{opacity:.95;transform:scale(1.15) rotate(20deg)}70%{opacity:0;transform:scale(.7) rotate(40deg)}}
+.v2-club-r .pc:first-child{animation:v2fl 4.2s ease-in-out infinite}
+.v2-club-r .pc+.pc{animation:v2fl 4.2s ease-in-out infinite;animation-delay:-2.1s}
+@keyframes v2fl{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.v2-mp{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"e t" "f f";gap:2px 8px;align-items:center;width:100%;padding:7px 9px;border:2px solid #fff;border-radius:14px;background:rgba(255,255,255,.92);text-align:left;cursor:pointer;color:#0f2d1e;font:inherit;box-shadow:0 3px 0 #C98200}
+.v2-mp:active{transform:translateY(2px);box-shadow:none}
+.v2-mp-e{grid-area:e;font-size:26px;line-height:1;color:#E89B00;animation:v2tw2 2.6s ease-in-out infinite}
+@keyframes v2tw2{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(12deg)}}
+.v2-mp-t{grid-area:t;display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.v2-mp-t small{font-size:11px;font-weight:900;letter-spacing:.3px;color:#12355B;white-space:nowrap}
+.v2-mp-t{flex-wrap:wrap}.v2-mp-n3{font-size:21px!important}.v2-mp-n4{font-size:17px!important}.v2-mp-t b{max-width:100%;font-variant-numeric:tabular-nums;font-size:26px;font-weight:900;line-height:1;color:#0A7A3C}
+.v2-mp-f{grid-area:f;font-size:12.5px;font-weight:800;line-height:1.2;color:#7a3b00}
+.v2-unete{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;margin:12px 0 0;padding:6px 14px;border:2px solid #fff;border-radius:18px;background:linear-gradient(120deg,#0A7A3C,#12A057);color:#fff;font:inherit;cursor:pointer;box-shadow:0 5px 0 #06592B;z-index:1}
+.v2-unete span{font-size:22px;font-weight:900;letter-spacing:.4px;text-shadow:0 2px 2px rgba(0,0,0,.3)}
+.v2-unete i{flex:none;width:46px;height:46px;border-radius:50%;background:#FFD24D;display:flex;align-items:center;justify-content:center;animation:v2nudge 1.6s ease-in-out infinite}
+.v2-unete:active{transform:translateY(3px);box-shadow:0 2px 0 #06592B}
+.v2-unete::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:v2sh 3.8s ease-in-out infinite}
+@keyframes v2sh{0%,55%{left:-60%}100%{left:130%}}
+@keyframes v2nudge{0%,100%{translate:0 0}50%{translate:5px 0}}
+.v2-frase{position:relative;z-index:1;margin:9px 4px 2px;text-align:center;font-size:15px;font-weight:900;line-height:1.25;color:#12355B;animation:v2fr .6s ease-out}
+@keyframes v2fr{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.v3-b-i,.v3-rt svg{animation:v3p 10.8s ease-in-out infinite}
+.v3-sol .v3-b:nth-child(1) .v3-b-i{animation-delay:0s}.v3-sol .v3-b:nth-child(2) .v3-b-i{animation-delay:1.2s}.v3-sol .v3-b:nth-child(3) .v3-b-i{animation-delay:2.4s}.v3-sol .v3-b:nth-child(4) .v3-b-i{animation-delay:3.6s}.v3-sol .v3-b:nth-child(5) .v3-b-i{animation-delay:4.8s}.v3-sol .v3-b:nth-child(6) .v3-b-i{animation-delay:6s}
+.v2-reg-g .v3-rt:nth-child(1) svg{animation-delay:7.2s}.v2-reg-g .v3-rt:nth-child(2) svg{animation-delay:8.4s}.v2-reg-g .v3-rt:nth-child(3) svg{animation-delay:9.6s}
+@keyframes v3p{0%{scale:1}5%{scale:1.18}10%{scale:1}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){.v2-sp,.v2-club-r .pc,.v2-mp-e,.v2-unete i,.v2-unete::after,.v3-b-i,.v3-rt svg{animation:none!important}.v2-sp{display:none}.v2-frase{animation:none}}
 .v2-club-b{align-self:flex-start}
 .v2-act{background:#fff;border:2px solid #efe6c8;border-radius:18px;padding:10px 6px}
 .v2-act-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
@@ -612,7 +766,7 @@ const CSS = `
 .v2-it-t b{font-size:15.5px;font-weight:900;line-height:1.15}
 .v2-it-t em{font-style:normal;font-size:11px;font-weight:700;color:#6b7c70}
 .v2-it-t span{font-size:12.5px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.v2-pie{background:#E9F6D5;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-bottom:0}
+.v2-bv{background:#E9F6D5;border:2px solid #08743B;border-radius:18px;padding:14px 12px;margin:14px 0 10px;text-align:center}.v2-bv h2{margin:0 0 4px;font-size:19px;font-weight:900;color:#0A5A2C}.v2-bv p{margin:0 0 10px;font-size:14.5px;font-weight:700;color:#1f2a37}.v2-bv button,.v2-bv a{display:block;width:100%;box-sizing:border-box;min-height:48px;line-height:48px;border:0;border-radius:14px;margin-top:8px;font:inherit;font-size:15.5px;font-weight:900;text-decoration:none;cursor:pointer;padding:0 8px}.v2-bv-a{background:#08743B;color:#fff}.v2-bv-b{background:#facc15;color:#0f2d1e}.v2-bv-c{background:#1B7F3B;color:#fff}.v2-bv-d{display:flex;gap:8px}.v2-bv-d button{background:#fff;color:#0A5A2C;border:2px solid #08743B;font-size:14px;line-height:1.15;padding:6px 4px}.v2-pie{background:#E9F6D5;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-bottom:0}
 .v2-pie-l{display:flex;align-items:center;gap:8px}.v2-pie-l img{border-radius:50%}
 .v2-pie-l b{font-size:16px;font-weight:900;color:#08743B}
 .v2-pie-n{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center}
@@ -627,5 +781,7 @@ const CSS = `
 .v2-ft small{font-size:13px;font-weight:700}
 .v2-fx{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;border:2px solid;border-radius:16px;font-size:13px;font-weight:900;cursor:pointer}
 .v2-root .vi-logros{margin:0}
+.v2-act-cat{display:flex;gap:8px;margin-top:10px}.v2-act-cat button{flex:1;min-height:52px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer}.v2-ac1{background:#5b4bb5}.v2-ac2{background:#0B6E66}
+.v2-sello{margin:10px 0 0;text-align:center;font-size:12px;font-weight:800;color:#0a2a18}
 @media (prefers-reduced-motion:reduce){.v2-hero-i{transition:none}}
 `;

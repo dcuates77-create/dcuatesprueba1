@@ -134,7 +134,7 @@ export function SiteHeader({ onAbrirFAQ, onAbrirPrivacidad, onAbrirTerminos, onA
         <a href="#inicio" className="flex items-center gap-2 sm:gap-3 shrink-0">
           <span className="flex h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full overflow-hidden bg-[#0f2d1e] border-2 border-[#0f2d1e]/20 shadow-sm shrink-0">
             <img
-              src="/images/logo-circular.png"
+              src="/images/logo-circular.webp"
               alt="Logo DCUATES"
               className="w-full h-full object-contain"
               onError={(e) => {
@@ -570,7 +570,7 @@ export function LogoMarca({ tam = 64 }) {
       {fallo ? (
         <span className="text-white font-black" style={{ fontSize: tam * 0.36 }}>DC</span>
       ) : (
-        <img src="/images/logo-circular.png" alt="Logo DCUATES" className="w-full h-full object-contain" onError={() => setFallo(true)} />
+        <img src="/images/logo-circular.webp" alt="Logo DCUATES" className="w-full h-full object-contain" onError={() => setFallo(true)} />
       )}
     </span>
   );

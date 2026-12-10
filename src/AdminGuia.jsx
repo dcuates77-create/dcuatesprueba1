@@ -90,7 +90,7 @@ function Pantalla({ p, i }) {
       <div className={`gv-tel${alt ? " alt" : ""}`}>
         {p.id === "p1" && (
           <div className="gv-hero">
-            <img className="logo" src="/images/logo-circular.png" alt="Logo DCUATES" />
+            <img className="logo" src="/images/logo-circular.webp" alt="Logo DCUATES" />
             <div className="gv-video"><img src="/images/portada-inicio.jpg" alt="" /><span>▶</span><small>{p.video}</small></div>
             <h1 className="gv-t1">{p.titulos[0]}</h1>
             <h2 className="gv-t2">{p.titulos[1]}</h2>

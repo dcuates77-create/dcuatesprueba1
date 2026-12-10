@@ -29,7 +29,7 @@ import Reservado from "./Reservado.jsx";
 import InvitaVecino from "./InvitaVecino.jsx";
 import FlechaBajar from "./FlechaBajar.jsx";
 import AvisoSinConexion from "./AvisoSinConexion.jsx";
-import { PistaDeslizar } from "./AyudaFlotante.jsx";
+import { PistaDeslizar, hayPista } from "./AyudaFlotante.jsx";
 import { enlaceReporteProblema } from "./utilidades/reporte.js";
 import NavInferior from "./NavInferior.jsx";
 import ZonaJuegos from "./ZonaJuegos.jsx";
@@ -39,6 +39,7 @@ import CaminoDcuates from "./CaminoDcuates.jsx";
 import EntradaDcuates, { PuertasHost, PuertaFranja } from "./PuertasDcuates.jsx";
 import Temporada from "./Temporada.jsx";
 import PrimeraVisita from "./PrimeraVisita.jsx";
+import AbrirEnChrome from "./AbrirEnChrome.jsx";
 import { LeerVoz, aplicarAccesibilidad } from "./accesibilidad.jsx";
 import ApoyoHost from "./ZonaApoyo.jsx";
 import AgendaHost from "./ZonaAgenda.jsx";
@@ -47,6 +48,14 @@ import { aplicarLetra, leerLetra } from "./tamanoLetra.js";
 import TableroConoce from "./TableroConoce.jsx";
 import MicroAcciones from "./MicroAcciones.jsx";
 import RegistroPrevio from "./RegistroPrevio.jsx";
+import NegocioCuate from "./NegocioCuate.jsx";
+import DirectorioNegocios from "./DirectorioNegocios.jsx";
+import Vitrina from "./Vitrina.jsx"; // e97
+import AsistentePagina from "./AsistentePagina.jsx";
+import QueEsDcuates from "./QueEsDcuates.jsx";
+import VentanasCausas from "./VentanasCausas.jsx";
+import { cargarTema } from "./utilidades/tema.js";
+import PanelNegocio from "./PanelNegocio.jsx";
 import { cargarSinonimosHoja } from "./utilidades/sinonimosHoja.js";
 import { cargarPerfilesHoja } from "./utilidades/perfilesHoja.js";
 import HoyDcuates, { QueSigue, guardarUltimo, BotonRegistrate } from "./HoyDcuates.jsx";
@@ -99,6 +108,7 @@ function leerV2() {
 
 export default function App() {
   const [usarV2] = useState(leerV2);
+  useEffect(() => { cargarTema(); }, []);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showTerminos, setShowTerminos] = useState(false);
   const [showSeguridad, setShowSeguridad] = useState(false);
@@ -194,6 +204,8 @@ export default function App() {
   const [vista, setVista] = useState("inicio");
   const irVista = (v) => { setVista(v); window.scrollTo({ top: 0, behavior: "auto" }); if (v === "inicio") window.dispatchEvent(new Event("dcuates:inicio-directo")); };
   useAtras(vista !== "inicio", () => setVista("inicio"));
+  // e89: el botón de compartir del encabezado comparte la sección donde estás (lo lee de aquí).
+  useEffect(() => { window.__dcuatesVista = vista; window.dispatchEvent(new Event("dcuates:vista-cambio")); }, [vista]);
   useEffect(() => {
     // Si un enlace/evento apunta a algo que vive en otra vista, se cambia a esa vista.
     const vistaDeId = (id) => {
@@ -463,7 +475,7 @@ export default function App() {
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f2d1e] font-black text-white text-lg shrink-0">DC</span>
           <div className="flex flex-col items-start leading-none">
-            <span className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#0f2d1e]">DCUATES</span>
+            <span className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#0f2d1e]"><span className="text-[#e65100]">D</span>CUATES</span>
             <span className="text-[10px] sm:text-xs font-black uppercase tracking-wide text-[#e65100] -mt-0.5">¡Comparte y Gana!</span>
           </div>
         </div>
@@ -629,7 +641,8 @@ export default function App() {
       />
       <PistaDeslizar vista={vista} />
       <AvisoSinConexion />
-      <FlechaBajar />
+      {/* e93: la flecha flotante queda POR ENCIMA del menú de secciones (antes se escondía detrás) (e94: y a media pantalla). */}
+      <div className="fb-env"><style>{".fb-env>*{z-index:36!important}"}</style><FlechaBajar /></div>
       <Reservado />
 
       {/* Flecha "Subir" — abajo a la derecha, arriba de la barra inferior; aparece después de bajar un poco. */}
@@ -640,7 +653,7 @@ export default function App() {
           aria-label="Subir al inicio de la página"
           title="Subir al menú"
           className="fixed right-3 sm:right-6 z-50 h-12 w-12 flex items-center justify-center rounded-full bg-[#0f2d1e] text-white shadow-lg border-2 border-white/40 hover:bg-emerald-800 transition-colors"
-          style={{ bottom: "calc(var(--alto-nav, 0px) + 12px)" }}
+          style={{ bottom: hayPista(vista) ? "calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 70px)" : "calc(var(--alto-nav, 0px) + 12px)" }} data-testid="flecha-subir"
         >
           <span className="text-2xl leading-none font-black" aria-hidden="true">↑</span>
         </button>
@@ -739,6 +752,13 @@ export default function App() {
       <TableroConoce />
       <MicroAcciones />
       <RegistroPrevio />
+      <NegocioCuate />
+      <DirectorioNegocios />
+      <Vitrina />
+      <AsistentePagina />
+      <QueEsDcuates />
+      <VentanasCausas reelItems={portadasItems.causas || []} cargando={!baserowListo} animalProps={{ apoyoCausaAnimalLinks, apoyoCosasCasosLinks, apoyoPersonasExtraviadasLinks, extraviadosResumenAbierto, setExtraviadosResumenAbierto }} />
+      <PanelNegocio />
       <Tablon />
       <GratitudVentanas filas={filasEnlaces} />
       <ConsultaFolio />
@@ -749,6 +769,7 @@ export default function App() {
       <PuertasHost onAbrirProyecto={(id) => setModalProyecto(id)} />
       <Temporada />
       <PrimeraVisita />
+      <AbrirEnChrome />
       <LeerVoz />
       <ApoyoHost onAbrirProyecto={(id) => setModalProyecto(id)} />
       <AgendaHost agenda={agendaEventos} negocios={negociosBaserow} />

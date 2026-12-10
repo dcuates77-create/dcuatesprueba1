@@ -5,6 +5,7 @@ import { BotonCerrar, CasillaAcepto, ErrorAcepto, VentanaMarca, abrirLegal, useA
 import { Carrusel, FlechaBlanca, PasarelaVentasConCausa, TarjetaCarrusel } from "./media.jsx";
 import { ACCESOS_BENEFICIOS, ACCESOS_REGISTROS } from "../datos/accesos.js";
 import { abrirRegistroPrevio } from "../RegistroPrevio.jsx";
+import { modalidadPorId } from "../datos/club.js";
 import { useAtras } from "../atras.js";
 import { opcionAportacion } from "../datos/registros.js";
 import { PATROCINADORES_ALIANZAS_ITEMS } from "../datos/cintas.js";
@@ -15,6 +16,7 @@ import { BASEROW_GALLERY_URL, BIENESTAR_GALERIA_ITEMS, BOTONES_PORTADA, CUPONES_
 import { DEGRADADO_ESCUDO, DEGRADADO_SEGURIDAD } from "../datos/seguridad.js";
 import { enlaceWhatsApp, galeriaDesdeColumna, irASeccion, useFilasEnlaces } from "../utilidades/baserow.js";
 import { registrar, guardarEnHoja } from "../analitica";
+import { abrirTablon } from "../Tablon.jsx";
 import { MENSAJE_ZONA, useZona } from "../utilidades/zonasHoja.js";
 
 export function EnlaceWAOficial() {
@@ -987,7 +989,9 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
               variante={proyecto.registro ? "secundario" : "principal"}
               onClick={() => {
                 onCerrar();
-                irASeccion(proyecto.scrollDestino);
+                // e90: si el proyecto se abrió desde una ventana de zona («Tengo un negocio», «Empieza aquí»…), se cierra para que se vea el formulario.
+                window.dispatchEvent(new Event("dcuates:cerrar-zonas"));
+                setTimeout(() => irASeccion(proyecto.scrollDestino), 200);
               }}
             >
               {proyecto.textoBoton}
@@ -995,8 +999,18 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
           ) : (!proyecto.registro && !proyecto.micro) ? (
             <BotonModal href={proyecto.enlaceDirectoWA}>{proyecto.textoBoton}</BotonModal>
           ) : null}
+          {proyecto.clubModalidad && modalidadPorId(proyecto.clubModalidad) && (
+            <>
+              <BotonModal onClick={() => { registrar("club_unirse", { m: proyecto.clubModalidad, desde: "proyecto" }); abrirRegistroPrevio("club", { valores: { mod: modalidadPorId(proyecto.clubModalidad).nombre } }); }}>
+                🧡 Pase del Club: únete como {modalidadPorId(proyecto.clubModalidad).nombre}
+              </BotonModal>
+              <BotonModal variante="secundario" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:tarjeta"))}>💳 Ya soy Cuate: abrir mi Pase</BotonModal>
+            </>
+          )}
           {proyecto.segundoBoton && (
-            proyecto.segundoBoton.claveZona ? (
+            proyecto.segundoBoton.tablon !== undefined ? (
+              <BotonModal variante="secundario" onClick={() => { onCerrar(); setTimeout(() => abrirTablon(proyecto.segundoBoton.tablon), 200); }}>{proyecto.segundoBoton.titulo}</BotonModal>
+            ) : proyecto.segundoBoton.claveZona ? (
               <BotonModalProtegido zona={proyecto.segundoBoton.claveZona}>
                 {proyecto.segundoBoton.titulo}
               </BotonModalProtegido>
