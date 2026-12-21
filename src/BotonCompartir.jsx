@@ -130,7 +130,7 @@ const CSS = `
 .cb-flotante{width:40px;height:40px;border-radius:50%;background:#fff;color:#0f2d1e;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .cb-pastilla{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:99px;background:#25d366;color:#fff;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .cb-bloque{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.75);color:#1f2a37;font-weight:900;font-size:15px;border:2px solid rgba(31,42,55,.14)}
-.cb-velo{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);padding:12px;font-family:"Nunito",ui-rounded,system-ui,sans-serif}
+.cb-velo{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);padding:12px;font-family:"Nunito",ui-rounded,system-ui,sans-serif}
 .cb-hoja{width:100%;max-width:380px;background:#fff;color:#1f2a37;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 24px);overflow-y:auto}
 .cb-hoja *{box-sizing:border-box;font-family:inherit}
 .cb-t{margin:0;font-size:20px;font-weight:900}
