@@ -296,7 +296,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </div>
-      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
     </>
   );
   // v3 «Impacto»: bandas de color sólido (índigo · coral · dorado · verde azulado), letras blancas y ícono grande.
@@ -314,7 +314,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {banda("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(120deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
         {banda("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(120deg,#D6246E,#FF6FA3)", abre("causas"))}
         {banda("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {banda("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
+        {banda("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
       </section>
       <section className="v3-reg" aria-label="Registra aquí tu información">
         <div className="v2-reg-t"><span className="v2-reg-i" style={{ background: "#12355B" }}><Ico n="mas" c="#fff" s={22} /></span><b>Registra aquí tu información</b></div>
@@ -345,7 +345,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           {bt("c", "v5-s", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", "carita", "Quiero conocer DCUATES", "", abre("conocer"))}
           {bt("a", "v5-s", "linear-gradient(135deg,#D6246E,#FF6FA3)", "corazon", "Causas y Beneficios", "", abre("causas"))}
           {bt("n", "v5-m", "linear-gradient(135deg,#0B6E66,#2BB3A3)", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", abre("negocios"))}
-          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", compartir, true)}
+          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", compartir, true)}
           <button type="button" className="v5-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
             <Ico n="sol" c="#FFD24D" s={34} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#FFD24D" s={22} />
           </button>
@@ -397,7 +397,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {tarjeta6("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
         {tarjeta6("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(135deg,#D6246E,#FF6FA3)", abre("causas"))}
         {tarjeta6("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
+        {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
       </section>
       <button type="button" className="v6-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
         <Ico n="sol" c="#B67A00" s={32} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#B67A00" s={22} />
@@ -434,7 +434,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </section>
-      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
       {registra}
     </>
   );
