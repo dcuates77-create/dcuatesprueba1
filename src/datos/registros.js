@@ -342,8 +342,17 @@ const RELACIONADOS = {
 const SIN_AMBITO = ["gratitud", "horario", "clave", "reto", "regalo", "retovisitas"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
 // MODALIDAD (Presencial / En línea / Cualquiera): solo donde la persona pide o ofrece algo concreto.
 const CON_MODALIDAD = ["ofrezco", "necesito", "solicitud", "interesa", "voluntario", "asesorias", "asesor", "iniciativa", "alianza", "aportacion", "puerta-participar", "libros", "conexion", "recibimos"];
+
+// e120 — Condiciones de gratuidad de la Bibliobici y demás proyectos + texto que motiva a sumar.
+const COND = { k: "cond", etiqueta: "¿Con cuál condición cumples?", tipo: "opciones", opciones: ["Es mi primera solicitud", "Ya sumo con DCUATES (tengo registro y Pase)", "Soy colaborador(a) o quiero serlo (solicitud previa)"], req: true };
+const CON_CONDICION = ["libros", "asesorias"];
+const TXT_CONDICION = " Es GRATIS: tu primera solicitud es incondicional; si ya sumas con DCUATES (registro y Pase) puedes pedir más veces, según lo que hayas sumado; y si eres colaborador(a) en algún proyecto, o quieres serlo, envía tu solicitud previamente.";
+const TXT_SUMA = " Lo que puedas sumar es IMPORTANTE, pero más la intención con la que se COMPARTE ♥ ¡TODO SUMA Y TODOS SUMAMOS MÁS!";
+const CON_TXT_SUMA = ["voluntario", "difusion", "aportacion", "asesor", "libros"];
 Object.keys(REGISTROS).forEach((id) => {
   const r = REGISTROS[id];
+  if (CON_CONDICION.includes(id) && !r.campos.some((c) => c.k === "cond")) { r.campos.splice(2, 0, COND); r.intro += TXT_CONDICION; }
+  if (CON_TXT_SUMA.includes(id)) r.intro += TXT_SUMA;
   r.ambito = !SIN_AMBITO.includes(id);
   if (r.ambito) r.campos = r.campos.filter((c) => c.k !== "zona"); // e106a: la colonia/localidad se pide una sola vez, junto al ámbito
   if (id === "recomendar") r.ambitoDe = "lo que recomiendas";
