@@ -1035,8 +1035,12 @@ export function ModalAccesoRapido({ tipo, onCerrar, onAbrirProyecto, onAccion })
     : "Elige qué quieres registrar o a qué quieres sumarte.";
   // e58: esta lista se queda abierta (oculta) mientras se ve un registro o micro-acción, y reaparece al cerrarlo: así no se sale hasta la página.
   const oculta = useAtras(true, onCerrar, { hub: true });
+  const [verEj, setVerEj] = useState(false); // e121: «Ejemplos de anuncios y páginas»
+  const [verEjPag, setVerEjPag] = useState(false);
+  const evt = (n, d) => window.dispatchEvent(new CustomEvent(n, d !== undefined ? { detail: d } : undefined));
   const elegir = (it) => {
     registrar("acceso_rapido", { tipo, elemento: String(it.t).slice(0, 40) });
+    if (it.ejemplos) { setVerEj((v) => !v); return; }
     if (!(it.reg || it.micro)) onCerrar();
     if (it.abre) window.dispatchEvent(new CustomEvent("dcuates:abrir-registro", { detail: it.abre }));
     if (it.reg) abrirRegistroPrevio(it.reg);
@@ -1066,6 +1070,21 @@ export function ModalAccesoRapido({ tipo, onCerrar, onAbrirProyecto, onAccion })
           {lista.map((it, i) => {
             if (it.grupo) return <p key={i} className="col-span-2 mt-2 text-[13px] font-black uppercase tracking-wide text-[#0f2d1e]">{it.grupo}</p>;
             const logo = it.modal ? (BOTONES_PORTADA.find((b) => b.modal === it.modal) || {}).img : null;
+            if (it.ejemplos && verEj) return (
+              <div key={i} className="col-span-2 rounded-2xl border-2 border-[#2E9E5B] bg-[#f1faf4] p-3 flex flex-col gap-2">
+                <p className="font-black uppercase text-[13px] text-[#0f2d1e]">{it.t}</p>
+                <button type="button" className="min-h-[48px] rounded-xl bg-[#2E9E5B] px-3 py-2 text-left font-black text-[14px] text-white" onClick={() => { registrar("acceso_rapido", { tipo, elemento: "ej_anuncios" }); onCerrar(); evt("dcuates:abrir-plus", "tablero"); }}>📣 Ejemplos de anuncios</button>
+                <button type="button" aria-expanded={verEjPag} className="min-h-[48px] rounded-xl bg-[#2E9E5B] px-3 py-2 text-left font-black text-[14px] text-white" onClick={() => setVerEjPag((v) => !v)}>🏪 Ejemplos de Páginas CUATE {verEjPag ? "▴" : "▾"}</button>
+                {verEjPag && (
+                  <div className="flex flex-col gap-2">
+                    {[["🩺 Ejemplo de Salud", "ejemplo-salud"], ["🍞 Ejemplo de Alimentos", "ejemplo-alimentos-panaderia"], ["💻 Ejemplo de Tecnología", "ejemplo-tecnologia"]].map(([t, slug]) => (
+                      <button key={slug} type="button" className="min-h-[44px] rounded-xl border-2 border-[#2E9E5B] bg-white px-3 py-2 text-left font-black text-[13.5px] text-[#0f2d1e]" onClick={() => { registrar("acceso_rapido", { tipo, elemento: "ej_" + slug }); onCerrar(); evt("dcuates:negocio", slug); }}>{t}</button>
+                    ))}
+                    <button type="button" className="min-h-[44px] rounded-xl border-2 border-[#2E9E5B] bg-white px-3 py-2 text-left font-black text-[13.5px] text-[#0f2d1e]" onClick={() => { onCerrar(); evt("dcuates:directorio"); }}>🔎 Ver todos los emprendimientos CUATE</button>
+                  </div>
+                )}
+              </div>
+            );
             return (
               <button
                 key={i}
