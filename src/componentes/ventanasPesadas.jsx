@@ -919,6 +919,16 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
     ? { titulo: GALERIAS_PROYECTOS.bienestar.titulo, items: itemsBienestar }
     : null;
 
+  // e122: segundo botón «Ver…» (canal de WhatsApp) en todos los proyectos. Su nombre y su enlace se pueden poner en la hoja ENLACES
+  // (Baserow) con las columnas «NOMBRE VER <ID>» y «ENLACE VER <ID>» (ID en mayúsculas, guiones → «_», p. ej. NOMBRE VER ASESORIAS).
+  // Si el enlace está vacío en la hoja, usa el que ya tenía el proyecto o, si no tenía, abre WhatsApp con un mensaje.
+  const colSeg = id.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+  const deHoja = (col) => { const f = (filasEnlaces || []).find((x) => x && x[col] && String(x[col]).trim() !== ""); return f ? String(f[col]).trim() : ""; };
+  const baseSeg = proyecto.segundoBoton || { titulo: "Ver contenidos en el canal de WhatsApp", enlace: enlaceWhatsApp("¡Hola DCUATES! Quiero ver los contenidos y novedades de: " + proyecto.titulo + ".") };
+  const nomHoja = deHoja("NOMBRE VER " + colSeg);
+  const enlHoja = deHoja("ENLACE VER " + colSeg);
+  const segundo = galeria ? null : { ...baseSeg, titulo: nomHoja || baseSeg.titulo, ...(enlHoja && baseSeg.tablon === undefined && !baseSeg.claveZona && !baseSeg.claveAcceso ? { enlace: enlHoja } : {}) };
+
   return (
     <div className="space-y-4">
       <p className="text-xs sm:text-sm font-black uppercase text-amber-700 tracking-wider">
@@ -1007,15 +1017,15 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
               <BotonModal variante="secundario" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:tarjeta"))}>💳 Ya soy Cuate: abrir mi Pase</BotonModal>
             </>
           )}
-          {proyecto.segundoBoton && (
-            proyecto.segundoBoton.tablon !== undefined ? (
-              <BotonModal variante="secundario" onClick={() => { onCerrar(); setTimeout(() => abrirTablon(proyecto.segundoBoton.tablon), 200); }}>{proyecto.segundoBoton.titulo}</BotonModal>
-            ) : proyecto.segundoBoton.claveZona ? (
-              <BotonModalProtegido zona={proyecto.segundoBoton.claveZona}>
-                {proyecto.segundoBoton.titulo}
+          {segundo && (
+            segundo.tablon !== undefined ? (
+              <BotonModal variante="secundario" onClick={() => { onCerrar(); setTimeout(() => abrirTablon(segundo.tablon), 200); }}>{segundo.titulo}</BotonModal>
+            ) : segundo.claveZona ? (
+              <BotonModalProtegido zona={segundo.claveZona}>
+                {segundo.titulo}
               </BotonModalProtegido>
             ) : (
-              <BotonModal href={proyecto.segundoBoton.enlace}>{proyecto.segundoBoton.titulo}</BotonModal>
+              <BotonModal href={segundo.enlace}>{segundo.titulo}</BotonModal>
             )
           )}
         </div>
