@@ -542,13 +542,15 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <Fila pal={PAL} n="regalo" t="Beneficios" s="Lo que puedes obtener" fam="causas" f={va(() => onIr("beneficios"), "beneficios")} />
         <Fila pal={PAL} n="video" t="Ejemplo: Chuy" s="Mira una causa que sí se logró" fam="causas" f={va(() => irASeccion("chuy-video"), "chuy")} />
         <Fila pal={PAL} n="dar" t="Cómo apoyar causas" s="Dona o participa" fam="causas" f={va(() => irASeccion("donaciones"), "apoyar")} />
+        <Fila pal={PAL} n="compartir" t="LO QUE COMPARTIMOS" s="Lo que hay y se recomienda" fam="causas" f={va(() => abrirTablon(""), "causas_compartimos")} />
+        <Fila pal={PAL} n="regalo" t="LO QUE RECIBIMOS" s="Lo que puedes sumar a DCUATES" fam="causas" f={va(() => abrirRegistroPrevio("recibimos"), "causas_recibimos")} />
         <PaginaCuateCTA compacto />
         <PieSeccion desde="causas" onClub={() => setVen("club")} onInicio={irInicio} />
       </Hoja>
 
       <Hoja abierta={ven === "pagina"} onCerrar={cierra} titulo="Tu página gratis" compartir={{ hash: "tu-pagina", texto: "Tu página CUATE para tu emprendimiento" }}>
         <p className="v2-p">Una página con tu enlace propio (dcuates.com/n/tu-negocio), tu WhatsApp, tus promociones y tu Pase para los Cuates.</p>
-        <PaginaCuateCTA />
+        <PaginaCuateCTA abierto />
         <p className="v2-p"><b>Mira cómo se ve:</b></p>
         <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-salud"), "pg_ej_salud")}>🩺 Ejemplo de Salud</button>
         <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-alimentos-panaderia"), "pg_ej_alim")}>🍞 Ejemplo de Alimentos</button>
@@ -563,6 +565,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Hoja abierta={ven === "negocios"} onCerrar={cierra} titulo="Emprendimientos, alianzas y patrocinios" compartir={{ hash: "ganar-ganar", texto: "Ganar-Ganar" }}>
         <p className="v2-p">Todos ganamos cuando los emprendimientos, aliados y patrocinadores suman.</p>
         <Fila pal={PAL} n="tienda" t="Emprendimientos CUATE" s="Directorio de Páginas CUATE" fam="negocios" f={va(() => abrirDirectorio(), "directorio")} />
+        <Fila pal={PAL} n="estrella" t="TU ANUNCIO CUATE GRATIS (EXPRESS)" s="Rápido: título, texto y listo" fam="negocios" f={va(() => abrirRegistroPrevio("anuncio"), "gg_anuncio_express")} />
+        <Fila pal={PAL} n="tienda" t="TU ANUNCIO GRATIS (DETALLADO)" s="Publicidad y mapa de negocios" fam="negocios" f={va(() => irASeccion("publicidad"), "gg_anuncio_detallado")} />
         <PaginaCuateCTA />
         <Fila pal={PAL} n="alianza" t="Vende por comisión" s="Página de vendedores DCUATES" fam="negocios" f={va(() => abrirNegocio("dcuates-vendedores"), "vendedores")} />
         <Fila pal={PAL} n="tienda" t="Ventas DCUATES" s="Lo que hay a la venta" fam="negocios" f={va(() => abrirNegocio("dcuates-ventas"), "ventas_dc")} />
