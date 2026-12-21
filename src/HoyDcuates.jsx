@@ -27,8 +27,8 @@ export function QueSigue({ id, onIr, onCerrar }) {
   return (
     <div className="hy-sigue">
       <p>Tu siguiente paso</p>
-      {sig && <button type="button" style={{ background: sig.color }} onClick={() => onIr(CICLO[(i + 1) % CICLO.length])}>{sig.emoji} Conoce: {sig.nombre} ›</button>}
-      <button type="button" style={{ background: "#E5484D" }} onClick={() => { onCerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablero", { detail: "participa" })), 120); }}>🎮 Participa: juega y gana en la Zona pública ›</button>
+      {sig && <button type="button" style={{ background: "#BFE6FF", color: "#0B3A5C", border: "2px solid #6DB9EC" }} onClick={() => onIr(CICLO[(i + 1) % CICLO.length])}>{sig.emoji} Conoce: {sig.nombre} ›</button>}
+      <button type="button" style={{ background: "#FFE75A", color: "#3B2F00", border: "2px solid #E6C800" }} onClick={() => { onCerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablero", { detail: "participa" })), 120); }}>🎮 Participa: juega y gana en la Zona pública ›</button>
     </div>
   );
 }

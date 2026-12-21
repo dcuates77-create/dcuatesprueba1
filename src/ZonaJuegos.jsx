@@ -380,7 +380,7 @@ const CSS = `
 .zj-res-s{color:var(--dc-dorado,#B7791F);font-weight:900!important}
 .zj-res-b{display:flex;flex-direction:column;gap:8px;margin-top:6px;width:100%}
 .zj-res-b button{min-height:46px;border:0;border-radius:12px;color:#fff;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer}
-.zj-res-b .zj-sig{background:#1f2a37}
+.zj-res-b .zj-sig{background:#BFE6FF;color:#0B3A5C;border:2px solid #6DB9EC}
 .jg-info{margin:0 0 6px;font-size:14px;font-weight:700;color:#5b6675;text-align:center}
 .jg-cv{display:block;width:100%;border-radius:12px;background:#f4faf6}
 .jg-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -400,7 +400,7 @@ const CSS = `
 .jg-dado:disabled{opacity:.5}
 .sp-next{margin-top:14px;padding:10px;border-radius:14px;background:#f4f7f5;text-align:center}
 .sp-next p{margin:0 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#6b7785}
-.sp-next button{width:100%;min-height:48px;border:0;border-radius:12px;background:#1f2a37;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.sp-next button{width:100%;min-height:48px;border:2px solid #6DB9EC;border-radius:12px;background:#BFE6FF;color:#0B3A5C;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .rg-oscura .sp-next{background:rgba(255,255,255,.1)}
 .zj-p{margin:4px 2px 10px;font-size:15px;font-weight:700;line-height:1.35}
 .zj-menu{display:flex;flex-direction:column;gap:8px}

@@ -797,10 +797,6 @@ export default function App() {
                 <span className="text-3xl leading-none" aria-hidden="true">❓</span>
                 <span>¿Qué necesitas hoy?<small className="block normal-case font-bold text-[12.5px] opacity-80">Apoyos, libros, mascotas, negocios y servicios</small></span>
               </button>
-              <button type="button" data-testid="nec-problema" onClick={() => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }} style={{ background: "#e2e8f0", color: "#0f2d1e" }} className="min-h-[64px] rounded-2xl shadow-md border-b-4 border-black/20 px-3 py-3 flex items-center gap-3 text-left font-black uppercase text-[14px] leading-tight">
-                <span className="text-2xl leading-none" aria-hidden="true">🛠️</span>
-                <span>Algo no funciona<small className="block normal-case font-bold text-[12.5px] opacity-80">Avísanos por WhatsApp; se manda solo lo necesario</small></span>
-              </button>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
@@ -809,7 +805,8 @@ export default function App() {
                 ["🛡️", "Escudo de seguridad", "#0f4c5c", () => setShowEscudo(true)],
                 ["❓", "Preguntas frecuentes", "#1B6F8A", () => setShowFAQ(true)],
                 ["🗺️", "Mapa del sitio", "#7A5AD8", () => setShowMapaSitio(true)],
-                ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }]
+                ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }],
+                ["🛠️", "Algo no funciona", "#64748B", () => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }]
               ].map(([e, t, c, f]) => (
                 <button key={t} type="button" onClick={f} style={{ background: c }} className="min-h-[88px] rounded-2xl text-white shadow-md border-b-4 border-black/25 px-2 py-3 flex flex-col items-center justify-center gap-1 text-center font-black uppercase text-[12px] leading-tight active:translate-y-0.5 transition-transform">
                   <span className="text-3xl leading-none" aria-hidden="true">{e}</span>

@@ -457,6 +457,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Atajos />
       <div id="vi-resultados" />
       {variante === "2" && registra}
+      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
       <VidaDcuates />
       <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
         <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
@@ -489,8 +490,6 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <button type="button" className="v2-unete" onClick={abre("club")}><span>ÚNETE AL CLUB !!!</span><i aria-hidden="true"><Ico n="flecha" c="#0A5A2C" s={34} /></i></button>
         <FraseClub />
       </section>
-
-      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
 
       <BloqueLado
         img="/images/inicio-llama.jpg"
