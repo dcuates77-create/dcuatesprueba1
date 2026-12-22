@@ -41,7 +41,7 @@ export function VentanaMarca({ degradado, suave, emoji, titulo, invitacion, cier
             />
           )}
           <div className="flex justify-center"><LogoMarca tam={68} /></div>
-          <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-white/90">DCUATES · ¡Comparte y Gana!</p>
+          <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-white/90">DCUATES · Conexiones que transforman vidas</p>
           <h3 className="mt-1 text-xl sm:text-2xl font-black leading-tight">
             <span aria-hidden="true">{emoji} </span>{titulo}
           </h3>

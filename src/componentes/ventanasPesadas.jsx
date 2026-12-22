@@ -18,6 +18,7 @@ import { enlaceWhatsApp, galeriaDesdeColumna, irASeccion, useFilasEnlaces } from
 import { registrar, guardarEnHoja } from "../analitica";
 import { abrirTablon } from "../Tablon.jsx";
 import { MENSAJE_ZONA, useZona } from "../utilidades/zonasHoja.js";
+import { cargarBotonesVer } from "../utilidades/hojaPublica.js";
 
 export function EnlaceWAOficial() {
   return (
@@ -762,6 +763,8 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   // alimentan de las columnas GALCULTURA y GALSALUD de la tabla ENLACES;
   // si vienen vacías, cada una usa su arreglo de ejemplo como respaldo.
   const filasEnlaces = useFilasEnlaces();
+  const [botonesVer, setBotonesVer] = useState([]); // e123: nombres y enlaces de los botones «Ver…» desde la hoja de Google («Botones VER»)
+  React.useEffect(() => { let vivo = true; cargarBotonesVer().then((x) => { if (vivo) setBotonesVer(x || []); }); return () => { vivo = false; }; }, []);
   const itemsNoticias = (() => {
     const desdeBaserow = galeriaDesdeColumna(filasEnlaces, "GALCULTURA", 12, "Actividad");
     return desdeBaserow.length > 0 ? desdeBaserow : NOTICIAS_GALERIA_ITEMS;
@@ -920,13 +923,14 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
     : null;
 
   // e122: segundo botón «Ver…» (canal de WhatsApp) en todos los proyectos. Su nombre y su enlace se pueden poner en la hoja ENLACES
-  // (Baserow) con las columnas «NOMBRE VER <ID>» y «ENLACE VER <ID>» (ID en mayúsculas, guiones → «_», p. ej. NOMBRE VER ASESORIAS).
+  // (Baserow, respaldo; ahora se prefiere la pestaña «Botones VER» de la hoja de Google) con las columnas «NOMBRE VER <ID>» y «ENLACE VER <ID>» (ID en mayúsculas, guiones → «_», p. ej. NOMBRE VER ASESORIAS).
   // Si el enlace está vacío en la hoja, usa el que ya tenía el proyecto o, si no tenía, abre WhatsApp con un mensaje.
   const colSeg = id.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
   const deHoja = (col) => { const f = (filasEnlaces || []).find((x) => x && x[col] && String(x[col]).trim() !== ""); return f ? String(f[col]).trim() : ""; };
   const baseSeg = proyecto.segundoBoton || { titulo: "Ver contenidos en el canal de WhatsApp", enlace: enlaceWhatsApp("¡Hola DCUATES! Quiero ver los contenidos y novedades de: " + proyecto.titulo + ".") };
-  const nomHoja = deHoja("NOMBRE VER " + colSeg);
-  const enlHoja = deHoja("ENLACE VER " + colSeg);
+  const bvGoogle = botonesVer.find((x) => x && x.id === id) || {}; // primero la hoja de Google; si no, Baserow; si no, lo que ya traía el proyecto
+  const nomHoja = bvGoogle.nombre || deHoja("NOMBRE VER " + colSeg);
+  const enlHoja = bvGoogle.enlace || deHoja("ENLACE VER " + colSeg);
   const segundo = galeria ? null : { ...baseSeg, titulo: nomHoja || baseSeg.titulo, ...(enlHoja && baseSeg.tablon === undefined && !baseSeg.claveZona && !baseSeg.claveAcceso ? { enlace: enlHoja } : {}) };
 
   return (

@@ -17,7 +17,7 @@ export function LogoDcuates({ alto = 34, claro = false }) {
     <span className={"lg-logo" + (claro ? " lg-claro" : "")} style={{ height: alto }} aria-label="DCUATES Comunidad" role="img">
       <style>{CSS_LOGO}</style>
       <img src="/images/logo-circular.webp" alt="" width={alto} height={alto} style={{ height: alto, width: alto }} />
-      <span className="lg-t"><b><i>D</i>CUATES</b><small>COMUNIDAD</small></span>
+      <span className="lg-t"><b><i>D</i>CUATES</b><small>REDES SOLIDARIAS</small></span>
     </span>
   );
 }
@@ -33,8 +33,8 @@ export const DNaranja = ({ children = "CUATES" }) => <><span style={{ color: NAR
 const CSS_LOGO = `
 .lg-logo{display:inline-flex;align-items:center;gap:7px}.lg-logo svg{width:auto}
 .lg-t{display:flex;flex-direction:column;line-height:1}.lg-t b{font-size:21px;font-weight:900;color:#0B6E78;letter-spacing:.2px}.lg-t b i{color:#E65100;font-style:normal}
-.lg-t small{font-size:8.5px;letter-spacing:3.2px;color:#0B6E78;margin-top:2px;font-weight:800}
+.lg-t small{font-size:7px;letter-spacing:1.4px;color:#0B6E78;margin-top:2px;font-weight:800}
 .lg-claro .lg-t b,.lg-claro .lg-t small{color:#fff}
 .lg-marca{display:flex;align-items:center;margin:0 0 6px;padding:0 0 4px;border-bottom:1px solid rgba(15,45,30,.12)}
-.lg-marca .lg-t b{font-size:15px}.lg-marca .lg-t small{font-size:6.5px;letter-spacing:2.4px}
+.lg-marca .lg-t b{font-size:15px}.lg-marca .lg-t small{font-size:5.5px;letter-spacing:1.2px}
 `;
