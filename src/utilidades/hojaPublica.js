@@ -24,6 +24,13 @@ export const cargarPublicados = () => {
   return pubP;
 };
 
+// e123 — nombres y enlaces de los botones «Ver…» de cada proyecto (pestaña «Botones VER»): [{ id, nombre, enlace }]
+let bvP = null, bvT = 0;
+export const cargarBotonesVer = () => {
+  if (!bvP || Date.now() - bvT > 600000) { bvT = Date.now(); bvP = pedir("botonesver"); }
+  return bvP;
+};
+
 // e60 — consulta de folio (doGet ?a=folio&f=XXX-0000-AAA): { encontrado, proyecto, estado, fecha, respondido, respuesta } o { error: true }
 export const consultarFolio = async (f) => {
   try {
