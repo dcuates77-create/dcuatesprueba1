@@ -32,6 +32,7 @@ export const ACCESOS_REGISTROS = [
   { emoji: "📣", t: "Tu anuncio gratis (express)", d: "Rápido: título, texto y listo", reg: "anuncio" },
   { emoji: "🏪", t: "Tu Página CUATE gratis", d: "Tu página con beneficios para ti y tus clientes", reg: "pagina" },
   { emoji: "🗺️", t: "TU ANUNCIO GRATIS (DETALLADO)", d: "Publicidad y mapa de negocios (más completo)", seccion: "publicidad" },
+  { emoji: "🔁", t: "Renueva tu anuncio", d: "Otros 30 días, gratis", reg: "renovar" },
   { emoji: "🖼️", t: "EJEMPLOS DE ANUNCIOS Y PÁGINAS", d: "Mira cómo se ven antes de registrarte", ejemplos: true },
   { grupo: "🙏 NECESITO · Pide apoyo o servicios" },
   { emoji: "🙏", t: "NECESITO algo", d: "Una cosa, servicio, recomendación o ayuda", reg: "necesito" },
