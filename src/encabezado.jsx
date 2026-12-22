@@ -143,10 +143,7 @@ export function SiteHeader({ onAbrirFAQ, onAbrirPrivacidad, onAbrirTerminos, onA
               }}
             />
           </span>
-          <div className="flex flex-col leading-none">
-            <span className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-[#0f2d1e]">DCUATES</span>
-            <span className="text-xs sm:text-sm md:text-base font-black uppercase tracking-wide text-[#e65100] -mt-0.5">Redes Solidarias</span>
-          </div>
+          <img src="/images/logo-titulo.webp" alt="DCUATES · Redes Solidarias · Conexiones que transforman vidas" className="h-10 min-[360px]:h-11 min-[400px]:h-14 sm:h-16 md:h-[76px] w-auto object-contain" />
         </a>
         </div>
 
