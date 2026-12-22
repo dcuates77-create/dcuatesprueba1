@@ -28,6 +28,8 @@ import OpinionRapida from "./OpinionRapida.jsx";
 import Reservado from "./Reservado.jsx";
 import InvitaVecino from "./InvitaVecino.jsx";
 import FlechaBajar from "./FlechaBajar.jsx";
+import LoNuevoHost from "./LoNuevo.jsx";
+import GacetaHost from "./GacetaDcuates.jsx";
 import AvisoSinConexion from "./AvisoSinConexion.jsx";
 import { PistaDeslizar, hayPista } from "./AyudaFlotante.jsx";
 import { enlaceReporteProblema } from "./utilidades/reporte.js";
@@ -642,7 +644,10 @@ export default function App() {
       <div className="fb-env"><style>{".fb-env>*{z-index:36!important}"}</style><FlechaBajar /></div>
       <Reservado />
 
-      {/* Flecha "Subir" — abajo a la derecha, arriba de la barra inferior; aparece después de bajar un poco. */}
+      {/* e128: LO + NUEVO ocupa el lugar que tenía la flecha Subir (abajo a la derecha, arriba de la barra inferior); la flecha Subir pasa a la mitad de la página. */}
+      <LoNuevoHost bottom="calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 70px)" />
+      <GacetaHost />
+      {/* Flecha "Subir" — a la derecha, a media pantalla; aparece después de bajar un poco. */}
       {mostrarSubir && (
         <button
           type="button"
@@ -650,7 +655,7 @@ export default function App() {
           aria-label="Subir al inicio de la página"
           title="Subir al menú"
           className="fixed right-3 sm:right-6 z-50 h-12 w-12 flex items-center justify-center rounded-full bg-[#0f2d1e] text-white shadow-lg border-2 border-white/40 hover:bg-emerald-800 transition-colors"
-          style={{ bottom: hayPista(vista) ? "calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 70px)" : "calc(var(--alto-nav, 0px) + 12px)" }} data-testid="flecha-subir"
+          style={{ top: "calc(50vh - 24px)" }} data-testid="flecha-subir"
         >
           <span className="text-2xl leading-none font-black" aria-hidden="true">↑</span>
         </button>
