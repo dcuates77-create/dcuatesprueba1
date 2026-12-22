@@ -17,7 +17,9 @@ export function LogoDcuates({ alto = 34, claro = false }) {
     <span className={"lg-logo" + (claro ? " lg-claro" : "")} style={{ height: alto }} aria-label="DCUATES Comunidad" role="img">
       <style>{CSS_LOGO}</style>
       <img src="/images/logo-circular.webp" alt="" width={alto} height={alto} style={{ height: alto, width: alto }} />
-      <span className="lg-t"><b><i>D</i>CUATES</b><small>REDES SOLIDARIAS</small></span>
+      {claro
+        ? <span className="lg-t"><b><i>D</i>CUATES</b><small>REDES SOLIDARIAS</small></span>
+        : <img src="/images/logo-titulo.webp" alt="" style={{ height: Math.round(alto * 1.1), width: "auto" }} />}
     </span>
   );
 }
