@@ -11,6 +11,7 @@ import { VISTA } from "./datos/vistaSeccion.js";
 import { Hero, HeroBanner, Emo, Tarjeta, BandaFinal, BloqueSumar, MicroAcciones, RetoMes, CSS_SN } from "./SeccionNueva.jsx";
 import { irASeccion } from "./utilidades/baserow.js";
 import Manifiesto from "./Manifiesto.jsx";
+import BotonTodo from "./BotonTodo.jsx";
 import { IndiceReservado } from "./Reservado.jsx";
 import { MENSAJE_INVITACION, URL_SITIO, esAdmin } from "./datos/config.js";
 
@@ -873,6 +874,7 @@ export default function BloqueCentral({
           {cfg.cta && !cfg.ctaAlFinal && <BandaFinal tab={tab} titulo={cfg.cta.t} desc={cfg.cta.d} onClick={() => ejecutar(cfg.cta.a)} />}
 
           <div id="bc-detalle" className="bc-ancla" aria-hidden="true" />
+          <BotonTodo />
           {tab.banda && <BandaImpacto logros={logros} cargando={cargando} tab={tab} />}
 
           {cfg.extrasFinal && (

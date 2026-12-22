@@ -803,7 +803,8 @@ export default function App() {
                 ["❓", "Preguntas frecuentes", "#1B6F8A", () => setShowFAQ(true)],
                 ["🗺️", "Mapa del sitio", "#7A5AD8", () => setShowMapaSitio(true)],
                 ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }],
-                ["🛠️", "Algo no funciona", "#64748B", () => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }]
+                ["🛠️", "Algo no funciona", "#64748B", () => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }],
+                ["🧭", "Todo lo que hay", "#0F766E", () => { registrar("ayuda_opcion", { id: "todo" }); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]
               ].map(([e, t, c, f]) => (
                 <button key={t} type="button" onClick={f} style={{ background: c }} className="min-h-[88px] rounded-2xl text-white shadow-md border-b-4 border-black/25 px-2 py-3 flex flex-col items-center justify-center gap-1 text-center font-black uppercase text-[12px] leading-tight active:translate-y-0.5 transition-transform">
                   <span className="text-3xl leading-none" aria-hidden="true">{e}</span>

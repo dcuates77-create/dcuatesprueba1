@@ -13,7 +13,6 @@ import BotonCompartir from "./BotonCompartir.jsx";
 import BotonNavegacion from "./Navegacion.jsx"; // e107b
 import { cargarPublicados } from "./utilidades/hojaPublica.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
-import { abrirTodo } from "./TodoLoQueHay.jsx";
 import { registrar } from "./analitica.js";
 import { ejecutar } from "./datos/secciones.js";
 import { CATALOGO_DCUATES, GRUPOS_CATALOGO } from "./datos/catalogoDcuates.js";
@@ -98,7 +97,6 @@ export default function Tablon() {
           <button type="button" className="tb-cb" data-testid="tb-btn-catalogo" onClick={() => setFiltro("Otros")}>🗂️ CATÁLOGO CUATES<small>Todo lo que DCUATES comparte</small></button>
           <button type="button" className="tb-eb" data-testid="tb-btn-emprendimientos" onClick={() => setFiltro("Emprendimientos")}>🏪 EMPRENDIMIENTOS CUATE<small>Emprendimientos de la comunidad</small></button>
           <button type="button" className="tb-rec" data-testid="tb-btn-recibimos" onClick={() => abrirRegistroPrevio("recibimos")}>🎀 RECIBIMOS: lo que puedes sumar (libros, difusión, conexiones, donativos)</button>
-          <button type="button" className="tb-rec" data-testid="tb-btn-todo" onClick={() => abrirTodo()}>🧭 TODO LO QUE HAY (todos los registros y secciones por áreas)</button>
         </div>
         <div className="tb-fil" role="tablist">
           {FILTROS.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={filtro === k} className={filtro === k ? "on" : ""} onClick={() => setFiltro(k)}>{t}</button>)}

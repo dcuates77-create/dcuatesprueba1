@@ -496,7 +496,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         img="/images/inicio-llama.jpg"
         titulo="Conoce DCUATES y las oportunidades para SUMAR"
         texto="Somos una comunidad que teje confianza, suma voluntades y cosecha logros. Descubre qué es DCUATES, lo que te brinda y cómo puedes sumarte."
-        botones={[["Qué es DCUATES", () => onIr("nosotros")], ["Lo que te brindamos", () => onIr("beneficios")], ["Nuestras causas", () => onIr("causas")], ["Apoyos para tu emprendimiento", () => onIr("negocios")], ["Cómo sumarte", () => onIr("cierre")]]}
+        botones={[["Qué es DCUATES", () => onIr("nosotros")], ["Lo que te brindamos", () => onIr("beneficios")], ["Nuestras causas", () => onIr("causas")], ["Apoyos para tu emprendimiento", () => onIr("negocios")], ["Cómo sumarte", () => onIr("cierre")], ["🧭 Todo lo que hay", () => { registrar("v2_todo"); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]]}
       />
 
       <div className="vi-logros bc-root" style={{ "--tc": "#08743B" }}>

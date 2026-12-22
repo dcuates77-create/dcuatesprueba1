@@ -41,6 +41,7 @@ export default function TableroConoce() {
       tarjetas={tarjetas}
       onCerrar={cerrar}
       onRegistros={() => { cerrar(); abrirAcceso("registros"); }}
+      onTodo={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")), 120); }}
     />
   );
 }
