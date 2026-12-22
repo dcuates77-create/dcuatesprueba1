@@ -476,7 +476,7 @@ export default function App() {
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f2d1e] font-black text-white text-lg shrink-0">DC</span>
           <div className="flex flex-col items-start leading-none">
             <span className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#0f2d1e]"><span className="text-[#e65100]">D</span>CUATES</span>
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wide text-[#e65100] -mt-0.5">¡Comparte y Gana!</span>
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wide text-[#e65100] -mt-0.5">Redes Solidarias</span>
           </div>
         </div>
 

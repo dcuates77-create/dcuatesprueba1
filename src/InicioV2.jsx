@@ -168,7 +168,7 @@ function Pie({ onSugerencias }) {
   ];
   return (
     <footer className="v2-pie">
-      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES COMUNIDAD</b></div>
+      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES · REDES SOLIDARIAS</b></div>
       <nav className="v2-pie-n" aria-label="Avisos">
         {L.map(([t, f]) => <button key={t} type="button" onClick={f}>{t}</button>)}
       </nav>
