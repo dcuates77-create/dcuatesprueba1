@@ -13,6 +13,7 @@ import { agendaDesdeZona } from "./datos/zona.js";
 import { ANUNCIOS_EJEMPLO, tipoAnuncio } from "./datos/plus.js";
 import { NOTICIAS_GALERIA_ITEMS, CUPONES_PROMOS_ITEMS } from "./datos/proyectos.js";
 import { abrirLegal } from "./componentes/legal.jsx";
+import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
 import { WHATSAPP_NUMERO } from "./datos/config.js";
 import { ACTIVIDADES_FIJAS } from "./datos/actividadesFijas.js";
 import { VERSION_BUILD, esAdmin, verSello } from "./datos/config.js";
@@ -160,15 +161,15 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
 // Pie de página: solo avisos legales y de seguridad, flanqueado por DCUATES COMUNIDAD.
 function Pie({ onSugerencias }) {
   const L = [
-    ["Políticas de privacidad", () => abrirLegal("privacidad")],
-    ["Aviso de privacidad", () => abrirLegal("privacidad")],
-    ["Aviso de seguridad", () => abrirLegal("seguridad")],
-    ["Escudo de seguridad", () => abrirLegal("escudo")],
-    ...(onSugerencias ? [["Sugerencias y quejas", onSugerencias]] : [])
+    ["📋 Políticas de privacidad", () => abrirLegal("privacidad")],
+    ["🔒 Aviso de privacidad", () => abrirLegal("privacidad")],
+    ["⚠️ Aviso de seguridad", () => abrirLegal("seguridad")],
+    ["🛡️ Escudo de seguridad", () => abrirLegal("escudo")],
+    ...(onSugerencias ? [["💬 Sugerencias y quejas", onSugerencias]] : [])
   ];
   return (
     <footer className="v2-pie">
-      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES · REDES SOLIDARIAS</b></div>
+      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES · REDES SOLIDARIAS</b><LogoDcuates alto={24} /></div>
       <nav className="v2-pie-n" aria-label="Avisos">
         {L.map(([t, f]) => <button key={t} type="button" onClick={f}>{t}</button>)}
       </nav>
@@ -770,7 +771,7 @@ const CSS = `
 .v2-it-t em{font-style:normal;font-size:11px;font-weight:700;color:#6b7c70}
 .v2-it-t span{font-size:12.5px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .v2-bv{background:#E9F6D5;border:2px solid #08743B;border-radius:18px;padding:14px 12px;margin:14px 0 10px;text-align:center}.v2-bv h2{margin:0 0 4px;font-size:19px;font-weight:900;color:#0A5A2C}.v2-bv p{margin:0 0 10px;font-size:14.5px;font-weight:700;color:#1f2a37}.v2-bv button,.v2-bv a{display:block;width:100%;box-sizing:border-box;min-height:48px;line-height:48px;border:0;border-radius:14px;margin-top:8px;font:inherit;font-size:15.5px;font-weight:900;text-decoration:none;cursor:pointer;padding:0 8px}.v2-bv-a{background:#08743B;color:#fff}.v2-bv-b{background:#facc15;color:#0f2d1e}.v2-bv-c{background:#1B7F3B;color:#fff}.v2-bv-d{display:flex;gap:8px}.v2-bv-d button{background:#fff;color:#0A5A2C;border:2px solid #08743B;font-size:14px;line-height:1.15;padding:6px 4px}.v2-pie{background:#E9F6D5;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-bottom:0}
-.v2-pie-l{display:flex;align-items:center;gap:8px}.v2-pie-l img{border-radius:50%}
+.v2-pie-l{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px}.v2-pie-l img{border-radius:50%}
 .v2-pie-l b{font-size:16px;font-weight:900;color:#08743B}
 .v2-pie-n{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center}
 .v2-pie-n button{min-height:38px;border:0;background:transparent;font-size:14.5px;font-weight:900;color:#0a2a18;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;padding:0 2px}

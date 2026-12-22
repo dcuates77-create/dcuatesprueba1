@@ -342,7 +342,7 @@ export default function NegocioCuate() {
               <a className="ng-fin" href="/" data-testid="negocio-logo-pie" onClick={(e) => { e.preventDefault(); registrar("negocio_logo", { s: slug, d: "pie" }); cerrar(); }}>
                 <LogoDcuates alto={40} /><em>Juntos construimos una mejor comunidad</em>
               </a>
-              <button type="button" className="ng-priv" data-testid="negocio-privacidad" onClick={() => abrirLegal("privacidad")}>Aviso de privacidad</button>
+              <button type="button" className="ng-priv" data-testid="negocio-privacidad" onClick={() => abrirLegal("privacidad")}>🔒 Aviso de privacidad</button>
             </section>
             {(n.wa || n.tel || n.mapa || n.dir) && barra && (
               <nav className="ng-bb" aria-label="Contactar" data-testid="negocio-barra">

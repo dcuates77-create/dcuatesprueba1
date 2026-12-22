@@ -197,7 +197,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
       {cfg.folio && (
         <label className="fm-ac">
           <input type="checkbox" checked={acepto} onChange={(e) => { setAcepto(e.target.checked); setErr(""); }} />
-          <span>He leído el <button type="button" onClick={() => abrirLegal("privacidad")}>Aviso de Privacidad</button> y acepto que DCUATES guarde lo que escribí para atenderme. Si puse datos de otra persona, ella lo sabe y está de acuerdo.{ambito === "Internacional" && " Como escribo desde otro país, acepto que mis datos se traten en México y en los servicios que usa DCUATES (hoja de Google y WhatsApp)."}</span>
+          <span>He leído el <button type="button" onClick={() => abrirLegal("privacidad")}>🔒 Aviso de Privacidad</button> y acepto que DCUATES guarde lo que escribí para atenderme. Si puse datos de otra persona, ella lo sabe y está de acuerdo.{ambito === "Internacional" && " Como escribo desde otro país, acepto que mis datos se traten en México y en los servicios que usa DCUATES (hoja de Google y WhatsApp)."}</span>
         </label>
       )}
       {err && <p className="fm-e" role="alert">{err}</p>}

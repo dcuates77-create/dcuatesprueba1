@@ -59,7 +59,7 @@ export default function ZonaCausa({ onCerrar, necesidades, onAbrirProyecto = () 
                 </div>
               </div>
             ))}
-            <p className="pr-nota">Para donativos en dinero: solo por transferencia a la cuenta oficial. Nunca des datos bancarios por mensaje. <button type="button" className="zj-link" onClick={() => abrirLegal("escudo")}>Ver Escudo de seguridad</button></p>
+            <p className="pr-nota">Para donativos en dinero: solo por transferencia a la cuenta oficial. Nunca des datos bancarios por mensaje. <button type="button" className="zj-link" onClick={() => abrirLegal("escudo")}>🛡️ Ver Escudo de seguridad</button></p>
           </div>
         )}
 

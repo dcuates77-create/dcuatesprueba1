@@ -102,9 +102,9 @@ export function CasillaAcepto({ ac, id = "acepta_terminos_privacidad" }) {
       />
       <label htmlFor={id} className="text-xs sm:text-[13px] leading-snug font-semibold text-slate-800">
         He leído y acepto el{" "}
-        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("privacidad"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">Aviso de Privacidad</button>
+        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("privacidad"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">🔒 Aviso de Privacidad</button>
         {" "}y los{" "}
-        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("terminos"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">Términos y Condiciones</button>
+        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("terminos"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">📜 Términos y Condiciones</button>
         {" "}de la Comunidad.
       </label>
     </div>

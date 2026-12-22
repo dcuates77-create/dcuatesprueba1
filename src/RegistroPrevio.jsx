@@ -9,8 +9,8 @@ import FormMini from "./FormMini.jsx";
 import BotonCompartir from "./BotonCompartir.jsx";
 import BotonNavegacion from "./Navegacion.jsx"; // e107
 import { REGISTROS } from "./datos/registros.js";
-import { ACCESOS_REGISTROS } from "./datos/accesos.js";
-import { irASeccion } from "./utilidades/baserow.js";
+import { GRUPOS_TODO, lanzarOpcion } from "./datos/todoLoQueHay.js";
+import TodoLoQueHay from "./TodoLoQueHay.jsx";
 import { registrar } from "./analitica.js";
 import { abrirTablon } from "./Tablon.jsx";
 import { WHATSAPP_NUMERO as WHATS_NUM } from "./datos/config.js";
@@ -39,34 +39,11 @@ export default function RegistroPrevio() {
   };
   // e125: «¿Quieres también…?» ahora incluye TODAS las opciones de registro e información, agrupadas por áreas (se despliegan con un botón).
   const [verTodo, setVerTodo] = useState(false);
-  const GRUPOS_TODO = React.useMemo(() => {
-    const g = [];
-    ACCESOS_REGISTROS.forEach((it) => { if (it.grupo) g.push({ t: it.grupo, items: [] }); else if (g.length && (it.reg || it.micro || it.ev || it.seccion)) g[g.length - 1].items.push(it); });
-    g.push({ t: "ℹ️ INFORMACIÓN DE LA PÁGINA", items: [
-      { emoji: "🏠", t: "¿Qué es DCUATES?", ev: "dcuates:que-es" },
-      { emoji: "❓", t: "Cómo funciona", ev: "dcuates:como-funciona" },
-      { emoji: "🙋", t: "Preguntas frecuentes", legal: "faq" },
-      { emoji: "🔒", t: "Avisos y privacidad", ev: "dcuates:abrir-avisos" },
-      { emoji: "🪪", t: "Pase CUATE (Club): cómo funciona", ev: "dcuates:club-info" },
-      { emoji: "🏪", t: "Directorio de emprendimientos CUATE", ev: "dcuates:directorio" },
-      { emoji: "🧺", t: "Tablón: lo que compartimos y recibimos", reg: "tablon" },
-      { emoji: "🗺️", t: "Mapa de la página", acc: "mapa" },
-    ] });
-    return g.filter((x) => x.items.length);
-  }, []);
   const abrirOpcion = (it) => {
     registrar("registro_todas_opciones", { de: act && act.id, a: String(it.t).slice(0, 40) });
     if (it.reg && it.reg !== "tablon" && REGISTROS[it.reg]) { abrirRel(it.reg); return; }
     setAct(null); setPila([]);
-    setTimeout(() => {
-      const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, d !== undefined ? { detail: d } : undefined));
-      if (it.reg === "tablon") abrirTablon("");
-      else if (it.micro) ev("dcuates:abrir-micro", it.micro);
-      else if (it.legal) ev("dcuates:abrir-legal", it.legal);
-      else if (it.acc) ev("dcuates:abrir-acceso", it.acc);
-      else if (it.seccion) irASeccion(it.seccion);
-      else if (it.ev) ev(it.ev);
-    }, 80);
+    setTimeout(() => lanzarOpcion(it), 80);
   };
   const oculta = useAtras(!!act, cerrar);
   useEffect(() => {
@@ -83,13 +60,18 @@ export default function RegistroPrevio() {
     window.addEventListener("dcuates:registro-previo", abre);
     return () => window.removeEventListener("dcuates:registro-previo", abre);
   }, []);
-  if (!act) return null;
+  const cajaRef = React.useRef(null);
+  // e126: al cambiar de registro (por «¿Quieres también…?») se sube solo al inicio.
+  useEffect(() => { if (cajaRef.current) cajaRef.current.scrollTo({ top: 0, behavior: "smooth" }); }, [act && act.id]);
+  if (!act) return <TodoLoQueHay />;
   const base = REGISTROS[act.id];
   const cfg = { ...base, perfil: act.perfil || base.perfil || "", proyecto: act.proyecto || base.proyecto, boton: "Registrarme y recibir mi folio", gracias: "¡Listo, quedó registrado! 💚" };
-  return createPortal(
+  return (<>
+    <TodoLoQueHay />
+    {createPortal(
     <div className="rp-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={base.titulo} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
-      <div className="rp-caja">
+      <div className="rp-caja" ref={cajaRef}>
         <div style={{ background: "#fff", padding: "8px 14px 4px" }}><MarcaVentana /></div>
         <div className="rp-cab">
           {pila.length > 0 && <button type="button" className="rp-x rp-v" onClick={cerrar} aria-label="Volver">‹</button>}
@@ -133,7 +115,7 @@ export default function RegistroPrevio() {
       </div>
     </div>,
     document.body
-  );
+  )}</>);
 }
 const CSS = `
 .rp-todo-b{display:block;width:100%;min-height:46px;margin-top:10px;border:2px solid #2E9E5B;border-radius:12px;background:#fff;color:#0f2d1e;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
