@@ -1,0 +1,37 @@
+// e126 — «TODO LO QUE HAY»: todas las opciones de registro e información de la página, agrupadas por áreas.
+// Lo usan «¿Quieres también…?» (RegistroPrevio) y el botón «TODO LO QUE HAY» del Tablón. Solo eventos: no importa ventanas (evita ciclos).
+import { ACCESOS_REGISTROS } from "./accesos.js";
+import { irASeccion } from "../utilidades/baserow.js";
+
+const INFORMACION = { t: "ℹ️ INFORMACIÓN DE LA PÁGINA", items: [
+  { emoji: "🏠", t: "¿Qué es DCUATES?", d: "Quiénes somos y cómo sumar", ev: "dcuates:que-es" },
+  { emoji: "❓", t: "Cómo funciona", d: "Paso a paso de la página", ev: "dcuates:como-funciona" },
+  { emoji: "🙋", t: "Preguntas frecuentes", d: "Respuestas rápidas", legal: "faq" },
+  { emoji: "🔒", t: "Avisos y privacidad", d: "Cómo cuidamos tus datos", ev: "dcuates:abrir-avisos" },
+  { emoji: "🪪", t: "Pase CUATE (Club)", d: "Cómo funciona y qué beneficios da", ev: "dcuates:club-info" },
+  { emoji: "🏪", t: "Directorio de emprendimientos CUATE", d: "Páginas de negocios de la comunidad", ev: "dcuates:directorio" },
+  { emoji: "🧺", t: "Tablón: lo que compartimos y recibimos", d: "Ofertas, necesidades, adopciones, libros…", reg: "tablon" },
+  { emoji: "🗺️", t: "Mapa de la página", d: "Todo en un solo lugar", acc: "mapa" },
+] };
+
+export const GRUPOS_TODO = (() => {
+  const g = [];
+  ACCESOS_REGISTROS.forEach((it) => {
+    if (it.grupo) g.push({ t: it.grupo, items: [] });
+    else if (g.length && (it.reg || it.micro || it.ev || it.seccion)) g[g.length - 1].items.push(it);
+  });
+  g.push(INFORMACION);
+  return g.filter((x) => x.items.length);
+})();
+
+// Abre una opción (ya con la ventana actual cerrada). Solo eventos y la función de secciones.
+export function lanzarOpcion(it) {
+  const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, d !== undefined ? { detail: d } : undefined));
+  if (it.reg === "tablon") ev("dcuates:abrir-tablon", "");
+  else if (it.reg) ev("dcuates:registro-previo", { id: it.reg });
+  else if (it.micro) ev("dcuates:abrir-micro", it.micro);
+  else if (it.legal) ev("dcuates:abrir-legal", it.legal);
+  else if (it.acc) ev("dcuates:abrir-acceso", it.acc);
+  else if (it.seccion) irASeccion(it.seccion);
+  else if (it.ev) ev(it.ev);
+}
