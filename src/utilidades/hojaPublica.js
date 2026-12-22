@@ -31,6 +31,17 @@ export const cargarBotonesVer = () => {
   return bvP;
 };
 
+// e128 — «LO + NUEVO» (pestaña «Lo más nuevo») y «GACETA DCUATES» (pestaña «Gaceta DCUATES»). Si la hoja no responde o está vacía, devuelven [].
+let lnP = null, lnT = 0, gcP = null, gcT = 0;
+export const cargarLoNuevo = () => {
+  if (!lnP || Date.now() - lnT > 300000) { lnT = Date.now(); lnP = pedir("lonuevo"); }
+  return lnP;
+};
+export const cargarGaceta = () => {
+  if (!gcP || Date.now() - gcT > 300000) { gcT = Date.now(); gcP = pedir("gaceta"); }
+  return gcP;
+};
+
 // e60 — consulta de folio (doGet ?a=folio&f=XXX-0000-AAA): { encontrado, proyecto, estado, fecha, respondido, respuesta } o { error: true }
 export const consultarFolio = async (f) => {
   try {
