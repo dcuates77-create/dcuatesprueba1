@@ -55,6 +55,7 @@ const TRAZOS = {
   ayuda: "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2.2M12 16.5v.5",
   dar: "M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11zM12 9v5M9.5 11.5h5",
   mas: "M12 5v14M5 12h14",
+  brujula: "M12 21a9 9 0 100-18 9 9 0 000 18zM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z",
   flecha: "M9 6l6 6-6 6",
   alzada: "M8 13V6.500a1.500 1.500 0 013 0V11M11 11V4.500a1.500 1.500 0 013 0V11M14 11V5.500a1.500 1.500 0 013 0V13M17 9.500a1.500 1.500 0 013 0V15c0 4-3 6-6.500 6S8.500 19.500 6.500 16.500L4.500 13a1.500 1.500 0 012.500-1.500L8 13",
   compartir: "M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4",
@@ -74,7 +75,8 @@ const C = {
   verde: { f: "#E9F6D5", b: "#cfe5b0", t: "#26531f", i: "#2C8A2E" },
   naranja: { f: "#FFF0D9", b: "#f5d9ac", t: "#6a4310", i: "#E06A12" },
   amarillo: { f: "#FFF0A8", b: "#FFD84D", t: "#6b5200", i: "#C99700" },
-  azul: { f: "#DCE8FF", b: "#bcd0f7", t: "#1f3f87", i: "#2B5BD7" }
+  azul: { f: "#DCE8FF", b: "#bcd0f7", t: "#1f3f87", i: "#2B5BD7" },
+  rojo: { f: "#FFE3E3", b: "#f2a9a9", t: "#7a1212", i: "#D32F2F" }
 };
 
 function HeroFade({ fotos }) {
@@ -170,7 +172,7 @@ function Pie({ onSugerencias }) {
   ];
   return (
     <footer className="v2-pie">
-      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES · REDES SOLIDARIAS</b><LogoDcuates alto={24} /></div>
+      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="44" height="44" /><b>DCUATES · REDES SOLIDARIAS</b><LogoDcuates alto={24} /></div>
       <nav className="v2-pie-n" aria-label="Avisos">
         {L.map(([t, f]) => <button key={t} type="button" onClick={f}>{t}</button>)}
       </nav>
@@ -261,6 +263,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
     ["negocios", "Emprendimientos, alianzas y patrocinios", "Crecemos juntos", "verde", "tienda"]
   ];
   const compartir = () => { registrar("v2_tarjeta", { k: "compartimos" }); abrirTablon(""); };
+  const todoHay = () => { registrar("v2_todo"); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); };
   const reg3 = [
     ["ofrezco", "OFREZCO", "Algo para compartir", "verde", "regalo", () => abrirRegistroPrevio("ofrezco", {})],
     ["necesito", "NECESITO", "Algo que me hace falta", "naranja", "ayuda", () => abrirRegistroPrevio("necesito", {})],
@@ -299,6 +302,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         ))}
       </div>
       <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
+      <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
     </>
   );
   // v3 «Impacto»: bandas de color sólido (índigo · coral · dorado · verde azulado), letras blancas y ícono grande.
@@ -437,6 +441,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         ))}
       </section>
       <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
+      <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
       {registra}
     </>
   );
@@ -454,7 +459,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         ))}
       </nav>
       <HeroFade fotos={fotosHero} />
-      <p className="v2-lema" data-testid="inicio-lema">{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</p>
+      <p className="v2-lema" data-testid="inicio-lema"><span className="v2-co" aria-hidden="true">💛</span><span>{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</span><span className="v2-co" aria-hidden="true">💛</span></p>
       {variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
       <Atajos />
       <div id="vi-resultados" />
@@ -498,7 +503,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         img="/images/inicio-llama.jpg"
         titulo="Conoce DCUATES y las oportunidades para SUMAR"
         texto="Somos una comunidad que teje confianza, suma voluntades y cosecha logros. Descubre qué es DCUATES, lo que te brinda y cómo puedes sumarte."
-        botones={[["Qué es DCUATES", () => onIr("nosotros")], ["Lo que te brindamos", () => onIr("beneficios")], ["Nuestras causas", () => onIr("causas")], ["Apoyos para tu emprendimiento", () => onIr("negocios")], ["Cómo sumarte", () => onIr("cierre")], ["🧭 Todo lo que hay", () => { registrar("v2_todo"); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]]}
+        botones={[["Qué es DCUATES", () => onIr("nosotros")], ["Lo que te brindamos", () => onIr("beneficios")], ["Nuestras causas", () => onIr("causas")], ["Apoyos para tu emprendimiento", () => onIr("negocios")], ["Cómo sumarte", () => onIr("cierre")]]}
       />
 
       <div className="vi-logros bc-root" style={{ "--tc": "#08743B" }}>
@@ -621,7 +626,10 @@ const CSS = `
 .v2-mn b{font-size:13px;font-weight:800;color:#14352a;white-space:nowrap}
 .v2-mn-on{background:#17472d;border-color:#17472d}.v2-mn-on b{color:#fff}.v2-mn-on i{background:#fff!important}
 .v2-mn:focus-visible{outline:3px solid #FFD54F;outline-offset:1px}
-.v2-lema{margin:7px 4px 8px;text-align:center;font-size:15.5px;line-height:1.25;font-weight:900;color:#0f3d24;letter-spacing:.1px}
+.v2-lema{margin:10px 4px 10px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:20px;line-height:1.22;font-weight:900;color:#0B6E78;letter-spacing:.1px}
+.v2-lema>span:not(.v2-co){flex:1;min-width:0}
+.v2-co{flex:none;font-size:26px;line-height:1;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.v2-co{animation:v2lat 1.1s ease-in-out infinite}.v2-co:last-child{animation-delay:.55s}@keyframes v2lat{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}}
 .v2-hero{position:relative;height:124px;border-radius:20px;overflow:hidden;background:#14532d;flex:none}
 .v2-hero-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity 1.4s ease}
 .v2-bigb{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:8px 10px;background:#fff;border:2px solid #d7e8bd;border-radius:18px;text-align:left;cursor:pointer;color:#0f3b22}
@@ -711,7 +719,7 @@ const CSS = `
 .v2-rb{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-height:116px;padding:10px 6px;border:2px solid;border-radius:16px;cursor:pointer;color:#0f3b22;min-width:0}
 .v2-rb b{font-size:14px;font-weight:900;letter-spacing:.3px}
 .v2-rb small{font-size:11.5px;font-weight:700;line-height:1.15}
-.v2-pg{margin:10px 0 0}.v2-pg-b{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:20px;background:linear-gradient(135deg,var(--dc-dorado,#B7791F),#E3A92C);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.v2-pg{margin:10px 0 0}.v2-pg-b{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:20px;background:linear-gradient(135deg,#D9600C,#E8800F);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .v2-pg-e{font-size:30px}.v2-pg-t{flex:1;display:flex;flex-direction:column;gap:2px}.v2-pg-t b{font-size:18px;font-weight:900;letter-spacing:.02em}.v2-pg-t small{font-size:12.5px;font-weight:700;line-height:1.3}
 .v2-club{position:relative;display:block;width:100%;padding:12px;border-radius:22px;background:linear-gradient(135deg,#FFD24D 0%,#F7B500 55%,#E89B00 100%);border:2px solid #C98200;text-align:left;flex:none;color:#0B3D2E;box-shadow:0 5px 0 #B87400}
 .v2-club-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;align-items:center}

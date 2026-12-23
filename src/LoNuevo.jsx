@@ -9,7 +9,7 @@ import BotonCompartir from "./BotonCompartir.jsx";
 import BotonTodo from "./BotonTodo.jsx";
 import { cargarLoNuevo } from "./utilidades/hojaPublica.js";
 import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
-import { EJEMPLOS_NUEVO, prepararNuevo, leerVisto, guardarVisto, esNuevo, fechaMasReciente, lanzarDestino, contarUso, destinoDeEnlace } from "./datos/loNuevo.js";
+import { EJEMPLOS_NUEVO, prepararNuevo, leerVisto, guardarVisto, esNuevo, fechaMasReciente, lanzarDestino, esNavegacion, contarUso, destinoDeEnlace } from "./datos/loNuevo.js";
 
 export const abrirLoNuevo = () => window.dispatchEvent(new CustomEvent("dcuates:abrir-lonuevo"));
 
@@ -47,11 +47,11 @@ function Ventana({ onCerrar }) {
   const visto = useVisto();
   const [vistoAlAbrir] = useState(visto);
   const [mas, setMas] = useState({});
-  const oculta = useAtras(true, onCerrar);
+  const oculta = useAtras(true, onCerrar, { hub: true }); // e130: al abrir un destino, esta ventana se oculta y reaparece al cerrarlo
   const todas = [...destacadas, ...porArea.flatMap((a) => a.items)];
   const ref = useRef(todas); ref.current = todas;
   useEffect(() => { registrar("lonuevo_abierto"); return () => { const m = fechaMasReciente(ref.current); if (m) guardarVisto(m); }; }, []);
-  const ir = (x) => { registrar("lonuevo_item", { id: String(x.id).slice(0, 30), a: x.area }); contarUso("lonuevo:" + x.id); onCerrar(); setTimeout(() => lanzarDestino(x.destino), 140); };
+  const ir = (x) => { registrar("lonuevo_item", { id: String(x.id).slice(0, 30), a: x.area }); contarUso("lonuevo:" + x.id); const m = fechaMasReciente(ref.current); if (m) guardarVisto(m); if (esNavegacion(x.destino)) { onCerrar(); setTimeout(() => lanzarDestino(x.destino), 140); } else setTimeout(() => lanzarDestino(x.destino), 60); };
   const sinVer = todas.filter((x) => esNuevo(x, vistoAlAbrir)).length;
   return createPortal(
     <div className="ln-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Lo más nuevo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
@@ -62,7 +62,7 @@ function Ventana({ onCerrar }) {
           <BotonCompartir hash="lo-nuevo" titulo="DCUATES — Lo + nuevo" texto="Las novedades de DCUATES" variante="circulo" />
           <button type="button" className="ln-x" onClick={onCerrar} aria-label="Cerrar">✕</button>
         </div>
-        <h2 className="ln-h">⭐ LO + NUEVO</h2>
+        <h2 className="ln-h"><span className="ln-s2" aria-hidden="true">⭐</span> LO + NUEVO <span className="ln-s2 ln-s3" aria-hidden="true">⭐</span></h2>
         <p className="ln-i">Las novedades de cada área, en un solo lugar. Toca una para ir directo.</p>
         {todas.length > 0 && sinVer === 0 && <p className="ln-al" data-testid="ln-al-dia">✅ Estás al día: hoy no hay novedades sin ver. Mira lo anterior o entra a TODO LO QUE HAY.</p>}
         {todas.length === 0 && <p className="ln-vacio">Aún no hay novedades. ¡Vuelve pronto!</p>}
@@ -84,7 +84,7 @@ function Ventana({ onCerrar }) {
             </section>
           );
         })}
-        <BotonTodo onAntes={onCerrar} />
+        <BotonTodo />
       </div>
     </div>, document.body);
 }
@@ -117,9 +117,10 @@ const CSS_BTN = `
 @media(min-width:640px){.ln-star{right:20px}}
 @media(prefers-reduced-motion:no-preference){
 .ln-pulso{animation:lnglow 2s ease-in-out infinite}
-.ln-pulso .ln-s{display:inline-block;animation:lnstar 2s ease-in-out infinite}
+.ln-star .ln-s{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}
+.ln-s2{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}.ln-s3{animation-delay:.8s}
 @keyframes lnglow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 0 rgba(255,200,40,0);filter:brightness(1)}50%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 16px 6px rgba(255,205,60,.95);filter:brightness(1.15)}}
-@keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.3) rotate(18deg);opacity:.55}}}
+@keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(18deg);opacity:.6}}}
 `;
 const CSS = `
 .ln-fondo{position:fixed;inset:0;z-index:97;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}

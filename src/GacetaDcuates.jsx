@@ -50,7 +50,7 @@ export default function GacetaHost() {
   const reel = useLista("reel", cargarGacetaReel, EJEMPLOS_REEL);
   const frases = useLista("fra", cargarGacetaFrases, EJEMPLOS_FRASES);
   const cerrar = () => { setAbierto(false); setSel(""); setVisor(null); };
-  const oculta = useAtras(abierto, () => { if (visor) setVisor(null); else if (sel) setSel(""); else cerrar(); });
+  const oculta = useAtras(abierto, () => { if (visor) setVisor(null); else if (sel) setSel(""); else cerrar(); }, { hub: true }); // e130: hub = se oculta al abrir otra ventana encima y reaparece al cerrarla
   useEffect(() => { const f = (e) => { setSel(e.detail || ""); setAbierto(true); registrar("gaceta_abierta"); contarUso("gaceta:abrir"); }; window.addEventListener("dcuates:abrir-gaceta", f); return () => window.removeEventListener("dcuates:abrir-gaceta", f); }, []);
   useEffect(() => { const d = destinoDeEnlace(); if (d && d.que === "gaceta") { const t = setTimeout(() => { setSel(d.id || ""); setAbierto(true); }, 1200); return () => clearTimeout(t); } return undefined; }, []);
   if (!abierto) return null;
@@ -65,8 +65,8 @@ export default function GacetaHost() {
     else if (r.articulo) abreArt(r.articulo, "reel");
     else if (r.imagen) setVisor(r);
   };
-  const masNuevo = () => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-lonuevo")), 140); };
-  const escribir = () => { registrar("gaceta_escrito"); contarUso("gaceta:escrito"); cerrar(); setTimeout(() => lanzarDestino("registro:escrito"), 140); };
+  const masNuevo = () => { setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-lonuevo")), 60); };
+  const escribir = () => { registrar("gaceta_escrito"); contarUso("gaceta:escrito"); setTimeout(() => lanzarDestino("registro:escrito"), 60); };
   const frase = fraseDelDia(frases);
   const titulares = arts.slice(0, 8);
   return createPortal(
@@ -85,7 +85,7 @@ export default function GacetaHost() {
 
         <div className="gz-marca">
           <LogoDcuates alto={44} />
-          <h2>GACETA DCUATES</h2>
+          <h2><span aria-hidden="true">📰</span> GACETA DCUATES <span aria-hidden="true">📝</span></h2>
           {!art && <p>La bitácora de lo que pasa en DCUATES: noticias, avances de los proyectos e información de valor.</p>}
         </div>
 
@@ -125,7 +125,7 @@ export default function GacetaHost() {
 
         <div className="gz-bot">
           <button type="button" className="gz-nuevo" onClick={masNuevo}><span aria-hidden="true">⭐</span><span><b>LO + NUEVO</b><small>Las novedades de cada área</small></span></button>
-          <BotonTodo onAntes={cerrar} />
+          <BotonTodo />
         </div>
 
         <section className="gz-colofon" aria-label="Frase y participa">

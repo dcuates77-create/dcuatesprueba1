@@ -83,9 +83,19 @@ export const hayPista = (vista) => typeof matchMedia === "function" && matchMedi
 export function PistaDeslizar({ vista }) {
   const visible = hayPista(vista);
   const alto = useParpadeo(visible, 900);
+  // e130: la señal «desliza» va ARRIBA, justo debajo del menú superior (que se encoge al bajar), no abajo.
+  const [top, setTop] = useState(96);
+  useEffect(() => {
+    if (!visible) return undefined;
+    const medir = () => { const enc = document.getElementById("encabezado-fijo"); setTop(Math.max(60, Math.round(enc ? enc.getBoundingClientRect().bottom : 60) + 8)); };
+    medir();
+    window.addEventListener("scroll", medir, { passive: true }); window.addEventListener("resize", medir);
+    const t = setInterval(medir, 800);
+    return () => { window.removeEventListener("scroll", medir); window.removeEventListener("resize", medir); clearInterval(t); };
+  }, [visible]);
   if (!visible) return null;
   return (
-    <div aria-hidden="true" style={{ position: "fixed", right: 12, bottom: "calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 8px)", height: 54, boxSizing: "border-box", zIndex: 48, background: "rgba(15,45,30,.85)", color: "#fff", padding: "0 10px", borderRadius: 999, fontWeight: 900, fontSize: 14, fontFamily: "Nunito,system-ui,sans-serif", opacity: alto ? 0.85 : 0.35, transition: "opacity .5s", pointerEvents: "none", display: "flex", alignItems: "center", gap: 4 }}>
+    <div aria-hidden="true" style={{ position: "fixed", right: 12, top, height: 40, boxSizing: "border-box", zIndex: 48, background: "rgba(15,45,30,.85)", color: "#fff", padding: "0 10px", borderRadius: 999, fontWeight: 900, fontSize: 14, fontFamily: "Nunito,system-ui,sans-serif", opacity: alto ? 0.85 : 0.35, transition: "opacity .5s", pointerEvents: "none", display: "flex", alignItems: "center", gap: 4 }}>
       <span style={{ fontSize: 18 }}>‹</span><span style={{ fontSize: 11, textTransform: "uppercase" }}>desliza</span><span style={{ fontSize: 18 }}>›</span>
     </div>
   );

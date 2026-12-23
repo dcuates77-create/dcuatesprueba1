@@ -13,14 +13,14 @@ export const abrirTodo = () => window.dispatchEvent(new CustomEvent("dcuates:abr
 export default function TodoLoQueHay() {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
-  const oculta = useAtras(abierto, cerrar);
+  const oculta = useAtras(abierto, cerrar, { hub: true }); // e130: se oculta al abrir una opción y reaparece al cerrarla
   useEffect(() => {
     const f = () => { registrar("todo_lo_que_hay_abierto"); setAbierto(true); };
     window.addEventListener("dcuates:abrir-todo", f);
     return () => window.removeEventListener("dcuates:abrir-todo", f);
   }, []);
   if (!abierto) return null;
-  const elegir = (it) => { registrar("todo_lo_que_hay_opcion", { t: String(it.t).slice(0, 40) }); setAbierto(false); setTimeout(() => lanzarOpcion(it), 120); };
+  const elegir = (it) => { registrar("todo_lo_que_hay_opcion", { t: String(it.t).slice(0, 40) }); if (it.seccion) setAbierto(false); setTimeout(() => lanzarOpcion(it), it.seccion ? 120 : 60); };
   return createPortal(
     <div className="tq-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Todo lo que hay" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>

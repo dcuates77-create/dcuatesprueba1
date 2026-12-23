@@ -20,7 +20,7 @@ export default function TableroConoce() {
     window.addEventListener("dcuates:abrir-tablero", oir);
     return () => window.removeEventListener("dcuates:abrir-tablero", oir);
   }, []);
-  useAtras(abierto, () => setAbierto(false));
+  const oculta = useAtras(abierto, () => setAbierto(false), { hub: true });
   if (!abierto) return null;
   const cerrar = () => setAbierto(false);
   const ir = (id) => {
@@ -41,7 +41,8 @@ export default function TableroConoce() {
       tarjetas={tarjetas}
       onCerrar={cerrar}
       onRegistros={() => { cerrar(); abrirAcceso("registros"); }}
-      onTodo={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")), 120); }}
+      onTodo={() => window.dispatchEvent(new CustomEvent("dcuates:abrir-todo"))}
+      oculta={oculta}
     />
   );
 }

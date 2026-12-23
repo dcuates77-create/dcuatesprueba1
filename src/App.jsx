@@ -639,6 +639,8 @@ export default function App() {
         onAbrirFAQ={() => setShowFAQ(true)}
       />
       <PistaDeslizar vista={vista} />
+      {/* e130: el cintillo de anuncios y logros pasa de arriba a ir fijo justo arriba del menú inferior. */}
+      <BarraNovedades fija />
       <AvisoSinConexion />
       {/* e93: la flecha flotante queda POR ENCIMA del menú de secciones (antes se escondía detrás) (e94: y a media pantalla). */}
       <div className="fb-env"><style>{".fb-env>*{z-index:36!important}"}</style><FlechaBajar /></div>
@@ -666,7 +668,6 @@ export default function App() {
           (top-full), pegado al borde inferior, y que se mueva junto con todo
           el bloque al hacer scroll (igual que el header, que es sticky). */}
       <div id="encabezado-fijo" className="sticky top-0 z-40 relative">
-        <BarraNovedades />
         <SiteHeader
           onAbrirFAQ={() => setShowFAQ(true)}
           onAbrirPrivacidad={() => setShowPrivacy(true)}
@@ -809,7 +810,7 @@ export default function App() {
                 ["🗺️", "Mapa del sitio", "#7A5AD8", () => setShowMapaSitio(true)],
                 ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }],
                 ["🛠️", "Algo no funciona", "#64748B", () => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }],
-                ["🧭", "Todo lo que hay", "#0F766E", () => { registrar("ayuda_opcion", { id: "todo" }); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]
+                ["🧭", "Todo lo que hay", "#D32F2F", () => { registrar("ayuda_opcion", { id: "todo" }); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]
               ].map(([e, t, c, f]) => (
                 <button key={t} type="button" onClick={f} style={{ background: c }} className="min-h-[88px] rounded-2xl text-white shadow-md border-b-4 border-black/25 px-2 py-3 flex flex-col items-center justify-center gap-1 text-center font-black uppercase text-[12px] leading-tight active:translate-y-0.5 transition-transform">
                   <span className="text-3xl leading-none" aria-hidden="true">{e}</span>
@@ -993,6 +994,7 @@ export default function App() {
         /></Suspense>
       )}
 
+      <div aria-hidden="true" style={{ height: "var(--alto-ticker, 0px)" }} />
     </div>
   );
 }
