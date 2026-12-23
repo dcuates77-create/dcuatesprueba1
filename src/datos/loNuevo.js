@@ -59,6 +59,7 @@ export const guardarVisto = (iso) => { try { localStorage.setItem(CLAVE_VISTO, i
 export const esNuevo = (x, visto) => !visto || x.fecha > visto;
 export const fechaMasReciente = (items) => (items || []).reduce((m, x) => (x.fecha > m ? x.fecha : m), "");
 
+export const esNavegacion = (d) => /^(seccion:|gaceta(:|$))/.test(String(d || ""));
 const TABS = ["nosotros", "beneficios", "causas", "negocios", "gratitud", "cierre"];
 export function lanzarDestino(destino) {
   const d = String(destino || "").trim();
