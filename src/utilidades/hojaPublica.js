@@ -42,6 +42,12 @@ export const cargarGaceta = () => {
   return gcP;
 };
 
+let ciP = null, ciT = 0;
+// e130 — cintillo de anuncios y logros (pestaña «Cintillo»: Tipo | Emoji | Texto | Enlace | ¿Publicar?). Vacío = se usa lo de Baserow o los ejemplos.
+export const cargarCintillo = () => {
+  if (!ciP || Date.now() - ciT > 300000) { ciT = Date.now(); ciP = pedir("cintillo"); }
+  return ciP;
+};
 let grP = null, grT = 0, gfP = null, gfT = 0;
 export const cargarGacetaReel = () => {
   if (!grP || Date.now() - grT > 300000) { grT = Date.now(); grP = pedir("gacetareel"); }
