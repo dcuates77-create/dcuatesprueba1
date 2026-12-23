@@ -42,6 +42,16 @@ export const cargarGaceta = () => {
   return gcP;
 };
 
+let grP = null, grT = 0, gfP = null, gfT = 0;
+export const cargarGacetaReel = () => {
+  if (!grP || Date.now() - grT > 300000) { grT = Date.now(); grP = pedir("gacetareel"); }
+  return grP;
+};
+export const cargarGacetaFrases = () => {
+  if (!gfP || Date.now() - gfT > 300000) { gfT = Date.now(); gfP = pedir("gacetafrases"); }
+  return gfP;
+};
+
 // e60 — consulta de folio (doGet ?a=folio&f=XXX-0000-AAA): { encontrado, proyecto, estado, fecha, respondido, respuesta } o { error: true }
 export const consultarFolio = async (f) => {
   try {
