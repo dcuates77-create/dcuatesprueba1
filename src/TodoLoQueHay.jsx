@@ -6,6 +6,7 @@ import { useAtras } from "./atras.js";
 import { GRUPOS_TODO, lanzarOpcion } from "./datos/todoLoQueHay.js";
 import { registrar } from "./analitica.js";
 import BotonCompartir from "./BotonCompartir.jsx";
+import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
 
 export const abrirTodo = () => window.dispatchEvent(new CustomEvent("dcuates:abrir-todo"));
 
@@ -25,10 +26,11 @@ export default function TodoLoQueHay() {
       <style>{CSS}</style>
       <div className="tq-caja">
         <div className="tq-cab">
-          <b>🧭 TODO LO QUE HAY</b>
-          <BotonCompartir hash="" titulo="DCUATES — Todo lo que hay" texto="Registros y opciones de DCUATES" variante="circulo" />
+          <b><LogoDcuates alto={28} /></b>
+          <BotonCompartir hash="todo-lo-que-hay" titulo="DCUATES — Todo lo que hay" texto="Registros y opciones de DCUATES" variante="circulo" />
           <button type="button" className="tq-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <h2 className="tq-h">🧭 TODO LO QUE HAY</h2>
         <p className="tq-i">Todos los registros y secciones de información, agrupados por área. Elige el que necesites.</p>
         {GRUPOS_TODO.map((g) => (
           <section key={g.t} className="tq-g">
@@ -50,7 +52,8 @@ const CSS = `
 .tq-fondo{position:fixed;inset:0;z-index:96;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}
 .tq-caja{background:var(--dc-fondo,#FBF7EC);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:0 12px 22px;color:#0f2d1e}
 .tq-cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:var(--dc-fondo,#FBF7EC);padding:12px 2px 8px;border-bottom:1px solid rgba(15,45,30,.15)}
-.tq-cab>b{flex:1;font-size:18px;font-weight:900}
+.tq-cab>b{flex:1;font-size:18px;font-weight:900;display:flex;align-items:center}
+.tq-h{margin:8px 0 2px;text-align:center;font-size:22px;font-weight:900;color:#0f2d1e}
 .tq-x{width:40px;height:40px;border:0;border-radius:50%;background:#0f2d1e;color:#fff;font-size:17px;cursor:pointer}
 .tq-i{margin:8px 2px;font-size:14px;font-weight:700}
 .tq-g{margin-top:12px}.tq-g h3{margin:0 0 6px;font-size:13px;font-weight:900;text-transform:uppercase;color:#7a4a00}

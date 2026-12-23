@@ -58,6 +58,7 @@ export default function PrimeraVisita() {
 
         {!sub && paso === 0 && <>
           <p className="pv-d">Somos una comunidad de apoyo mutuo: libros, asesorías, mascotas, cupones y mucho más. Todo con confianza y sin costo de entrada. 💛</p>
+          <p className="pv-d">⭐ Toca <b>LO + NUEVO</b> para ver las novedades · 🧭 <b>TODO LO QUE HAY</b> te muestra todo por áreas · 📰 la <b>GACETA DCUATES</b> cuenta lo que pasa en la comunidad.</p>
           <VideoEspacio clave="bienvenida" titulo="Bienvenida a DCUATES" />
           <div className="zj-col">
             <button type="button" style={{ background: "#0F4C5C" }} onClick={() => setSub("nav")} data-testid="pv-nav">🎛️ Personaliza tu navegación</button>

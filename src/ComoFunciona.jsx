@@ -16,7 +16,10 @@ const RESTO = [
   ["🧭", "Bienvenida y guía rápida", "Un recorrido corto para recordar cómo moverte por la página y por dónde empezar."],
   ["➕", "Agenda", "Agenda, mapas, anuncios y directorio de la comunidad."],
   ["🗂️", "Las 6 secciones", "Los cuadros de más abajo (Nosotros, Causas, Negocios, Beneficios, Gratitud y Súmate) ordenan todo por tema."],
-  ["🏆", "Logros", "Lo que ya hemos conseguido juntos, para que veas que sí se puede."]
+  ["🏆", "Logros", "Lo que ya hemos conseguido juntos, para que veas que sí se puede."],
+  ["⭐", "LO + NUEVO", "La estrella naranja (abajo a la derecha) junta las novedades de cada área. Si parpadea, hay algo que aún no has visto."],
+  ["🧭", "TODO LO QUE HAY", "Un índice general por áreas: todos los registros y secciones de la página en un solo lugar."],
+  ["📰", "GACETA DCUATES", "La bitácora de la comunidad: noticias, avances de proyectos e información de valor. También puedes compartir la tuya."]
 ];
 
 // Dos ejemplos con su ciclo completo: OFREZCO (dar) y NECESITO (pedir). Cada caso cuenta la historia en 5 pasos. Edítalos aquí.

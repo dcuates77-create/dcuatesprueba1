@@ -8,7 +8,8 @@ import { registrar } from "./analitica.js";
 import BotonCompartir from "./BotonCompartir.jsx";
 import BotonTodo from "./BotonTodo.jsx";
 import { cargarLoNuevo } from "./utilidades/hojaPublica.js";
-import { EJEMPLOS_NUEVO, prepararNuevo, leerVisto, guardarVisto, esNuevo, fechaMasReciente, lanzarDestino } from "./datos/loNuevo.js";
+import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
+import { EJEMPLOS_NUEVO, prepararNuevo, leerVisto, guardarVisto, esNuevo, fechaMasReciente, lanzarDestino, contarUso, destinoDeEnlace } from "./datos/loNuevo.js";
 
 export const abrirLoNuevo = () => window.dispatchEvent(new CustomEvent("dcuates:abrir-lonuevo"));
 
@@ -50,17 +51,20 @@ function Ventana({ onCerrar }) {
   const todas = [...destacadas, ...porArea.flatMap((a) => a.items)];
   const ref = useRef(todas); ref.current = todas;
   useEffect(() => { registrar("lonuevo_abierto"); return () => { const m = fechaMasReciente(ref.current); if (m) guardarVisto(m); }; }, []);
-  const ir = (x) => { registrar("lonuevo_item", { id: String(x.id).slice(0, 30), a: x.area }); onCerrar(); setTimeout(() => lanzarDestino(x.destino), 140); };
+  const ir = (x) => { registrar("lonuevo_item", { id: String(x.id).slice(0, 30), a: x.area }); contarUso("lonuevo:" + x.id); onCerrar(); setTimeout(() => lanzarDestino(x.destino), 140); };
+  const sinVer = todas.filter((x) => esNuevo(x, vistoAlAbrir)).length;
   return createPortal(
     <div className="ln-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Lo más nuevo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <style>{CSS}</style>
       <div className="ln-caja">
         <div className="ln-cab">
-          <b>⭐ LO + NUEVO</b>
-          <BotonCompartir hash="" titulo="DCUATES — Lo + nuevo" texto="Las novedades de DCUATES" variante="circulo" />
+          <span className="ln-lg"><LogoDcuates alto={30} /></span>
+          <BotonCompartir hash="lo-nuevo" titulo="DCUATES — Lo + nuevo" texto="Las novedades de DCUATES" variante="circulo" />
           <button type="button" className="ln-x" onClick={onCerrar} aria-label="Cerrar">✕</button>
         </div>
+        <h2 className="ln-h">⭐ LO + NUEVO</h2>
         <p className="ln-i">Las novedades de cada área, en un solo lugar. Toca una para ir directo.</p>
+        {todas.length > 0 && sinVer === 0 && <p className="ln-al" data-testid="ln-al-dia">✅ Estás al día: hoy no hay novedades sin ver. Mira lo anterior o entra a TODO LO QUE HAY.</p>}
         {todas.length === 0 && <p className="ln-vacio">Aún no hay novedades. ¡Vuelve pronto!</p>}
         {destacadas.map((x) => (
           <button key={x.id} type="button" className="ln-dest" data-testid="ln-destacada" onClick={() => ir(x)}>
@@ -91,12 +95,13 @@ export default function LoNuevoHost({ bottom }) {
   const visto = useVisto();
   const nuevas = vivos.filter((x) => esNuevo(x, visto)).length;
   useEffect(() => { const f = () => setAbierto(true); window.addEventListener("dcuates:abrir-lonuevo", f); return () => window.removeEventListener("dcuates:abrir-lonuevo", f); }, []);
+  useEffect(() => { const d = destinoDeEnlace(); if (d && d.que === "nuevo") { const t = setTimeout(() => setAbierto(true), 1200); return () => clearTimeout(t); } return undefined; }, []);
   if (!vivos.length && !abierto) return null;
   return (
     <>
       <style>{CSS_BTN}</style>
-      <button type="button" className={"ln-star" + (nuevas > 0 ? " ln-pulso" : "")} style={{ bottom }} onClick={() => setAbierto(true)} aria-label={nuevas > 0 ? `Lo más nuevo: ${nuevas} novedades` : "Lo más nuevo"} data-testid="boton-lo-nuevo">
-        <span className="ln-s" aria-hidden="true">⭐</span><span className="ln-t">LO + NUEVO</span>
+      <button type="button" className={"ln-star" + (nuevas > 0 ? " ln-pulso" : "")} style={{ bottom }} onClick={() => { contarUso("lonuevo:estrella"); setAbierto(true); }} aria-label={nuevas > 0 ? `Lo más nuevo: ${nuevas} novedades` : "Lo más nuevo"} data-testid="boton-lo-nuevo">
+        <span className="ln-t">LO + NUEVO</span><span className="ln-s" aria-hidden="true">⭐</span>
         {nuevas > 0 && <i className="ln-b" aria-hidden="true">{nuevas > 9 ? "9+" : nuevas}</i>}
       </button>
       {abierto && <Ventana onCerrar={() => setAbierto(false)} />}
@@ -105,19 +110,25 @@ export default function LoNuevoHost({ bottom }) {
 }
 
 const CSS_BTN = `
-.ln-star{position:fixed;right:8px;z-index:50;display:flex;align-items:center;gap:4px;min-height:48px;padding:6px 12px 6px 8px;border:3px solid #000;border-radius:999px;background:rgba(255,176,0,.84);color:#000;font:900 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ln-star{position:fixed;right:8px;z-index:50;display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 8px 6px 14px;border:3px solid #000;border-radius:999px;background:rgba(255,176,0,.84);color:#000;font:900 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .ln-star:active{transform:translateY(2px)}
 .ln-s{font-size:22px;line-height:1}
-.ln-b{position:absolute;top:-9px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#d00;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
+.ln-b{position:absolute;top:-9px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#d00;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
 @media(min-width:640px){.ln-star{right:20px}}
-@media(prefers-reduced-motion:no-preference){.ln-pulso{animation:lnp 2.4s ease-in-out infinite}@keyframes lnp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}}
+@media(prefers-reduced-motion:no-preference){
+.ln-pulso{animation:lnglow 2s ease-in-out infinite}
+.ln-pulso .ln-s{display:inline-block;animation:lnstar 2s ease-in-out infinite}
+@keyframes lnglow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 0 rgba(255,200,40,0);filter:brightness(1)}50%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 16px 6px rgba(255,205,60,.95);filter:brightness(1.15)}}
+@keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.3) rotate(18deg);opacity:.55}}}
 `;
 const CSS = `
 .ln-fondo{position:fixed;inset:0;z-index:97;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}
 .ln-caja{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#fffaf0;border-radius:22px 22px 0 0;padding:12px 14px 22px;border-top:6px solid #FFB000}
 @media(min-width:640px){.ln-fondo{align-items:center}.ln-caja{border-radius:22px}}
 .ln-cab{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:#fffaf0;padding:8px 0;z-index:2}
-.ln-cab b{flex:1;font-size:19px;font-weight:900;color:#0f2d1e}
+.ln-lg{flex:1;display:flex;align-items:center;min-width:0}
+.ln-h{margin:0 0 2px;font-size:22px;font-weight:900;color:#0f2d1e;text-align:center}
+.ln-al{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#E8F5EC;border:2px solid #bfe3c9;font-size:13.5px;font-weight:800;color:#0f4c2a}
 .ln-x{width:40px;height:40px;border-radius:999px;border:2px solid #0f2d1e;background:#fff;font-size:18px;font-weight:900;cursor:pointer}
 .ln-i{margin:2px 0 10px;font-size:13.5px;font-weight:700;color:#475569}
 .ln-vacio{padding:18px;text-align:center;font-weight:800;color:#475569}
