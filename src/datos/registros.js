@@ -105,6 +105,17 @@ export const REGISTROS = {
       { k: "q", etiqueta: "¿Qué quieres sumar?", tipo: "opciones", opciones: ["Libros o materiales", "Apoyo con difusión", "Conexiones o recomendaciones", "Donativo (económico o en especie)", "Colaboración o tiempo", "Otra forma"], req: true },
       { k: "d", etiqueta: "Cuéntanos más", tipo: "area", max: 400, req: true, ph: "Qué, cuánto, cuándo puedes entregarlo o apoyar…" },
     ], { wa: "¡Hola DCUATES! Acabo de registrar lo que quiero sumar. TODO SUMA Y TODOS SUMAMOS MÁS." }),
+  escrito: R("escrito", "✍️", "Comparte tu noticia o escrito", "ESC", "Escrito Gaceta", "Gaceta DCUATES · Noticias y escritos",
+    "¿Tienes una noticia de la comunidad, un texto, una reflexión, un poema o una foto, video o PDF que quieras compartir? Lo revisamos y, si procede, lo publicamos en la GACETA DCUATES con la firma que elijas. ¡TODO SUMA Y TODOS SUMAMOS MÁS!",
+    [
+      { k: "q", etiqueta: "¿Qué quieres compartir?", tipo: "opciones", opciones: ["Una noticia de la comunidad", "Un escrito (texto, reflexión, poema)", "Una foto, video o PDF", "Otra cosa"], req: true },
+      { k: "tit", etiqueta: "Título", max: 100, req: true, ph: "Ej. Jornada de limpieza en mi calle" },
+      { k: "d", etiqueta: "Tu noticia o escrito", tipo: "area", max: 1500, req: true, ph: "Escríbelo aquí. Si es una foto, video o PDF, cuéntanos de qué trata." },
+      { k: "enl", etiqueta: "Enlace de tu foto, video o PDF (opcional)", max: 300, ph: "Pega un enlace (Drive, YouTube, Facebook…)" },
+      { k: "firma", etiqueta: "¿Cómo quieres firmarlo?", tipo: "opciones", opciones: ["Con mi nombre", "Con un seudónimo", "De forma anónima"], req: true },
+      { k: "seud", etiqueta: "Seudónimo (solo si elegiste esa opción)", max: 60, ph: "Ej. Una vecina de Jardines" },
+      { k: "perm", pub: "Permiso", etiqueta: "¿Autorizas que DCUATES lo revise y, si procede, lo publique en la GACETA con la firma que elegiste (sin tu teléfono)?", tipo: "opciones", opciones: ["Sí, autorizo", "No, solo quiero contactarlos"], req: true },
+    ], { wa: "¡Hola DCUATES! Acabo de compartir una noticia o escrito para la GACETA. TODO SUMA Y TODOS SUMAMOS MÁS." }),
   circulo: R("circulo", "🤝", "Círculo de Confianza", "CIR", "Registro de red", "Círculo de Confianza",
     "Súmate a los apoyos y beneficios mutuos. Cuéntanos qué aportas y qué necesitas.",
     [
@@ -311,7 +322,7 @@ const CON_EVIDENCIA = ["extraviado", "aportacion", "reto", "regalo", "ecatepets"
 // Lado de la dinámica OFREZCO / NECESITO (columna «Lado» de «Registros»). Vacío = mixto.
 const LADOS = {
   ofrezco: "Ofrezco", necesito: "Necesito", solicitud: "Necesito", asesorias: "Necesito", bienestar: "Necesito", interes: "Necesito", extraviado: "Necesito", interesa: "Necesito",
-  asesor: "Ofrezco", alianza: "Ofrezco", pagina: "Ofrezco", anuncio: "Ofrezco", conexion: "", renovar: "", recibimos: "Ofrezco", bazar: "Ofrezco", regalo: "Ofrezco", aportacion: "Ofrezco", horario: "Ofrezco", iniciativa: "Ofrezco", voluntario: "Ofrezco", ventas: "", invitar: "Ofrezco", difusion: "Ofrezco", recomendar: "Ofrezco", club: ""
+  asesor: "Ofrezco", alianza: "Ofrezco", pagina: "Ofrezco", anuncio: "Ofrezco", conexion: "", renovar: "", recibimos: "Ofrezco", escrito: "Ofrezco", bazar: "Ofrezco", regalo: "Ofrezco", aportacion: "Ofrezco", horario: "Ofrezco", iniciativa: "Ofrezco", voluntario: "Ofrezco", ventas: "", invitar: "Ofrezco", difusion: "Ofrezco", recomendar: "Ofrezco", club: ""
 };
 // Registros relacionados: aparecen como botones «¿Quieres también…?» dentro de la ventana y en el acuse.
 const RELACIONADOS = {
@@ -326,6 +337,7 @@ const RELACIONADOS = {
   renovar: ["anuncio", "pagina", "alianza"],
   conexion: ["ofrezco", "necesito", "alianza", "invitar"],
   recibimos: ["libros", "aportacion", "voluntario", "difusion"],
+  escrito: ["difusion", "recomendar", "iniciativa", "recibimos"],
   circulo: ["alianza", "pagina", "invitar", "ofrezco"],
   bazar: ["ventas", "alianza", "pagina", "ofrezco"],
   ventas: ["bazar", "alianza", "pagina", "ofrezco"],
@@ -348,7 +360,7 @@ const RELACIONADOS = {
   club: [{ ev: "dcuates:club-info", e: "🧡", t: "Ver qué incluye el Club" }, "pagina", "ofrezco", "necesito", "invitar"]
 };
 // e105 — ÁMBITO (Local · Nacional · Internacional): todos los registros con folio lo piden, salvo los que no tienen sentido fuera de la zona o son solo de difusión.
-const SIN_AMBITO = ["gratitud", "horario", "clave", "reto", "regalo", "retovisitas", "renovar"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
+const SIN_AMBITO = ["escrito", "gratitud", "horario", "clave", "reto", "regalo", "retovisitas", "renovar"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
 // MODALIDAD (Presencial / En línea / Cualquiera): solo donde la persona pide o ofrece algo concreto.
 const CON_MODALIDAD = ["ofrezco", "necesito", "solicitud", "interesa", "voluntario", "asesorias", "asesor", "iniciativa", "alianza", "aportacion", "puerta-participar", "libros", "conexion", "recibimos"];
 

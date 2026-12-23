@@ -2,6 +2,7 @@
 // En la hoja de Google: pestaña «Lo más nuevo» (columnas ID | Área | Emoji | Título | Texto | Fecha | Vence | Destacada | Destino | Imagen | ¿Publicar?)
 // y pestaña «Gaceta DCUATES» (ID | Fecha | Categoría | Título | Resumen | Cuerpo | Imagen | Enlace | ¿Publicar?). El script e128 las crea con estos mismos ejemplos.
 import { irASeccion } from "../utilidades/baserow.js";
+import { GOOGLE_SHEETS_URL, esAdmin } from "./config.js";
 
 export const AREAS_NUEVO = [
   { id: "general", e: "🌟", t: "DCUATES" },
@@ -76,4 +77,47 @@ export function lanzarDestino(destino) {
   else if (k === "todo") ev("dcuates:abrir-todo");
   else if (k === "logros") ev("dcuates:abrir-logros");
   else if (k === "plus") ev("dcuates:abrir-plus", "tablero");
+}
+
+// e129 — Reel de la Gaceta (pestaña «Gaceta reel»: ID | Tipo | Título | Enlace | Imagen | Artículo | ¿Publicar?) y frases del colofón (pestaña «Gaceta frases»: Frase | Autor | ¿Publicar?).
+// Tipo: Foto · Video · PDF · Enlace. «Artículo» = ID de un artículo de la Gaceta al que lleva si no hay enlace.
+export const EJEMPLOS_REEL = [
+  { id: "r01", tipo: "Foto", titulo: "Bibliobici en acción", enlace: "", imagen: "/images/bibliobici-movil.webp", articulo: "g02", ejemplo: true },
+  { id: "r02", tipo: "Foto", titulo: "Historias DCUATES", enlace: "", imagen: "/images/HistoriasDCUATES.webp", articulo: "g01", ejemplo: true },
+  { id: "r03", tipo: "Foto", titulo: "Ecatepets: adopciones", enlace: "", imagen: "/images/Ecatepets.webp", articulo: "", ejemplo: true },
+  { id: "r04", tipo: "Video", titulo: "Video de ejemplo", enlace: "", imagen: "/images/portada-causas.webp", articulo: "g01", ejemplo: true },
+  { id: "r05", tipo: "PDF", titulo: "PDF de ejemplo", enlace: "", imagen: "/images/Noticias.webp", articulo: "g03", ejemplo: true }
+];
+export const EJEMPLOS_FRASES = [
+  { id: "f01", frase: "Lo que puedas sumar es IMPORTANTE, pero más la intención con la que se COMPARTE.", autor: "DCUATES", ejemplo: true },
+  { id: "f02", frase: "Solos vamos rápido; en comunidad llegamos lejos.", autor: "", ejemplo: true },
+  { id: "f03", frase: "Un gracias a tiempo también construye barrio.", autor: "", ejemplo: true }
+];
+export const fraseDelDia = (frases) => { const l = (frases || []).filter((x) => x && x.frase); if (!l.length) return null; const d = Math.floor(Date.now() / 86400000); return l[d % l.length]; };
+
+export const idYouTube = (url) => { const m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/); return m ? m[1] : ""; };
+
+// Cuenta anónima de uso (qué novedades y artículos se tocan): suma 1 a la clave en la pestaña «Uso novedades». No guarda nada de la persona.
+export function contarUso(clave) {
+  try {
+    if (typeof window === "undefined" || !GOOGLE_SHEETS_URL || esAdmin()) return;
+    if (/^(localhost|127\.|\[::1\])/.test(window.location.hostname)) return;
+    const k = String(clave || "").replace(/[^A-Za-z0-9:_-]/g, "").slice(0, 60);
+    if (!k) return;
+    fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams({ Tipo: "Uso", Clave: k }) }).catch(() => {});
+  } catch (e) { /* la estadística nunca debe romper la página */ }
+}
+
+// Enlaces directos: ?nuevo=1, ?gaceta=<id|1>, #lo-nuevo, #gaceta, #gaceta-<id>
+export function destinoDeEnlace() {
+  try {
+    const q = new URLSearchParams(window.location.search), h = decodeURIComponent(window.location.hash.replace("#", ""));
+    const gq = q.get("gaceta");
+    if (gq !== null) return { que: "gaceta", id: gq === "1" ? "" : gq };
+    if (q.get("nuevo") !== null) return { que: "nuevo" };
+    if (h === "gaceta") return { que: "gaceta", id: "" };
+    if (/^gaceta-[A-Za-z0-9_-]+$/.test(h)) return { que: "gaceta", id: h.slice(7) };
+    if (h === "lo-nuevo") return { que: "nuevo" };
+  } catch (e) { /* sin enlace directo */ }
+  return null;
 }

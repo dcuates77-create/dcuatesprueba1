@@ -59,6 +59,7 @@ export const ACCESOS_REGISTROS = [
   { emoji: "🎁", t: "Qué incluye ser Cuate", d: "Lo que el Club puede ofrecerte", ev: "dcuates:club-info" },
   { emoji: "💳", t: "Mi Pase Cuate", d: "Ya soy Cuate: mis puntos, mi Pase y la Zona CUATES", ev: "dcuates:tarjeta" },
   { grupo: "💡 Propón y recomienda" },
+  { emoji: "✍️", t: "Comparte tu noticia o escrito", d: "Para la GACETA DCUATES: firma con tu nombre, seudónimo o anónimo", reg: "escrito" },
   { emoji: "⭐", t: "Recomienda a alguien", d: "Pública para todos o privada para tu círculo", reg: "recomendar" },
   { emoji: "✌️", t: "Reto: pide dos recomendaciones", d: "Por cada una que das, pide dos", micro: "dos" },
   { emoji: "📅", t: "Propón un evento", d: "Súmalo a la Agenda", micro: "evento" },
