@@ -4,6 +4,7 @@ import BotonCompartir from "../BotonCompartir.jsx";
 import { IframeVideo } from "./media.jsx";
 import { MOSTRAR_EJEMPLOS } from "../datos/config.js";
 import { LOGROS_ITEMS, LOGROS_FIJOS, TICKER_ETIQUETAS, TICKER_FRASES } from "../datos/cintas.js";
+import { cargarCintillo } from "../utilidades/hojaPublica.js";
 import { detectarVideo, enlaceWhatsApp, esPDF, paresBaserow, urlDesdeCeldaBaserow, useCarruselAutomatico, useFilasEnlaces } from "../utilidades/baserow.js";
 
 const TICKER_EJEMPLO = [
@@ -83,18 +84,37 @@ export function FilaTicker({ items, index, onClose, mostrarCerrar }) {
 // BARRA DE NOVEDADES (e66): fusiona los LOGROS (antes debajo del encabezado) con los ANUNCIOS (antes en el cintillo inferior).
 // Va ARRIBA de todo, a dos renglones y con letra pequeña. Se alternan: logro, anuncio, logro, anuncio…
 // Los textos siguen saliendo de lo mismo: Baserow (NOMBRE LOGROS / NOMBRE TICKER) o src/datos/cintas.js.
-export function BarraNovedades() {
+export function BarraNovedades({ fija = false }) {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
   const filasEnlaces = useFilasEnlaces();
+  // e130: la hoja de Google (pestaña «Cintillo») manda; si está vacía, se usa Baserow y, si tampoco, los ejemplos.
+  const [hoja, setHoja] = useState([]);
+  useEffect(() => { let vivo = true; cargarCintillo().then((x) => { if (vivo && Array.isArray(x)) setHoja(x); }).catch(() => {}); return () => { vivo = false; }; }, []);
+  const hojaLogros = hoja.filter((x) => x.tipo === "logro");
+  const hojaAnuncios = hoja.filter((x) => x.tipo !== "logro");
   const logrosBaserow = paresBaserow(filasEnlaces, "NOMBRE LOGROS", "ENLACE LOGROS", 20);
-  const logros = [...(logrosBaserow.length > 0 ? logrosBaserow : LOGROS_ITEMS), ...LOGROS_FIJOS].map((l) => ({ ico: "🏆", texto: l.texto || l.nombre, enlace: l.enlace }));
+  const logrosBase = hojaLogros.length > 0 ? hojaLogros : logrosBaserow.length > 0 ? logrosBaserow : LOGROS_ITEMS;
+  const logros = [...logrosBase, ...LOGROS_FIJOS].map((l) => ({ ico: l.emoji || "🏆", texto: l.texto || l.nombre, enlace: l.enlace }));
   const tickerBaserow = paresBaserow(filasEnlaces, "NOMBRE TICKER", "ENLACE TICKER", 20).map((t) => ({ tipo: "aviso", texto: t.nombre, enlace: t.enlace }));
-  const anuncios = (tickerBaserow.length > 0 ? tickerBaserow : TICKER_ITEMS).map((t) => ({ ico: (TICKER_ETIQUETAS[t.tipo] || TICKER_ETIQUETAS.aviso || {}).emoji || "📣", texto: t.texto || t.nombre, enlace: t.enlace }));
+  const anunciosBase = hojaAnuncios.length > 0 ? hojaAnuncios.map((x) => ({ tipo: "aviso", emoji: x.emoji, texto: x.texto, enlace: x.enlace })) : tickerBaserow.length > 0 ? tickerBaserow : TICKER_ITEMS;
+  const anuncios = anunciosBase.map((t) => ({ ico: t.emoji || (TICKER_ETIQUETAS[t.tipo] || TICKER_ETIQUETAS.aviso || {}).emoji || "📣", texto: t.texto || t.nombre, enlace: t.enlace }));
   const items = [];
   for (let i = 0; i < Math.max(logros.length, anuncios.length); i++) { if (logros[i]) items.push(logros[i]); if (anuncios[i]) items.push(anuncios[i]); }
   const item = items[index % Math.max(1, items.length)] || { ico: "", texto: "" };
   const largo = String(item.texto || "").length;
+  // e130: cuando va fija (arriba del menú inferior) publica su alto real (--alto-ticker) para que los botones flotantes queden encima.
+  const barraRef = useRef(null);
+  useLayoutEffect(() => {
+    const raiz = document.documentElement;
+    if (!fija) return undefined;
+    if (!barraRef.current || !items.length) { raiz.style.setProperty("--alto-ticker", "0px"); return undefined; }
+    const medir = () => raiz.style.setProperty("--alto-ticker", `${Math.round(barraRef.current.getBoundingClientRect().height)}px`);
+    medir();
+    let ro; if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(medir); ro.observe(barraRef.current); }
+    window.addEventListener("resize", medir);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", medir); };
+  }, [fija, items.length]);
   useEffect(() => {
     if (!items.length) return undefined;
     const t = Math.max(4200, largo * 70);
@@ -106,7 +126,7 @@ export function BarraNovedades() {
   if (!items.length) return null;
   const esExterno = item.enlace && item.enlace.startsWith("http");
   return (
-    <div className="bg-[#0f2d1e] border-b-2 border-emerald-700/50" data-testid="barra-novedades">
+    <div ref={barraRef} className={fija ? "fixed inset-x-0 z-40 bg-[#0f2d1e] border-t-2 border-emerald-700/50 shadow-[0_-4px_12px_rgba(0,0,0,0.25)]" : "bg-[#0f2d1e] border-b-2 border-emerald-700/50"} style={fija ? { bottom: "var(--alto-nav, 0px)" } : undefined} data-testid="barra-novedades">
       <a
         href={item.enlace || "#"}
         target={esExterno ? "_blank" : undefined}

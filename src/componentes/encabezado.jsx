@@ -714,7 +714,7 @@ export function BarraAccionesFinal({ onAbrirComparte, onInicio }) {
         <button
           type="button"
           onClick={() => onAbrirComparte && onAbrirComparte()}
-          className="w-full min-h-[56px] rounded-2xl bg-[#e65100] hover:bg-[#bf360c] text-white shadow-md px-2 py-3 text-[11px] sm:text-sm font-black uppercase tracking-wide transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 text-center leading-tight"
+          className="w-full min-h-[56px] rounded-2xl bg-[#facc15] hover:bg-[#eab308] text-[#0f2d1e] shadow-md px-2 py-3 text-[11px] sm:text-sm font-black uppercase tracking-wide transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 text-center leading-tight"
         >
           <span>Compartir Más</span>
           <span aria-hidden="true">🌟</span>
