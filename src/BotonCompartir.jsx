@@ -31,7 +31,7 @@ function IconoCompartir() {
   );
 }
 
-export default function BotonCompartir({ hash = "", titulo = "DCUATES", texto = "", variante = "circulo", etiqueta = "Compartir", className = "" }) {
+export default function BotonCompartir({ hash = "", titulo = "DCUATES", texto = "", variante = "circulo", etiqueta = "Compartir", className = "", enlace = "" }) {
   const [abierto, setAbierto] = useState(false);
   const [copiado, setCopiado] = useState(false);
 
@@ -44,7 +44,7 @@ export default function BotonCompartir({ hash = "", titulo = "DCUATES", texto = 
     document.head.appendChild(st);
   }, []);
 
-  const url = enlaceDe(hash);
+  const url = enlace || enlaceDe(hash); // e134: enlace = dirección corta con imagen propia (ej. dcuates.com/registro-libros)
   const mensaje = `✨ ${titulo}${texto ? " — " + texto : ""}. Conócelo en DCUATES:`;
   const enc = encodeURIComponent;
   const opciones = [

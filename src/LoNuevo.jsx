@@ -62,7 +62,7 @@ function Ventana({ onCerrar }) {
           <BotonCompartir hash="lo-nuevo" titulo="DCUATES — Lo + nuevo" texto="Las novedades de DCUATES" variante="circulo" />
           <button type="button" className="ln-x" onClick={onCerrar} aria-label="Cerrar">✕</button>
         </div>
-        <h2 className="ln-h"><span className="ln-s2" aria-hidden="true">⭐</span> LO + NUEVO <span className="ln-s2 ln-s3" aria-hidden="true">⭐</span></h2>
+        <h2 className="ln-h"><span className="ln-s2" aria-hidden="true"><Estrella /></span> LO + NUEVO <span className="ln-s2 ln-s3" aria-hidden="true"><Estrella /></span></h2>
         <p className="ln-i">Las novedades de cada área, en un solo lugar. Toca una para ir directo.</p>
         {todas.length > 0 && sinVer === 0 && <p className="ln-al" data-testid="ln-al-dia">✅ Estás al día: hoy no hay novedades sin ver. Mira lo anterior o entra a TODO LO QUE HAY.</p>}
         {todas.length === 0 && <p className="ln-vacio">Aún no hay novedades. ¡Vuelve pronto!</p>}
@@ -89,6 +89,7 @@ function Ventana({ onCerrar }) {
     </div>, document.body);
 }
 
+const Estrella = () => (<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" style={{ display: "block", overflow: "visible" }}><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1 6.1 20.2l1.2-6.5L2.5 9.1l6.6-.9z" fill="#1D4ED8" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>);
 export default function LoNuevoHost({ bottom }) {
   const [abierto, setAbierto] = useState(false);
   const { vivos } = useNuevo();
@@ -101,7 +102,7 @@ export default function LoNuevoHost({ bottom }) {
     <>
       <style>{CSS_BTN}</style>
       <button type="button" className={"ln-star" + (nuevas > 0 ? " ln-pulso" : "")} style={{ bottom }} onClick={() => { contarUso("lonuevo:estrella"); setAbierto(true); }} aria-label={nuevas > 0 ? `Lo más nuevo: ${nuevas} novedades` : "Lo más nuevo"} data-testid="boton-lo-nuevo">
-        <span className="ln-t">LO + NUEVO</span><span className="ln-s" aria-hidden="true">⭐</span>
+        <span className="ln-t">LO + NUEVO</span><span className="ln-s" aria-hidden="true"><Estrella /></span>
         {nuevas > 0 && <i className="ln-b" aria-hidden="true">{nuevas > 9 ? "9+" : nuevas}</i>}
       </button>
       {abierto && <Ventana onCerrar={() => setAbierto(false)} />}
@@ -112,12 +113,12 @@ export default function LoNuevoHost({ bottom }) {
 const CSS_BTN = `
 .ln-star{position:fixed;right:8px;z-index:50;display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 8px 6px 14px;border:3px solid #000;border-radius:999px;background:rgba(255,176,0,.84);color:#000;font:900 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .ln-star:active{transform:translateY(2px)}
-.ln-s{font-size:22px;line-height:1}
-.ln-b{position:absolute;top:-9px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#d00;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
+.ln-s{font-size:26px;line-height:1;display:inline-flex}.ln-s2{font-size:24px;vertical-align:middle;display:inline-flex}.ln-s svg,.ln-s2 svg{filter:drop-shadow(0 0 3px rgba(255,214,0,.9))}
+.ln-b{position:absolute;top:-10px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#d00;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
 @media(min-width:640px){.ln-star{right:20px}}
 .ln-pulso{animation:lnglow 2s ease-in-out infinite}
 .ln-star .ln-s{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}
-.ln-s2{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}.ln-s3{animation-delay:.8s}
+.ln-s2{animation:lnstar 1.6s ease-in-out infinite}.ln-s3{animation-delay:.8s}
 @keyframes lnglow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 0 rgba(255,200,40,0);filter:brightness(1)}50%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 16px 6px rgba(255,205,60,.95);filter:brightness(1.15)}}
 @keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(18deg);opacity:.6}}
 `;

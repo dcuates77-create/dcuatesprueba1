@@ -64,7 +64,10 @@ export default function RegistroPrevio() {
   useEffect(() => {
     const alHash = () => {
       try {
-        const m = decodeURIComponent(window.location.hash || "").match(/^#registro-([a-z0-9-]+)$/i);
+        const h = decodeURIComponent(window.location.hash || "");
+        if (h === "#todo") { window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); return; }
+        if (h === "#app") { window.dispatchEvent(new CustomEvent("dcuates:instalar")); return; }
+        const m = h.match(/^#registro-([a-z0-9-]+)$/i);
         if (!m) return;
         const id = m[1].toLowerCase();
         if (id === "tablon") { abrirTablon(""); return; }
@@ -94,7 +97,7 @@ export default function RegistroPrevio() {
           {pila.length > 0 && <button type="button" className="rp-x rp-v" onClick={cerrar} aria-label="Volver">‹</button>}
           <b>{base.e} {base.titulo}</b>
           <BotonNavegacion />
-          <BotonCompartir hash={"registro-" + act.id} titulo={base.titulo + " — DCUATES"} texto={(base.intro ? String(base.intro).slice(0, 110).replace(/\s+\S*$/, "") + "… " : "") + "Regístrate y participa en DCUATES"} variante="circulo" />
+          <BotonCompartir hash={"registro-" + act.id} enlace={typeof window !== "undefined" ? window.location.origin + "/registro-" + act.id : ""} titulo={base.titulo + " — DCUATES"} texto={(base.intro ? String(base.intro).slice(0, 110).replace(/\s+\S*$/, "") + "… " : "") + "Regístrate y participa en DCUATES"} variante="circulo" />
           <button type="button" className="rp-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
         <p className="rp-i">{base.intro}</p>
