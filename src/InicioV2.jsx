@@ -2,6 +2,7 @@
 // Conserva el cintillo, el encabezado y la barra inferior (viven fuera de aquí). Todos los botones llevan a lo mismo que antes.
 import React, { useEffect, useState } from "react";
 import { abrirQueEs } from "./QueEsDcuates.jsx";
+import { BotonInstalar } from "./InstalarBoton.jsx";
 import EntradaDcuates, { elegirPuerta, abrirVentanaEntrada, abrirTour } from "./PuertasDcuates.jsx";
 import { BandaImpacto, TABS } from "./BloqueCentral.jsx";
 import { Hoja, Atajos, BloqueLado, CSS as CSS_VI } from "./InicioNuevo.jsx";
@@ -55,7 +56,6 @@ const TRAZOS = {
   ayuda: "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2.2M12 16.5v.5",
   dar: "M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11zM12 9v5M9.5 11.5h5",
   mas: "M12 5v14M5 12h14",
-  brujula: "M12 21a9 9 0 100-18 9 9 0 000 18zM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z",
   flecha: "M9 6l6 6-6 6",
   alzada: "M8 13V6.500a1.500 1.500 0 013 0V11M11 11V4.500a1.500 1.500 0 013 0V11M14 11V5.500a1.500 1.500 0 013 0V13M17 9.500a1.500 1.500 0 013 0V15c0 4-3 6-6.500 6S8.500 19.500 6.500 16.500L4.500 13a1.500 1.500 0 012.500-1.500L8 13",
   compartir: "M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4",
@@ -321,6 +321,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {banda("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(120deg,#D6246E,#FF6FA3)", abre("causas"))}
         {banda("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
         {banda("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
+        {banda("t", "brujula", "TODO LO QUE HAY", "Índice general por áreas", "linear-gradient(120deg,#B71C1C,#E53935)", todoHay)}
       </section>
       <section className="v3-reg" aria-label="Registra aquí tu información">
         <div className="v2-reg-t"><span className="v2-reg-i" style={{ background: "#12355B" }}><Ico n="mas" c="#fff" s={22} /></span><b>Registra aquí tu información</b></div>
@@ -352,6 +353,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           {bt("a", "v5-s", "linear-gradient(135deg,#D6246E,#FF6FA3)", "corazon", "Causas y Beneficios", "", abre("causas"))}
           {bt("n", "v5-m", "linear-gradient(135deg,#0B6E66,#2BB3A3)", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", abre("negocios"))}
           {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", compartir, true)}
+          {bt("t", "v5-m", "linear-gradient(135deg,#B71C1C,#E53935)", "brujula", "TODO LO QUE HAY", "Índice general por áreas", todoHay)}
           <button type="button" className="v5-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
             <Ico n="sol" c="#FFD24D" s={34} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#FFD24D" s={22} />
           </button>
@@ -404,6 +406,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {tarjeta6("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(135deg,#D6246E,#FF6FA3)", abre("causas"))}
         {tarjeta6("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios"))}
         {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
+        {tarjeta6("t", "brujula", "TODO LO QUE HAY", "Índice general por áreas", "linear-gradient(135deg,#B71C1C,#E53935)", todoHay)}
       </section>
       <button type="button" className="v6-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
         <Ico n="sol" c="#B67A00" s={32} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#B67A00" s={22} />
@@ -461,6 +464,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <HeroFade fotos={fotosHero} />
       <p className="v2-lema" data-testid="inicio-lema"><span className="v2-co" aria-hidden="true">💛</span><span>{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</span><span className="v2-co" aria-hidden="true">💛</span></p>
       {variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
+      <div style={{ padding: "0 12px" }}><BotonInstalar desde="inicio" /></div>
       <Atajos />
       <div id="vi-resultados" />
       {variante === "2" && registra}

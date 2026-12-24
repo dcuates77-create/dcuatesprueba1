@@ -23,6 +23,7 @@ import { detectarVideo, esPDF, galeriaDesdeColumna, irASeccion, paresBaserow, pr
 import BloqueCentral, { CarruselFinal, TABS as TABS_BC, ID_A_TAB } from "./BloqueCentral";
 import InicioNuevo from "./InicioNuevo.jsx";
 import InicioV2 from "./InicioV2.jsx";
+import GuiaInstalarHost, { BotonInstalar } from "./InstalarBoton.jsx";
 import GratitudVentanas from "./GratitudVentanas.jsx";
 import OpinionRapida from "./OpinionRapida.jsx";
 import Reservado from "./Reservado.jsx";
@@ -767,6 +768,7 @@ export default function App() {
       <ConsultaFolio />
       <ClubInfo />
       <ClubPasos />
+      <GuiaInstalarHost />
       <TarjetaCuate onAbrirProyecto={setModalProyecto} />
       <Extras logros={logrosBanda} />
       <PuertasHost onAbrirProyecto={(id) => setModalProyecto(id)} />
@@ -818,6 +820,7 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <BotonInstalar desde="necesitas" />
           </div>
         </section>
       <InvitaVecino />
