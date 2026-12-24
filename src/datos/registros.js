@@ -72,6 +72,50 @@ export const REGISTROS = {
       ZONA,
       { k: "web", etiqueta: "Tu Facebook, Instagram o sitio (opcional)", max: 200 },
     ], { wa: "¡Hola DCUATES! Acabo de registrar mi Página CUATE. Quiero platicar los detalles (y mi aportación voluntaria, si aplica) y enviarles mi logo y fotos." }),
+  // e118 — Registros EXPRESS «gratis»: anuncio, conexión de valor y lo que DCUATES puede recibir. Las condiciones van en la intro; la elegida queda en el mensaje (columna «Mensaje» de «Registros»).
+  anuncio: R("anuncio", "📣", "Tu anuncio gratis", "ANU", "Anuncio gratis", "Publicidad gratuita",
+    "Es GRATIS si: A) tienes una promoción o beneficio que compartir con DCUATES, B) ya apoyas causas o haces labor social-comunitaria, o deseas sumar, o C) quieres alianzas ganar-ganar para impulsar tu emprendimiento y el de los CUATES. Tu anuncio dura 30 días y se puede renovar. Se permite 1 activo por persona; más de uno a la vez solo con aportación voluntaria, trueque o alianza acordada. Lo revisamos y, si lo autorizas, lo publicamos sin tu nombre ni tu teléfono.",
+    [
+      { k: "cond", etiqueta: "¿Con cuál condición cumples?", tipo: "opciones", opciones: ["A) Comparto una promoción o beneficio", "B) Apoyo o quiero apoyar causas", "C) Quiero una alianza ganar-ganar"], req: true },
+      { k: "act", etiqueta: "Tu anuncio es", tipo: "opciones", opciones: ["Mi único anuncio activo", "Ya tengo uno activo: propongo aportación voluntaria o trueque", "Ya tengo uno activo: es parte de una alianza que acordamos"], req: true },
+      { k: "cat", pub: "Categoria", etiqueta: "¿Qué anuncias?", tipo: "opciones", opciones: ["Producto", "Servicio", "Negocio o emprendimiento", "Organización o causa", "Otro"], req: true },
+      { k: "tit", pub: "Titulo", etiqueta: "Título del anuncio", max: 80, req: true, ph: "Ej. Panadería Doña Rosa: 10% a los Cuates" },
+      { k: "d", pub: "Texto", etiqueta: "Texto del anuncio", tipo: "area", max: 300, req: true, ph: "Qué ofreces, promoción o beneficio, horarios, dónde encontrarte…" },
+      { k: "web", etiqueta: "Tu Facebook, Instagram o sitio (opcional)", max: 200 },
+      ZONA,
+      PERM,
+    ], { seccion: "Emprendimientos", wa: "¡Hola DCUATES! Acabo de registrar mi anuncio gratis. Lo que puedas sumar es IMPORTANTE, pero más la intención con la que se COMPARTE ♥" }),
+  renovar: R("renovar", "🔁", "Renueva tu anuncio", "REN", "Renovar anuncio", "Publicidad gratuita",
+    "Tu anuncio dura 30 días y se puede renovar gratis mientras sigas cumpliendo tu condición. Escribe el folio de tu anuncio (el que recibiste al registrarlo, ej. ANU-1221-A7K) y, si quieres, qué cambia. Lo renovamos desde la hoja y te avisamos.",
+    [
+      { k: "f", etiqueta: "Folio de tu anuncio anterior", max: 20, req: true, ph: "ANU-MMDD-XXX" },
+      { k: "q", etiqueta: "¿Qué quieres?", tipo: "opciones", opciones: ["Renovarlo igual", "Renovarlo con cambios (te escribimos para acordarlos)", "Ya no lo necesito"], req: true },
+      { k: "d", etiqueta: "Cuéntanos si cambia algo (opcional)", tipo: "area", max: 300 },
+    ], { wa: "¡Hola DCUATES! Quiero renovar mi anuncio gratis." }),
+  conexion: R("conexion", "🔗", "Conexión de valor", "CNX", "Conexión de valor", "Conexiones de valor",
+    "¿Conoces a alguien (persona, negocio u organización) que pueda sumar o ayudar a una causa de DCUATES, o necesitas que te conectemos con alguien? Cuéntanos. Primero la platicamos contigo y la solicitud queda pendiente. No escribas teléfonos ni datos personales de otras personas.",
+    [
+      { k: "q", etiqueta: "¿Qué quieres hacer?", tipo: "opciones", opciones: ["Ofrezco una conexión o recomendación", "Necesito que me conecten con alguien"], req: true },
+      { k: "d", etiqueta: "Cuéntanos más", tipo: "area", max: 400, req: true, ph: "Con quién o con qué tipo de persona/organización, y para qué" },
+      { k: "cond", etiqueta: "¿Con cuál condición cumples?", tipo: "opciones", opciones: ["Primera vez", "Ya sumo con DCUATES", "Soy colaborador(a) o quiero serlo"], req: true },
+    ], { wa: "¡Hola DCUATES! Acabo de registrar una conexión de valor. TODO SUMA Y TODOS SUMAMOS MÁS." }),
+  recibimos: R("recibimos", "🎀", "Lo que recibimos", "REC", "Lo que recibimos", "Lo que recibimos",
+    "Lo que puedas sumar es IMPORTANTE, pero más la intención con la que se COMPARTE. Cuéntanos qué quieres sumar a DCUATES y cómo; te contactamos para coordinar. ¡TODO SUMA Y TODOS SUMAMOS MÁS!",
+    [
+      { k: "q", etiqueta: "¿Qué quieres sumar?", tipo: "opciones", opciones: ["Libros o materiales", "Apoyo con difusión", "Conexiones o recomendaciones", "Donativo (económico o en especie)", "Colaboración o tiempo", "Otra forma"], req: true },
+      { k: "d", etiqueta: "Cuéntanos más", tipo: "area", max: 400, req: true, ph: "Qué, cuánto, cuándo puedes entregarlo o apoyar…" },
+    ], { wa: "¡Hola DCUATES! Acabo de registrar lo que quiero sumar. TODO SUMA Y TODOS SUMAMOS MÁS." }),
+  escrito: R("escrito", "✍️", "Comparte tu noticia o escrito", "ESC", "Escrito Gaceta", "Gaceta DCUATES · Noticias y escritos",
+    "¿Tienes una noticia de la comunidad, un texto, una reflexión, un poema o una foto, video o PDF que quieras compartir? Lo revisamos y, si procede, lo publicamos en la GACETA DCUATES con la firma que elijas. ¡TODO SUMA Y TODOS SUMAMOS MÁS!",
+    [
+      { k: "q", etiqueta: "¿Qué quieres compartir?", tipo: "opciones", opciones: ["Una noticia de la comunidad", "Un escrito (texto, reflexión, poema)", "Una foto, video o PDF", "Otra cosa"], req: true },
+      { k: "tit", etiqueta: "Título", max: 100, req: true, ph: "Ej. Jornada de limpieza en mi calle" },
+      { k: "d", etiqueta: "Tu noticia o escrito", tipo: "area", max: 1500, req: true, ph: "Escríbelo aquí. Si es una foto, video o PDF, cuéntanos de qué trata." },
+      { k: "enl", etiqueta: "Enlace de tu foto, video o PDF (opcional)", max: 300, ph: "Pega un enlace (Drive, YouTube, Facebook…)" },
+      { k: "firma", etiqueta: "¿Cómo quieres firmarlo?", tipo: "opciones", opciones: ["Con mi nombre", "Con un seudónimo", "De forma anónima"], req: true },
+      { k: "seud", etiqueta: "Seudónimo (solo si elegiste esa opción)", max: 60, ph: "Ej. Una vecina de Jardines" },
+      { k: "perm", pub: "Permiso", etiqueta: "¿Autorizas que DCUATES lo revise y, si procede, lo publique en la GACETA con la firma que elegiste (sin tu teléfono)?", tipo: "opciones", opciones: ["Sí, autorizo", "No, solo quiero contactarlos"], req: true },
+    ], { wa: "¡Hola DCUATES! Acabo de compartir una noticia o escrito para la GACETA. TODO SUMA Y TODOS SUMAMOS MÁS." }),
   circulo: R("circulo", "🤝", "Círculo de Confianza", "CIR", "Registro de red", "Círculo de Confianza",
     "Súmate a los apoyos y beneficios mutuos. Cuéntanos qué aportas y qué necesitas.",
     [
@@ -175,7 +219,7 @@ export const REGISTROS = {
   ofrezco: R("ofrezco", "🎁", "Ofrezco", "OFR", "Ofrezco", "Tablón · Ofrezco",
     "Algo que puedes dar, prestar, vender con causa o hacer por alguien. Lo revisamos y, si lo autorizas, lo publicamos sin tu nombre ni tu teléfono.",
     [
-      { k: "cat", pub: "Categoria", etiqueta: "¿Qué ofreces?", tipo: "opciones", opciones: ["Producto", "Servicio", "Ayuda o voluntariado", "Libros", "Mascota", "Otro"], req: true },
+      { k: "cat", pub: "Categoria", etiqueta: "¿Qué ofreces?", tipo: "opciones", opciones: ["Producto", "Servicio", "Colaboración", "Donación", "Alianza", "Patrocinio", "Recomendación", "Hogar temporal", "Adopción", "Difusión", "Ayuda o voluntariado", "Asesoría o capacitación", "Espacio o local", "Transporte o traslado", "Libros", "Mascota", "Otro"], req: true },
       { k: "tit", pub: "Titulo", etiqueta: "Título corto", max: 80, req: true, ph: "Ej. Regalo cuna en buen estado" },
       { k: "d", pub: "Texto", etiqueta: "Cuéntanos más", tipo: "area", max: 300, req: true, ph: "Estado, cantidad, horarios, condiciones…" },
       ZONA,
@@ -184,7 +228,7 @@ export const REGISTROS = {
   necesito: R("necesito", "🙏", "Necesito", "NEC", "Necesito", "Tablón · Necesito",
     "Algo que te hace falta: una cosa, un servicio, una recomendación o una mano. Lo revisamos y, si lo autorizas, lo publicamos sin tu nombre ni tu teléfono.",
     [
-      { k: "cat", pub: "Categoria", etiqueta: "¿Qué necesitas?", tipo: "opciones", opciones: ["Producto", "Servicio", "Recomendación", "Ayuda o voluntariado", "Libros", "Mascota", "Otro"], req: true },
+      { k: "cat", pub: "Categoria", etiqueta: "¿Qué necesitas?", tipo: "opciones", opciones: ["Producto", "Servicio", "Colaboración", "Donación", "Alianza", "Patrocinio", "Recomendación", "Hogar temporal", "Adopción", "Difusión", "Ayuda o voluntariado", "Asesoría o capacitación", "Espacio o local", "Transporte o traslado", "Libros", "Mascota", "Otro"], req: true },
       { k: "tit", pub: "Titulo", etiqueta: "Título corto", max: 80, req: true, ph: "Ej. Busco silla de ruedas prestada" },
       { k: "d", pub: "Texto", etiqueta: "Cuéntanos más", tipo: "area", max: 300, req: true, ph: "Qué necesitas, para cuándo, en qué zona…" },
       ZONA,
@@ -274,11 +318,11 @@ export const opcionAportacion = (t) => {
 // =========================================================================
 // Campo opcional de evidencia: se guarda en la columna «Evidencia (enlace)» de «Registros». Las fotos también pueden mandarse por WhatsApp con el folio.
 const EVID = { k: "evid", pub: "Evidencia", etiqueta: "Enlace de fotos o evidencia", max: 300, ph: "Pega un enlace (Drive, Facebook…) o mándalas por WhatsApp al terminar" };
-const CON_EVIDENCIA = ["extraviado", "aportacion", "reto", "regalo", "ecatepets", "ofrezco", "necesito", "ventas", "bazar", "iniciativa", "libros"];
+const CON_EVIDENCIA = ["extraviado", "aportacion", "reto", "regalo", "ecatepets", "ofrezco", "necesito", "ventas", "bazar", "iniciativa", "libros", "anuncio"];
 // Lado de la dinámica OFREZCO / NECESITO (columna «Lado» de «Registros»). Vacío = mixto.
 const LADOS = {
   ofrezco: "Ofrezco", necesito: "Necesito", solicitud: "Necesito", asesorias: "Necesito", bienestar: "Necesito", interes: "Necesito", extraviado: "Necesito", interesa: "Necesito",
-  asesor: "Ofrezco", alianza: "Ofrezco", pagina: "Ofrezco", bazar: "Ofrezco", regalo: "Ofrezco", aportacion: "Ofrezco", horario: "Ofrezco", iniciativa: "Ofrezco", voluntario: "Ofrezco", ventas: "", invitar: "Ofrezco", difusion: "Ofrezco", recomendar: "Ofrezco", club: ""
+  asesor: "Ofrezco", alianza: "Ofrezco", pagina: "Ofrezco", anuncio: "Ofrezco", conexion: "", renovar: "", recibimos: "Ofrezco", escrito: "Ofrezco", bazar: "Ofrezco", regalo: "Ofrezco", aportacion: "Ofrezco", horario: "Ofrezco", iniciativa: "Ofrezco", voluntario: "Ofrezco", ventas: "", invitar: "Ofrezco", difusion: "Ofrezco", recomendar: "Ofrezco", club: ""
 };
 // Registros relacionados: aparecen como botones «¿Quieres también…?» dentro de la ventana y en el acuse.
 const RELACIONADOS = {
@@ -289,6 +333,11 @@ const RELACIONADOS = {
   asesor: ["voluntario", "libros", "asesorias"],
   alianza: ["ventas", "horario", "circulo", "invitar"],
   pagina: ["alianza", "ventas", "invitar"],
+  anuncio: ["renovar", "pagina", "alianza", "ventas", "invitar"],
+  renovar: ["anuncio", "pagina", "alianza"],
+  conexion: ["ofrezco", "necesito", "alianza", "invitar"],
+  recibimos: ["libros", "aportacion", "voluntario", "difusion"],
+  escrito: ["difusion", "recomendar", "iniciativa", "recibimos"],
   circulo: ["alianza", "pagina", "invitar", "ofrezco"],
   bazar: ["ventas", "alianza", "pagina", "ofrezco"],
   ventas: ["bazar", "alianza", "pagina", "ofrezco"],
@@ -311,11 +360,20 @@ const RELACIONADOS = {
   club: [{ ev: "dcuates:club-info", e: "🧡", t: "Ver qué incluye el Club" }, "pagina", "ofrezco", "necesito", "invitar"]
 };
 // e105 — ÁMBITO (Local · Nacional · Internacional): todos los registros con folio lo piden, salvo los que no tienen sentido fuera de la zona o son solo de difusión.
-const SIN_AMBITO = ["gratitud", "horario", "clave", "reto", "regalo", "retovisitas"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
+const SIN_AMBITO = ["escrito", "gratitud", "horario", "clave", "reto", "regalo", "retovisitas", "renovar"]; // e106a: ahora SÍ llevan ámbito invitar, difusión y recomendar
 // MODALIDAD (Presencial / En línea / Cualquiera): solo donde la persona pide o ofrece algo concreto.
-const CON_MODALIDAD = ["ofrezco", "necesito", "solicitud", "interesa", "voluntario", "asesorias", "asesor", "iniciativa", "alianza", "aportacion", "puerta-participar", "libros"];
+const CON_MODALIDAD = ["ofrezco", "necesito", "solicitud", "interesa", "voluntario", "asesorias", "asesor", "iniciativa", "alianza", "aportacion", "puerta-participar", "libros", "conexion", "recibimos"];
+
+// e120 — Condiciones de gratuidad de la Bibliobici y demás proyectos + texto que motiva a sumar.
+const COND = { k: "cond", etiqueta: "¿Con cuál condición cumples?", tipo: "opciones", opciones: ["Es mi primera solicitud", "Ya sumo con DCUATES (tengo registro y Pase)", "Soy colaborador(a) o quiero serlo (solicitud previa)"], req: true };
+const CON_CONDICION = ["libros", "asesorias", "ecatepets", "bienestar", "solicitud"];
+const TXT_CONDICION = " Es GRATIS: tu primera solicitud es incondicional; si ya sumas con DCUATES (registro y Pase) puedes pedir más veces, según lo que hayas sumado; y si eres colaborador(a) en algún proyecto, o quieres serlo, envía tu solicitud previamente.";
+const TXT_SUMA = " Lo que puedas sumar es IMPORTANTE, pero más la intención con la que se COMPARTE ♥ ¡TODO SUMA Y TODOS SUMAMOS MÁS!";
+const CON_TXT_SUMA = ["voluntario", "difusion", "aportacion", "asesor", "libros"];
 Object.keys(REGISTROS).forEach((id) => {
   const r = REGISTROS[id];
+  if (CON_CONDICION.includes(id) && !r.campos.some((c) => c.k === "cond")) { r.campos.splice(2, 0, COND); r.intro += TXT_CONDICION; }
+  if (CON_TXT_SUMA.includes(id)) r.intro += TXT_SUMA;
   r.ambito = !SIN_AMBITO.includes(id);
   if (r.ambito) r.campos = r.campos.filter((c) => c.k !== "zona"); // e106a: la colonia/localidad se pide una sola vez, junto al ámbito
   if (id === "recomendar") r.ambitoDe = "lo que recomiendas";

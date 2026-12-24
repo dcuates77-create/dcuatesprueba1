@@ -2,17 +2,20 @@
 // Conserva el cintillo, el encabezado y la barra inferior (viven fuera de aquí). Todos los botones llevan a lo mismo que antes.
 import React, { useEffect, useState } from "react";
 import { abrirQueEs } from "./QueEsDcuates.jsx";
+import { BotonInstalar } from "./InstalarBoton.jsx";
 import EntradaDcuates, { elegirPuerta, abrirVentanaEntrada, abrirTour } from "./PuertasDcuates.jsx";
 import { BandaImpacto, TABS } from "./BloqueCentral.jsx";
 import { Hoja, Atajos, BloqueLado, CSS as CSS_VI } from "./InicioNuevo.jsx";
 import PieSeccion from "./PieSeccion.jsx";
 import VidaDcuates from "./VidaDcuates.jsx"; // e104b
+import { GacetaBoton } from "./GacetaDcuates.jsx";
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
 import { proximos, fechaLinda } from "./utilidades/calendario.js";
 import { agendaDesdeZona } from "./datos/zona.js";
 import { ANUNCIOS_EJEMPLO, tipoAnuncio } from "./datos/plus.js";
 import { NOTICIAS_GALERIA_ITEMS, CUPONES_PROMOS_ITEMS } from "./datos/proyectos.js";
 import { abrirLegal } from "./componentes/legal.jsx";
+import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
 import { WHATSAPP_NUMERO } from "./datos/config.js";
 import { ACTIVIDADES_FIJAS } from "./datos/actividadesFijas.js";
 import { VERSION_BUILD, esAdmin, verSello } from "./datos/config.js";
@@ -72,7 +75,8 @@ const C = {
   verde: { f: "#E9F6D5", b: "#cfe5b0", t: "#26531f", i: "#2C8A2E" },
   naranja: { f: "#FFF0D9", b: "#f5d9ac", t: "#6a4310", i: "#E06A12" },
   amarillo: { f: "#FFF0A8", b: "#FFD84D", t: "#6b5200", i: "#C99700" },
-  azul: { f: "#DCE8FF", b: "#bcd0f7", t: "#1f3f87", i: "#2B5BD7" }
+  azul: { f: "#DCE8FF", b: "#bcd0f7", t: "#1f3f87", i: "#2B5BD7" },
+  rojo: { f: "#FFE3E3", b: "#f2a9a9", t: "#7a1212", i: "#D32F2F" }
 };
 
 function HeroFade({ fotos }) {
@@ -160,15 +164,15 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
 // Pie de página: solo avisos legales y de seguridad, flanqueado por DCUATES COMUNIDAD.
 function Pie({ onSugerencias }) {
   const L = [
-    ["Políticas de privacidad", () => abrirLegal("privacidad")],
-    ["Aviso de privacidad", () => abrirLegal("privacidad")],
-    ["Aviso de seguridad", () => abrirLegal("seguridad")],
-    ["Escudo de seguridad", () => abrirLegal("escudo")],
-    ...(onSugerencias ? [["Sugerencias y quejas", onSugerencias]] : [])
+    ["📋 Políticas de privacidad", () => abrirLegal("privacidad")],
+    ["🔒 Aviso de privacidad", () => abrirLegal("privacidad")],
+    ["⚠️ Aviso de seguridad", () => abrirLegal("seguridad")],
+    ["🛡️ Escudo de seguridad", () => abrirLegal("escudo")],
+    ...(onSugerencias ? [["💬 Sugerencias y quejas", onSugerencias]] : [])
   ];
   return (
     <footer className="v2-pie">
-      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="30" height="30" /><b>DCUATES COMUNIDAD</b></div>
+      <div className="v2-pie-l"><img src="/images/logo-circular.webp" alt="" width="44" height="44" /><b>DCUATES · REDES SOLIDARIAS</b><LogoDcuates alto={24} /></div>
       <nav className="v2-pie-n" aria-label="Avisos">
         {L.map(([t, f]) => <button key={t} type="button" onClick={f}>{t}</button>)}
       </nav>
@@ -259,6 +263,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
     ["negocios", "Emprendimientos, alianzas y patrocinios", "Crecemos juntos", "verde", "tienda"]
   ];
   const compartir = () => { registrar("v2_tarjeta", { k: "compartimos" }); abrirTablon(""); };
+  const todoHay = () => { registrar("v2_todo"); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); };
   const reg3 = [
     ["ofrezco", "OFREZCO", "Algo para compartir", "verde", "regalo", () => abrirRegistroPrevio("ofrezco", {})],
     ["necesito", "NECESITO", "Algo que me hace falta", "naranja", "ayuda", () => abrirRegistroPrevio("necesito", {})],
@@ -296,7 +301,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </div>
-      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
+      <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
     </>
   );
   // v3 «Impacto»: bandas de color sólido (índigo · coral · dorado · verde azulado), letras blancas y ícono grande.
@@ -314,7 +320,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {banda("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(120deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
         {banda("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(120deg,#D6246E,#FF6FA3)", abre("causas"))}
         {banda("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(120deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {banda("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
+        {banda("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(120deg,#F2A900,#FFD24D)", compartir, true)}
+        {banda("t", "brujula", "TODO LO QUE HAY", "Índice general por áreas", "linear-gradient(120deg,#B71C1C,#E53935)", todoHay)}
       </section>
       <section className="v3-reg" aria-label="Registra aquí tu información">
         <div className="v2-reg-t"><span className="v2-reg-i" style={{ background: "#12355B" }}><Ico n="mas" c="#fff" s={22} /></span><b>Registra aquí tu información</b></div>
@@ -345,7 +352,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           {bt("c", "v5-s", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", "carita", "Quiero conocer DCUATES", "", abre("conocer"))}
           {bt("a", "v5-s", "linear-gradient(135deg,#D6246E,#FF6FA3)", "corazon", "Causas y Beneficios", "", abre("causas"))}
           {bt("n", "v5-m", "linear-gradient(135deg,#0B6E66,#2BB3A3)", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", abre("negocios"))}
-          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", compartir, true)}
+          {bt("s", "v5-m", "linear-gradient(135deg,#F2A900,#FFD24D)", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", compartir, true)}
+          {bt("t", "v5-m", "linear-gradient(135deg,#B71C1C,#E53935)", "brujula", "TODO LO QUE HAY", "Índice general por áreas", todoHay)}
           <button type="button" className="v5-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
             <Ico n="sol" c="#FFD24D" s={34} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#FFD24D" s={22} />
           </button>
@@ -397,7 +405,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         {tarjeta6("c", "carita", "Quiero conocer DCUATES", "Todos ganamos", "linear-gradient(135deg,#5B3FC0,#8B6FE8)", abre("conocer"))}
         {tarjeta6("a", "corazon", "Causas y Beneficios", "Apoya y gana", "linear-gradient(135deg,#D6246E,#FF6FA3)", abre("causas"))}
         {tarjeta6("n", "tienda", "Ganar-Ganar", "Emprendimientos, alianzas y patrocinios", "linear-gradient(135deg,#0B6E66,#2BB3A3)", abre("negocios"))}
-        {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS?", "Lo que hay y se recomienda", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
+        {tarjeta6("s", "compartir", "¿QUÉ COMPARTIMOS / RECIBIMOS?", "Lo que hay, se recomienda y se recibe", "linear-gradient(135deg,#F2A900,#FFD24D)", compartir, true)}
+        {tarjeta6("t", "brujula", "TODO LO QUE HAY", "Índice general por áreas", "linear-gradient(135deg,#B71C1C,#E53935)", todoHay)}
       </section>
       <button type="button" className="v6-hoy" onClick={() => { registrar("v2_tarjeta", { k: "hoy" }); abrirVentanaEntrada("hoy"); }}>
         <Ico n="sol" c="#B67A00" s={32} /><span><b>Hoy en DCUATES</b><small>Mira qué pasa hoy en tu comunidad</small></span><Ico n="flecha" c="#B67A00" s={22} />
@@ -434,7 +443,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           </button>
         ))}
       </section>
-      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS?" sub="Lo que hay y se recomienda" f={compartir} />
+      <Ancho n="compartir" fam="verde" t="¿QUÉ COMPARTIMOS / RECIBIMOS?" sub="Lo que hay, se recomienda y se recibe" f={compartir} />
+      <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
       {registra}
     </>
   );
@@ -452,12 +462,15 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         ))}
       </nav>
       <HeroFade fotos={fotosHero} />
-      <p className="v2-lema" data-testid="inicio-lema">{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</p>
+      <p className="v2-lema" data-testid="inicio-lema"><span className="v2-co" aria-hidden="true">💛</span><span>{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</span><span className="v2-co" aria-hidden="true">💛</span></p>
       {variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
+      <div style={{ padding: "0 12px" }}><BotonInstalar desde="inicio" /></div>
       <Atajos />
       <div id="vi-resultados" />
       {variante === "2" && registra}
+      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
       <VidaDcuates />
+      <GacetaBoton />
       <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
         <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
           <span className="v2-pg-e" aria-hidden="true">🏪</span>
@@ -489,8 +502,6 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <button type="button" className="v2-unete" onClick={abre("club")}><span>ÚNETE AL CLUB !!!</span><i aria-hidden="true"><Ico n="flecha" c="#0A5A2C" s={34} /></i></button>
         <FraseClub />
       </section>
-
-      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
 
       <BloqueLado
         img="/images/inicio-llama.jpg"
@@ -542,13 +553,15 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <Fila pal={PAL} n="regalo" t="Beneficios" s="Lo que puedes obtener" fam="causas" f={va(() => onIr("beneficios"), "beneficios")} />
         <Fila pal={PAL} n="video" t="Ejemplo: Chuy" s="Mira una causa que sí se logró" fam="causas" f={va(() => irASeccion("chuy-video"), "chuy")} />
         <Fila pal={PAL} n="dar" t="Cómo apoyar causas" s="Dona o participa" fam="causas" f={va(() => irASeccion("donaciones"), "apoyar")} />
+        <Fila pal={PAL} n="compartir" t="LO QUE COMPARTIMOS" s="Lo que hay y se recomienda" fam="causas" f={va(() => abrirTablon(""), "causas_compartimos")} />
+        <Fila pal={PAL} n="regalo" t="LO QUE RECIBIMOS" s="Lo que puedes sumar a DCUATES" fam="causas" f={va(() => abrirRegistroPrevio("recibimos"), "causas_recibimos")} />
         <PaginaCuateCTA compacto />
         <PieSeccion desde="causas" onClub={() => setVen("club")} onInicio={irInicio} />
       </Hoja>
 
       <Hoja abierta={ven === "pagina"} onCerrar={cierra} titulo="Tu página gratis" compartir={{ hash: "tu-pagina", texto: "Tu página CUATE para tu emprendimiento" }}>
         <p className="v2-p">Una página con tu enlace propio (dcuates.com/n/tu-negocio), tu WhatsApp, tus promociones y tu Pase para los Cuates.</p>
-        <PaginaCuateCTA />
+        <PaginaCuateCTA abierto />
         <p className="v2-p"><b>Mira cómo se ve:</b></p>
         <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-salud"), "pg_ej_salud")}>🩺 Ejemplo de Salud</button>
         <button type="button" className="v2-ej-b" onClick={va(() => abrirNegocio("ejemplo-alimentos-panaderia"), "pg_ej_alim")}>🍞 Ejemplo de Alimentos</button>
@@ -563,6 +576,8 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       <Hoja abierta={ven === "negocios"} onCerrar={cierra} titulo="Emprendimientos, alianzas y patrocinios" compartir={{ hash: "ganar-ganar", texto: "Ganar-Ganar" }}>
         <p className="v2-p">Todos ganamos cuando los emprendimientos, aliados y patrocinadores suman.</p>
         <Fila pal={PAL} n="tienda" t="Emprendimientos CUATE" s="Directorio de Páginas CUATE" fam="negocios" f={va(() => abrirDirectorio(), "directorio")} />
+        <Fila pal={PAL} n="estrella" t="TU ANUNCIO CUATE GRATIS (EXPRESS)" s="Rápido: título, texto y listo" fam="negocios" f={va(() => abrirRegistroPrevio("anuncio"), "gg_anuncio_express")} />
+        <Fila pal={PAL} n="tienda" t="TU ANUNCIO GRATIS (DETALLADO)" s="Publicidad y mapa de negocios" fam="negocios" f={va(() => irASeccion("publicidad"), "gg_anuncio_detallado")} />
         <PaginaCuateCTA />
         <Fila pal={PAL} n="alianza" t="Vende por comisión" s="Página de vendedores DCUATES" fam="negocios" f={va(() => abrirNegocio("dcuates-vendedores"), "vendedores")} />
         <Fila pal={PAL} n="tienda" t="Ventas DCUATES" s="Lo que hay a la venta" fam="negocios" f={va(() => abrirNegocio("dcuates-ventas"), "ventas_dc")} />
@@ -615,7 +630,10 @@ const CSS = `
 .v2-mn b{font-size:13px;font-weight:800;color:#14352a;white-space:nowrap}
 .v2-mn-on{background:#17472d;border-color:#17472d}.v2-mn-on b{color:#fff}.v2-mn-on i{background:#fff!important}
 .v2-mn:focus-visible{outline:3px solid #FFD54F;outline-offset:1px}
-.v2-lema{margin:7px 4px 8px;text-align:center;font-size:15.5px;line-height:1.25;font-weight:900;color:#0f3d24;letter-spacing:.1px}
+.v2-lema{margin:10px 4px 10px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:20px;line-height:1.22;font-weight:900;color:#0B6E78;letter-spacing:.1px}
+.v2-lema>span:not(.v2-co){flex:1;min-width:0}
+.v2-co{flex:none;font-size:26px;line-height:1;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.v2-co{animation:v2lat 1.1s ease-in-out infinite}.v2-co:last-child{animation-delay:.55s}@keyframes v2lat{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}}
 .v2-hero{position:relative;height:124px;border-radius:20px;overflow:hidden;background:#14532d;flex:none}
 .v2-hero-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity 1.4s ease}
 .v2-bigb{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:8px 10px;background:#fff;border:2px solid #d7e8bd;border-radius:18px;text-align:left;cursor:pointer;color:#0f3b22}
@@ -705,7 +723,7 @@ const CSS = `
 .v2-rb{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-height:116px;padding:10px 6px;border:2px solid;border-radius:16px;cursor:pointer;color:#0f3b22;min-width:0}
 .v2-rb b{font-size:14px;font-weight:900;letter-spacing:.3px}
 .v2-rb small{font-size:11.5px;font-weight:700;line-height:1.15}
-.v2-pg{margin:10px 0 0}.v2-pg-b{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:20px;background:linear-gradient(135deg,var(--dc-dorado,#B7791F),#E3A92C);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.v2-pg{margin:10px 0 0}.v2-pg-b{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:20px;background:linear-gradient(135deg,#D9600C,#E8800F);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .v2-pg-e{font-size:30px}.v2-pg-t{flex:1;display:flex;flex-direction:column;gap:2px}.v2-pg-t b{font-size:18px;font-weight:900;letter-spacing:.02em}.v2-pg-t small{font-size:12.5px;font-weight:700;line-height:1.3}
 .v2-club{position:relative;display:block;width:100%;padding:12px;border-radius:22px;background:linear-gradient(135deg,#FFD24D 0%,#F7B500 55%,#E89B00 100%);border:2px solid #C98200;text-align:left;flex:none;color:#0B3D2E;box-shadow:0 5px 0 #B87400}
 .v2-club-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;align-items:center}
@@ -767,7 +785,7 @@ const CSS = `
 .v2-it-t em{font-style:normal;font-size:11px;font-weight:700;color:#6b7c70}
 .v2-it-t span{font-size:12.5px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .v2-bv{background:#E9F6D5;border:2px solid #08743B;border-radius:18px;padding:14px 12px;margin:14px 0 10px;text-align:center}.v2-bv h2{margin:0 0 4px;font-size:19px;font-weight:900;color:#0A5A2C}.v2-bv p{margin:0 0 10px;font-size:14.5px;font-weight:700;color:#1f2a37}.v2-bv button,.v2-bv a{display:block;width:100%;box-sizing:border-box;min-height:48px;line-height:48px;border:0;border-radius:14px;margin-top:8px;font:inherit;font-size:15.5px;font-weight:900;text-decoration:none;cursor:pointer;padding:0 8px}.v2-bv-a{background:#08743B;color:#fff}.v2-bv-b{background:#facc15;color:#0f2d1e}.v2-bv-c{background:#1B7F3B;color:#fff}.v2-bv-d{display:flex;gap:8px}.v2-bv-d button{background:#fff;color:#0A5A2C;border:2px solid #08743B;font-size:14px;line-height:1.15;padding:6px 4px}.v2-pie{background:#E9F6D5;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-bottom:0}
-.v2-pie-l{display:flex;align-items:center;gap:8px}.v2-pie-l img{border-radius:50%}
+.v2-pie-l{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px}.v2-pie-l img{border-radius:50%}
 .v2-pie-l b{font-size:16px;font-weight:900;color:#08743B}
 .v2-pie-n{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center}
 .v2-pie-n button{min-height:38px;border:0;background:transparent;font-size:14.5px;font-weight:900;color:#0a2a18;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;padding:0 2px}

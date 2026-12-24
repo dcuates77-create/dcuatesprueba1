@@ -24,6 +24,40 @@ export const cargarPublicados = () => {
   return pubP;
 };
 
+// e123 — nombres y enlaces de los botones «Ver…» de cada proyecto (pestaña «Botones VER»): [{ id, nombre, enlace }]
+let bvP = null, bvT = 0;
+export const cargarBotonesVer = () => {
+  if (!bvP || Date.now() - bvT > 600000) { bvT = Date.now(); bvP = pedir("botonesver"); }
+  return bvP;
+};
+
+// e128 — «LO + NUEVO» (pestaña «Lo más nuevo») y «GACETA DCUATES» (pestaña «Gaceta DCUATES»). Si la hoja no responde o está vacía, devuelven [].
+let lnP = null, lnT = 0, gcP = null, gcT = 0;
+export const cargarLoNuevo = () => {
+  if (!lnP || Date.now() - lnT > 300000) { lnT = Date.now(); lnP = pedir("lonuevo"); }
+  return lnP;
+};
+export const cargarGaceta = () => {
+  if (!gcP || Date.now() - gcT > 300000) { gcT = Date.now(); gcP = pedir("gaceta"); }
+  return gcP;
+};
+
+let ciP = null, ciT = 0;
+// e130 — cintillo de anuncios y logros (pestaña «Cintillo»: Tipo | Emoji | Texto | Enlace | ¿Publicar?). Vacío = se usa lo de Baserow o los ejemplos.
+export const cargarCintillo = () => {
+  if (!ciP || Date.now() - ciT > 300000) { ciT = Date.now(); ciP = pedir("cintillo"); }
+  return ciP;
+};
+let grP = null, grT = 0, gfP = null, gfT = 0;
+export const cargarGacetaReel = () => {
+  if (!grP || Date.now() - grT > 300000) { grT = Date.now(); grP = pedir("gacetareel"); }
+  return grP;
+};
+export const cargarGacetaFrases = () => {
+  if (!gfP || Date.now() - gfT > 300000) { gfT = Date.now(); gfP = pedir("gacetafrases"); }
+  return gfP;
+};
+
 // e60 — consulta de folio (doGet ?a=folio&f=XXX-0000-AAA): { encontrado, proyecto, estado, fecha, respondido, respuesta } o { error: true }
 export const consultarFolio = async (f) => {
   try {

@@ -9,6 +9,8 @@ import FormMini from "./FormMini.jsx";
 import BotonCompartir from "./BotonCompartir.jsx";
 import BotonNavegacion from "./Navegacion.jsx"; // e107
 import { REGISTROS } from "./datos/registros.js";
+import { GRUPOS_TODO, lanzarOpcion } from "./datos/todoLoQueHay.js";
+import TodoLoQueHay from "./TodoLoQueHay.jsx";
 import { registrar } from "./analitica.js";
 import { abrirTablon } from "./Tablon.jsx";
 import { WHATSAPP_NUMERO as WHATS_NUM } from "./datos/config.js";
@@ -35,6 +37,14 @@ export default function RegistroPrevio() {
     if (typeof x !== "string" && x.acc) { setAct(null); setPila([]); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-acceso", { detail: x.acc })), 80); return; }
     setPila([...pila, act]); setAct({ id });
   };
+  // e125: «¿Quieres también…?» ahora incluye TODAS las opciones de registro e información, agrupadas por áreas (se despliegan con un botón).
+  const [verTodo, setVerTodo] = useState(false);
+  const abrirOpcion = (it) => {
+    registrar("registro_todas_opciones", { de: act && act.id, a: String(it.t).slice(0, 40) });
+    if (it.reg && it.reg !== "tablon" && REGISTROS[it.reg]) { abrirRel(it.reg); return; }
+    setAct(null); setPila([]);
+    setTimeout(() => lanzarOpcion(it), 80);
+  };
   const oculta = useAtras(!!act, cerrar);
   useEffect(() => {
     const abre = (e) => {
@@ -50,13 +60,18 @@ export default function RegistroPrevio() {
     window.addEventListener("dcuates:registro-previo", abre);
     return () => window.removeEventListener("dcuates:registro-previo", abre);
   }, []);
-  if (!act) return null;
+  const cajaRef = React.useRef(null);
+  // e126: al cambiar de registro (por «¿Quieres también…?») se sube solo al inicio.
+  useEffect(() => { if (cajaRef.current) cajaRef.current.scrollTo({ top: 0, behavior: "smooth" }); }, [act && act.id]);
+  if (!act) return <TodoLoQueHay />;
   const base = REGISTROS[act.id];
   const cfg = { ...base, perfil: act.perfil || base.perfil || "", proyecto: act.proyecto || base.proyecto, boton: "Registrarme y recibir mi folio", gracias: "¡Listo, quedó registrado! 💚" };
-  return createPortal(
+  return (<>
+    <TodoLoQueHay />
+    {createPortal(
     <div className="rp-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={base.titulo} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
-      <div className="rp-caja">
+      <div className="rp-caja" ref={cajaRef}>
         <div style={{ background: "#fff", padding: "8px 14px 4px" }}><MarcaVentana /></div>
         <div className="rp-cab">
           {pila.length > 0 && <button type="button" className="rp-x rp-v" onClick={cerrar} aria-label="Volver">‹</button>}
@@ -86,6 +101,13 @@ export default function RegistroPrevio() {
             <div>{(base.relacionados || []).map((x) => typeof x === "string" ? <button key={x} type="button" onClick={() => abrirRel(x)}>{REGISTROS[x].e} {REGISTROS[x].titulo}</button> : <button key={x.t} type="button" onClick={() => abrirRel(x)}>{x.e} {x.t}</button>)}
               {[["Otros", "🗂️ Catálogo CUATES"], ["Emprendimientos", "🏪 Emprendimientos CUATE"]].map(([f, t]) => <button key={f} type="button" className="rp-rel-c" data-testid={"rp-rel-" + f} onClick={() => { registrar("registro_rel_tablon", { f }); setAct(null); setPila([]); setTimeout(() => abrirTablon(f), 60); }}>{t}</button>)}
             </div>
+            <button type="button" className="rp-todo-b" aria-expanded={verTodo} data-testid="rp-todo" onClick={() => { registrar("registro_ver_todo", { de: act.id }); setVerTodo((v) => !v); }}>{verTodo ? "▴ Ocultar todas las opciones" : "▾ Ver TODAS las opciones por áreas"}</button>
+            {verTodo && GRUPOS_TODO.map((g) => (
+              <div key={g.t} className="rp-todo-g">
+                <p>{g.t}</p>
+                <div>{g.items.filter((it) => it.reg !== act.id).map((it) => <button key={g.t + it.t} type="button" onClick={() => abrirOpcion(it)}>{it.emoji} {it.t}</button>)}</div>
+              </div>
+            ))}
           </div>
         )}
         {base.seccion && !base.sinTablon && <p className="rp-s"><button type="button" onClick={() => { setAct(null); setPila([]); setTimeout(() => abrirTablon(base.seccion), 60); }}>🧺 Ver lo que ya hay disponible en «{base.seccion}»</button></p>}
@@ -93,9 +115,12 @@ export default function RegistroPrevio() {
       </div>
     </div>,
     document.body
-  );
+  )}</>);
 }
 const CSS = `
+.rp-todo-b{display:block;width:100%;min-height:46px;margin-top:10px;border:2px solid #2E9E5B;border-radius:12px;background:#fff;color:#0f2d1e;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.rp-todo-g{margin-top:10px;border-top:1px solid rgba(15,45,30,.15);padding-top:6px}.rp-todo-g>p{margin:2px 0 6px;font-weight:900;font-size:12.5px;color:#0f2d1e;text-transform:uppercase}
+.rp-todo-g>div{display:flex;flex-wrap:wrap;gap:6px}.rp-todo-g button{min-height:40px;border:1.5px solid #cbd8cf;border-radius:10px;background:#fff;color:#0f2d1e;font:inherit;font-weight:800;font-size:13px;padding:6px 10px;text-align:left;cursor:pointer}
 .rp-fondo{position:fixed;inset:0;z-index:95;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}
 .rp-caja{background:var(--dc-fondo,#FBF7EC);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:0 12px 22px;color:#0f2d1e}
 @media(min-width:640px){.rp-fondo{align-items:center}.rp-caja{border-radius:22px;max-height:86dvh}}

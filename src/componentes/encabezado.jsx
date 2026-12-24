@@ -254,10 +254,7 @@ export function SiteHeader({ onAbrirFAQ, onAbrirPrivacidad, onAbrirTerminos, onA
               }}
             />
           </span>
-          <div className="flex flex-col leading-none">
-            <span className="text-xl min-[360px]:text-2xl min-[400px]:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-[#0f2d1e]"><span className="text-[#e65100]">D</span>CUATES</span>
-            <span className="text-[10px] min-[360px]:text-xs sm:text-sm md:text-base font-black uppercase tracking-wide text-[#e65100] -mt-0.5 whitespace-nowrap">¡Comparte y Gana!</span>
-          </div>
+          <img src="/images/logo-titulo.webp" alt="DCUATES · Redes Solidarias · Conexiones que transforman vidas" className="h-10 min-[360px]:h-11 min-[400px]:h-14 sm:h-16 md:h-[76px] w-auto object-contain" />
         </a>
         </div>
 
@@ -717,7 +714,7 @@ export function BarraAccionesFinal({ onAbrirComparte, onInicio }) {
         <button
           type="button"
           onClick={() => onAbrirComparte && onAbrirComparte()}
-          className="w-full min-h-[56px] rounded-2xl bg-[#e65100] hover:bg-[#bf360c] text-white shadow-md px-2 py-3 text-[11px] sm:text-sm font-black uppercase tracking-wide transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 text-center leading-tight"
+          className="w-full min-h-[56px] rounded-2xl bg-[#facc15] hover:bg-[#eab308] text-[#0f2d1e] shadow-md px-2 py-3 text-[11px] sm:text-sm font-black uppercase tracking-wide transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 text-center leading-tight"
         >
           <span>Compartir Más</span>
           <span aria-hidden="true">🌟</span>

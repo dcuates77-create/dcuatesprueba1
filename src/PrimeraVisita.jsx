@@ -9,6 +9,7 @@ import BotonCompartir from "./BotonCompartir.jsx";
 import { abrirNegocio } from "./NegocioCuate.jsx";
 import { enlaceWhatsApp } from "./utilidades/baserow.js";
 import { registrar } from "./analitica.js";
+import { BotonInstalar } from "./InstalarBoton.jsx";
 
 // e111: la bienvenida queda en DOS ventanas. Ventana 1 = bienvenida + accesos (navegación, «es para ti si…», apoyo, sumar, ayuda). Ventana 2 = Tu camino.
 const PARA_TI = "🙋 Tienes una necesidad y quieres contar con una RED DE APOYO.\\n🌱 Ya SUMAS en tu comunidad y quieres SUMAR MÁS Y MEJOR, con una RED DE APOYO MÁS SÓLIDA Y CRECIENTE.\\n🤝 Quieres compartir lo que sabes, tienes o haces, y descubrir cómo se multiplica cuando nos conectamos.\\n🤍 Si necesitas apoyo o tienes una urgencia, hay un botón siempre a la vista.";
@@ -58,8 +59,10 @@ export default function PrimeraVisita() {
 
         {!sub && paso === 0 && <>
           <p className="pv-d">Somos una comunidad de apoyo mutuo: libros, asesorías, mascotas, cupones y mucho más. Todo con confianza y sin costo de entrada. 💛</p>
+          <p className="pv-d">⭐ Toca <b>LO + NUEVO</b> para ver las novedades · 🧭 <b>TODO LO QUE HAY</b> te muestra todo por áreas · 📰 la <b>GACETA DCUATES</b> cuenta lo que pasa en la comunidad.</p>
           <VideoEspacio clave="bienvenida" titulo="Bienvenida a DCUATES" />
           <div className="zj-col">
+            <BotonInstalar desde="bienvenida" />
             <button type="button" style={{ background: "#0F4C5C" }} onClick={() => setSub("nav")} data-testid="pv-nav">🎛️ Personaliza tu navegación</button>
             <button type="button" style={{ background: "#14532D" }} onClick={() => setSub("para")} data-testid="pv-para">💛 DCUATES es para ti si…</button>
             <button type="button" style={{ background: "#1B6F8A", lineHeight: 1.25, padding: "12px 10px" }} onClick={ir(() => window.dispatchEvent(new CustomEvent("dcuates:elegir-puerta")), "camino")} data-testid="pv-camino">🧭 NECESITO APOYO-BUSCO<br />QUIERO SUMAR-MULTIPLICAR</button>

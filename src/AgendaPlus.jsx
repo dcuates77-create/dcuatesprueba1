@@ -211,7 +211,9 @@ function Principal({ onCerrar, abrirSub }) {
     ["⚡", "Micro-acciones", "Suma en pocos minutos", () => ev("dcuates:abrir-micro", "")],
     ["💳", "Mi Pase Cuate", "Tus puntos, premios y canjes", () => ev("dcuates:tarjeta")],
     ["🏆", "Juega y gana", "Semillas, cupones y regalos de aliados", () => ev("dcuates:abrir-zona", "gana")],
-    ["🙏", "Muro de gratitud", "Gracias y reconocimientos de la comunidad", () => ev("dcuates:abrir-gratitud", "muro")]
+    ["🙏", "Muro de gratitud", "Gracias y reconocimientos de la comunidad", () => ev("dcuates:abrir-gratitud", "muro")],
+    ["📰", "GACETA DCUATES", "Noticias, bitácora de proyectos e información de valor", () => ev("dcuates:abrir-gaceta", "")],
+    ["🧭", "TODO LO QUE HAY", "Índice general por áreas", () => ev("dcuates:abrir-todo")]
   ];
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   return (

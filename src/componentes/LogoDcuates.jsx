@@ -5,6 +5,15 @@ import React from "react";
 export const NARANJA = "#E65100"; // el mismo naranja de «¡COMPARTE Y GANA!»
 
 export function LogoDcuates({ alto = 34, claro = false }) {
+  // e122: logo nuevo. Grande (≥ 48 px): el logo horizontal completo. Chico: el escudo redondo + el nombre en texto.
+  if (alto >= 48) {
+    return (
+      <span className="lg-logo lg-grande" style={{ height: alto }} aria-label="DCUATES Redes Solidarias · Conexiones que transforman vidas" role="img">
+        <img src="/images/logo-dcuates-horizontal.webp" alt="" height={alto} style={{ height: alto, width: "auto", maxWidth: "100%" }} />
+      </span>
+    );
+  }
+  // e125: en miniatura (franjas de las ventanas y registros) vuelve el logo anterior: tres personas + DCUATES + COMUNIDAD.
   return (
     <span className={"lg-logo" + (claro ? " lg-claro" : "")} style={{ height: alto }} aria-label="DCUATES Comunidad" role="img">
       <style>{CSS_LOGO}</style>

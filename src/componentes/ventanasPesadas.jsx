@@ -18,6 +18,7 @@ import { enlaceWhatsApp, galeriaDesdeColumna, irASeccion, useFilasEnlaces } from
 import { registrar, guardarEnHoja } from "../analitica";
 import { abrirTablon } from "../Tablon.jsx";
 import { MENSAJE_ZONA, useZona } from "../utilidades/zonasHoja.js";
+import { cargarBotonesVer } from "../utilidades/hojaPublica.js";
 
 export function EnlaceWAOficial() {
   return (
@@ -762,6 +763,8 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   // alimentan de las columnas GALCULTURA y GALSALUD de la tabla ENLACES;
   // si vienen vacías, cada una usa su arreglo de ejemplo como respaldo.
   const filasEnlaces = useFilasEnlaces();
+  const [botonesVer, setBotonesVer] = useState([]); // e123: nombres y enlaces de los botones «Ver…» desde la hoja de Google («Botones VER»)
+  React.useEffect(() => { let vivo = true; cargarBotonesVer().then((x) => { if (vivo) setBotonesVer(x || []); }); return () => { vivo = false; }; }, []);
   const itemsNoticias = (() => {
     const desdeBaserow = galeriaDesdeColumna(filasEnlaces, "GALCULTURA", 12, "Actividad");
     return desdeBaserow.length > 0 ? desdeBaserow : NOTICIAS_GALERIA_ITEMS;
@@ -919,6 +922,17 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
     ? { titulo: GALERIAS_PROYECTOS.bienestar.titulo, items: itemsBienestar }
     : null;
 
+  // e122: segundo botón «Ver…» (canal de WhatsApp) en todos los proyectos. Su nombre y su enlace se pueden poner en la hoja ENLACES
+  // (Baserow, respaldo; ahora se prefiere la pestaña «Botones VER» de la hoja de Google) con las columnas «NOMBRE VER <ID>» y «ENLACE VER <ID>» (ID en mayúsculas, guiones → «_», p. ej. NOMBRE VER ASESORIAS).
+  // Si el enlace está vacío en la hoja, usa el que ya tenía el proyecto o, si no tenía, abre WhatsApp con un mensaje.
+  const colSeg = id.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+  const deHoja = (col) => { const f = (filasEnlaces || []).find((x) => x && x[col] && String(x[col]).trim() !== ""); return f ? String(f[col]).trim() : ""; };
+  const baseSeg = proyecto.segundoBoton || { titulo: "Ver contenidos en el canal de WhatsApp", enlace: enlaceWhatsApp("¡Hola DCUATES! Quiero ver los contenidos y novedades de: " + proyecto.titulo + ".") };
+  const bvGoogle = botonesVer.find((x) => x && x.id === id) || {}; // primero la hoja de Google; si no, Baserow; si no, lo que ya traía el proyecto
+  const nomHoja = bvGoogle.nombre || deHoja("NOMBRE VER " + colSeg);
+  const enlHoja = bvGoogle.enlace || deHoja("ENLACE VER " + colSeg);
+  const segundo = galeria ? null : { ...baseSeg, titulo: nomHoja || baseSeg.titulo, ...(enlHoja && baseSeg.tablon === undefined && !baseSeg.claveZona && !baseSeg.claveAcceso ? { enlace: enlHoja } : {}) };
+
   return (
     <div className="space-y-4">
       <p className="text-xs sm:text-sm font-black uppercase text-amber-700 tracking-wider">
@@ -1007,15 +1021,15 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
               <BotonModal variante="secundario" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:tarjeta"))}>💳 Ya soy Cuate: abrir mi Pase</BotonModal>
             </>
           )}
-          {proyecto.segundoBoton && (
-            proyecto.segundoBoton.tablon !== undefined ? (
-              <BotonModal variante="secundario" onClick={() => { onCerrar(); setTimeout(() => abrirTablon(proyecto.segundoBoton.tablon), 200); }}>{proyecto.segundoBoton.titulo}</BotonModal>
-            ) : proyecto.segundoBoton.claveZona ? (
-              <BotonModalProtegido zona={proyecto.segundoBoton.claveZona}>
-                {proyecto.segundoBoton.titulo}
+          {segundo && (
+            segundo.tablon !== undefined ? (
+              <BotonModal variante="secundario" onClick={() => { onCerrar(); setTimeout(() => abrirTablon(segundo.tablon), 200); }}>{segundo.titulo}</BotonModal>
+            ) : segundo.claveZona ? (
+              <BotonModalProtegido zona={segundo.claveZona}>
+                {segundo.titulo}
               </BotonModalProtegido>
             ) : (
-              <BotonModal href={proyecto.segundoBoton.enlace}>{proyecto.segundoBoton.titulo}</BotonModal>
+              <BotonModal href={segundo.enlace}>{segundo.titulo}</BotonModal>
             )
           )}
         </div>
@@ -1035,8 +1049,12 @@ export function ModalAccesoRapido({ tipo, onCerrar, onAbrirProyecto, onAccion })
     : "Elige qué quieres registrar o a qué quieres sumarte.";
   // e58: esta lista se queda abierta (oculta) mientras se ve un registro o micro-acción, y reaparece al cerrarlo: así no se sale hasta la página.
   const oculta = useAtras(true, onCerrar, { hub: true });
+  const [verEj, setVerEj] = useState(false); // e121: «Ejemplos de anuncios y páginas»
+  const [verEjPag, setVerEjPag] = useState(false);
+  const evt = (n, d) => window.dispatchEvent(new CustomEvent(n, d !== undefined ? { detail: d } : undefined));
   const elegir = (it) => {
     registrar("acceso_rapido", { tipo, elemento: String(it.t).slice(0, 40) });
+    if (it.ejemplos) { setVerEj((v) => !v); return; }
     if (!(it.reg || it.micro)) onCerrar();
     if (it.abre) window.dispatchEvent(new CustomEvent("dcuates:abrir-registro", { detail: it.abre }));
     if (it.reg) abrirRegistroPrevio(it.reg);
@@ -1066,6 +1084,21 @@ export function ModalAccesoRapido({ tipo, onCerrar, onAbrirProyecto, onAccion })
           {lista.map((it, i) => {
             if (it.grupo) return <p key={i} className="col-span-2 mt-2 text-[13px] font-black uppercase tracking-wide text-[#0f2d1e]">{it.grupo}</p>;
             const logo = it.modal ? (BOTONES_PORTADA.find((b) => b.modal === it.modal) || {}).img : null;
+            if (it.ejemplos && verEj) return (
+              <div key={i} className="col-span-2 rounded-2xl border-2 border-[#2E9E5B] bg-[#f1faf4] p-3 flex flex-col gap-2">
+                <p className="font-black uppercase text-[13px] text-[#0f2d1e]">{it.t}</p>
+                <button type="button" className="min-h-[48px] rounded-xl bg-[#2E9E5B] px-3 py-2 text-left font-black text-[14px] text-white" onClick={() => { registrar("acceso_rapido", { tipo, elemento: "ej_anuncios" }); onCerrar(); evt("dcuates:abrir-plus", "tablero"); }}>📣 Ejemplos de anuncios</button>
+                <button type="button" aria-expanded={verEjPag} className="min-h-[48px] rounded-xl bg-[#2E9E5B] px-3 py-2 text-left font-black text-[14px] text-white" onClick={() => setVerEjPag((v) => !v)}>🏪 Ejemplos de Páginas CUATE {verEjPag ? "▴" : "▾"}</button>
+                {verEjPag && (
+                  <div className="flex flex-col gap-2">
+                    {[["🩺 Ejemplo de Salud", "ejemplo-salud"], ["🍞 Ejemplo de Alimentos", "ejemplo-alimentos-panaderia"], ["💻 Ejemplo de Tecnología", "ejemplo-tecnologia"]].map(([t, slug]) => (
+                      <button key={slug} type="button" className="min-h-[44px] rounded-xl border-2 border-[#2E9E5B] bg-white px-3 py-2 text-left font-black text-[13.5px] text-[#0f2d1e]" onClick={() => { registrar("acceso_rapido", { tipo, elemento: "ej_" + slug }); onCerrar(); evt("dcuates:negocio", slug); }}>{t}</button>
+                    ))}
+                    <button type="button" className="min-h-[44px] rounded-xl border-2 border-[#2E9E5B] bg-white px-3 py-2 text-left font-black text-[13.5px] text-[#0f2d1e]" onClick={() => { onCerrar(); evt("dcuates:directorio"); }}>🔎 Ver todos los emprendimientos CUATE</button>
+                  </div>
+                )}
+              </div>
+            );
             return (
               <button
                 key={i}

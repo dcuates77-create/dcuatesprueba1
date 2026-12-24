@@ -41,7 +41,7 @@ export function VentanaMarca({ degradado, suave, emoji, titulo, invitacion, cier
             />
           )}
           <div className="flex justify-center"><LogoMarca tam={68} /></div>
-          <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-white/90">DCUATES · ¡Comparte y Gana!</p>
+          <p className="mt-2 text-[11px] font-black uppercase tracking-widest text-white/90">DCUATES · Conexiones que transforman vidas</p>
           <h3 className="mt-1 text-xl sm:text-2xl font-black leading-tight">
             <span aria-hidden="true">{emoji} </span>{titulo}
           </h3>
@@ -102,9 +102,9 @@ export function CasillaAcepto({ ac, id = "acepta_terminos_privacidad" }) {
       />
       <label htmlFor={id} className="text-xs sm:text-[13px] leading-snug font-semibold text-slate-800">
         He leído y acepto el{" "}
-        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("privacidad"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">Aviso de Privacidad</button>
+        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("privacidad"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">🔒 Aviso de Privacidad</button>
         {" "}y los{" "}
-        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("terminos"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">Términos y Condiciones</button>
+        <button type="button" onClick={(ev) => { ev.preventDefault(); abrirLegal("terminos"); }} className="font-black text-[#1B6F8A] underline underline-offset-2">📜 Términos y Condiciones</button>
         {" "}de la Comunidad.
       </label>
     </div>

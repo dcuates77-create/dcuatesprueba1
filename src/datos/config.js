@@ -1,4 +1,4 @@
-// =========================================================================
+// ========================================================================
 // src/datos/config.js — Datos generales: números, enlaces y menús
 // Solo datos: aquí se cambian textos sin tocar la lógica de la página.
 // =========================================================================
@@ -22,7 +22,7 @@ export const YOUTUBE_VIDEO_ID = "SUnE27QnnyI";
 // iframe); no hace falta tocar nada más en el código.
 // Sello de versión: se ve en pequeño al final de los accesos rápidos y en la
 // consola del navegador. Sirve para comprobar que el celular ya cargó lo último.
-export const VERSION_BUILD = "CLON15 · e117";
+export const VERSION_BUILD = "CLON15 · e132";
 // e59 — versión del Aviso de Privacidad que acepta la persona al registrarse (se anota en la hoja, columna «Aceptó aviso»). Súbela cuando cambies el aviso.
 export const VERSION_AVISO = "oct-2026 (borrador)";
 

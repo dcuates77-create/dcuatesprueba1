@@ -10,9 +10,9 @@ export const abrirAcceso = (tipo) => window.dispatchEvent(new CustomEvent("dcuat
 export const abrirTablero = (id) => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablero", { detail: id }));
 export const IDS_TABLERO = ["conoce", "participa", "colabora", "crece"];
 
-export default function Tablero({ paso, emoji, titulo, intro, color = "#1B6F8A", sub = null, tarjetas = [], hash, onCerrar, onRegistros, lista = false, lleno = false }) {
+export default function Tablero({ paso, emoji, titulo, intro, color = "#1B6F8A", sub = null, tarjetas = [], hash, onCerrar, onRegistros, onTodo, oculta = false, lista = false, lleno = false }) {
   return createPortal(
-    <div className="zj-fondo" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
+    <div className="zj-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
       <div className="zj-caja tb-caja">
         <MarcaVentana /><div className="zj-cab" style={{ borderBottom: `4px solid ${color}`, paddingBottom: 6 }}>
           <b>{emoji} {titulo}</b>
@@ -40,6 +40,12 @@ export default function Tablero({ paso, emoji, titulo, intro, color = "#1B6F8A",
             <span className="tb-t"><b>REGÍSTRATE Y PARTICIPA</b>
             <small>Libros, asesorías, mascotas, negocio, alianzas, voluntariado, ideas y más. Recibes tu folio.</small></span>
           </button>
+          {onTodo && (
+            <button type="button" className="tb-card tb-reg tb-todo" style={{ "--c": "#D32F2F" }} data-testid="tablero-todo" onClick={onTodo}>
+              <span className="tb-e" aria-hidden="true">🧭</span>
+              <span className="tb-t"><b>TODO LO QUE HAY</b><small>Índice general por áreas</small></span>
+            </button>
+          )}
         </div>
       </div>
       <style>{`
@@ -59,7 +65,7 @@ export default function Tablero({ paso, emoji, titulo, intro, color = "#1B6F8A",
 .tb-lista .tb-t{flex:1}
 .tb-go{font-size:26px;font-weight:900;color:#64748b;line-height:1}
 .tb-lista .tb-reg{flex-direction:row;align-items:center;border-bottom-width:6px;background:var(--dc-verde,#1F7A46);color:#fff}
-.tb-lista .tb-reg small{color:#e3f6ea}
+.tb-lista .tb-todo{background:#D32F2F}.tb-lista .tb-reg small{color:#e3f6ea}
 .tb-lista .tb-reg .tb-e{background:#fff}
 .tb-lleno .tb-card{background:var(--c);color:#fff;border-color:rgba(255,255,255,.75);border-left-color:rgba(0,0,0,.28)}.tb-lleno .tb-card:active{background:var(--c);filter:brightness(.92)}.tb-lleno .tb-card small,.tb-lleno .tb-go{color:#fff}.tb-lleno .tb-card .tb-e{background:#fff}.tb-lleno .tb-reg{background:var(--dc-verde,#1F7A46)}
 .tb-bloq{opacity:.85}

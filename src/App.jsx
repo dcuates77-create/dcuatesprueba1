@@ -23,11 +23,14 @@ import { detectarVideo, esPDF, galeriaDesdeColumna, irASeccion, paresBaserow, pr
 import BloqueCentral, { CarruselFinal, TABS as TABS_BC, ID_A_TAB } from "./BloqueCentral";
 import InicioNuevo from "./InicioNuevo.jsx";
 import InicioV2 from "./InicioV2.jsx";
+import GuiaInstalarHost, { BotonInstalar } from "./InstalarBoton.jsx";
 import GratitudVentanas from "./GratitudVentanas.jsx";
 import OpinionRapida from "./OpinionRapida.jsx";
 import Reservado from "./Reservado.jsx";
 import InvitaVecino from "./InvitaVecino.jsx";
 import FlechaBajar from "./FlechaBajar.jsx";
+import LoNuevoHost from "./LoNuevo.jsx";
+import GacetaHost from "./GacetaDcuates.jsx";
 import AvisoSinConexion from "./AvisoSinConexion.jsx";
 import { PistaDeslizar, hayPista } from "./AyudaFlotante.jsx";
 import { enlaceReporteProblema } from "./utilidades/reporte.js";
@@ -473,11 +476,8 @@ export default function App() {
     <footer className="bg-[#e8f5e9] text-[#0f2d1e] pt-12 pb-28 px-4 text-center space-y-8 border-t-4 border-[#0f2d1e]">
 
         <div className="flex items-center justify-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f2d1e] font-black text-white text-lg shrink-0">DC</span>
-          <div className="flex flex-col items-start leading-none">
-            <span className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#0f2d1e]"><span className="text-[#e65100]">D</span>CUATES</span>
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wide text-[#e65100] -mt-0.5">¡Comparte y Gana!</span>
-          </div>
+          <img src="/images/logo-circular.webp" alt="" className="h-12 w-12 object-contain shrink-0" />
+          <img src="/images/logo-titulo.webp" alt="DCUATES · Redes Solidarias · Conexiones que transforman vidas" className="h-12 w-auto object-contain rounded-xl bg-white px-1" />
         </div>
 
         <p className="max-w-xl mx-auto text-sm sm:text-base text-[#0f2d1e]/80 leading-relaxed font-medium">
@@ -640,12 +640,17 @@ export default function App() {
         onAbrirFAQ={() => setShowFAQ(true)}
       />
       <PistaDeslizar vista={vista} />
+      {/* e130: el cintillo de anuncios y logros pasa de arriba a ir fijo justo arriba del menú inferior. */}
+      <BarraNovedades fija />
       <AvisoSinConexion />
       {/* e93: la flecha flotante queda POR ENCIMA del menú de secciones (antes se escondía detrás) (e94: y a media pantalla). */}
       <div className="fb-env"><style>{".fb-env>*{z-index:36!important}"}</style><FlechaBajar /></div>
       <Reservado />
 
-      {/* Flecha "Subir" — abajo a la derecha, arriba de la barra inferior; aparece después de bajar un poco. */}
+      {/* e128: LO + NUEVO ocupa el lugar que tenía la flecha Subir (abajo a la derecha, arriba de la barra inferior); la flecha Subir pasa a la mitad de la página. */}
+      <LoNuevoHost bottom="calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 70px)" />
+      <GacetaHost />
+      {/* Flecha "Subir" — a la derecha, a media pantalla; aparece después de bajar un poco. */}
       {mostrarSubir && (
         <button
           type="button"
@@ -653,7 +658,7 @@ export default function App() {
           aria-label="Subir al inicio de la página"
           title="Subir al menú"
           className="fixed right-3 sm:right-6 z-50 h-12 w-12 flex items-center justify-center rounded-full bg-[#0f2d1e] text-white shadow-lg border-2 border-white/40 hover:bg-emerald-800 transition-colors"
-          style={{ bottom: hayPista(vista) ? "calc(var(--alto-ticker, 48px) + var(--alto-nav, 0px) + 70px)" : "calc(var(--alto-nav, 0px) + 12px)" }} data-testid="flecha-subir"
+          style={{ top: "calc(50vh - 24px)" }} data-testid="flecha-subir"
         >
           <span className="text-2xl leading-none font-black" aria-hidden="true">↑</span>
         </button>
@@ -664,7 +669,6 @@ export default function App() {
           (top-full), pegado al borde inferior, y que se mueva junto con todo
           el bloque al hacer scroll (igual que el header, que es sticky). */}
       <div id="encabezado-fijo" className="sticky top-0 z-40 relative">
-        <BarraNovedades />
         <SiteHeader
           onAbrirFAQ={() => setShowFAQ(true)}
           onAbrirPrivacidad={() => setShowPrivacy(true)}
@@ -764,6 +768,7 @@ export default function App() {
       <ConsultaFolio />
       <ClubInfo />
       <ClubPasos />
+      <GuiaInstalarHost />
       <TarjetaCuate onAbrirProyecto={setModalProyecto} />
       <Extras logros={logrosBanda} />
       <PuertasHost onAbrirProyecto={(id) => setModalProyecto(id)} />
@@ -797,10 +802,6 @@ export default function App() {
                 <span className="text-3xl leading-none" aria-hidden="true">❓</span>
                 <span>¿Qué necesitas hoy?<small className="block normal-case font-bold text-[12.5px] opacity-80">Apoyos, libros, mascotas, negocios y servicios</small></span>
               </button>
-              <button type="button" data-testid="nec-problema" onClick={() => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }} style={{ background: "#e2e8f0", color: "#0f2d1e" }} className="min-h-[64px] rounded-2xl shadow-md border-b-4 border-black/20 px-3 py-3 flex items-center gap-3 text-left font-black uppercase text-[14px] leading-tight">
-                <span className="text-2xl leading-none" aria-hidden="true">🛠️</span>
-                <span>Algo no funciona<small className="block normal-case font-bold text-[12.5px] opacity-80">Avísanos por WhatsApp; se manda solo lo necesario</small></span>
-              </button>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
@@ -809,7 +810,9 @@ export default function App() {
                 ["🛡️", "Escudo de seguridad", "#0f4c5c", () => setShowEscudo(true)],
                 ["❓", "Preguntas frecuentes", "#1B6F8A", () => setShowFAQ(true)],
                 ["🗺️", "Mapa del sitio", "#7A5AD8", () => setShowMapaSitio(true)],
-                ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }]
+                ["💬", "Dudas y atención por WhatsApp", "#25a244", () => { registrar("dudas_abrir"); setShowDudas(true); }],
+                ["🛠️", "Algo no funciona", "#64748B", () => { registrar("ayuda_opcion", { id: "problema" }); window.open(enlaceReporteProblema(), "_blank", "noopener"); }],
+                ["🧭", "Todo lo que hay", "#D32F2F", () => { registrar("ayuda_opcion", { id: "todo" }); window.dispatchEvent(new CustomEvent("dcuates:abrir-todo")); }]
               ].map(([e, t, c, f]) => (
                 <button key={t} type="button" onClick={f} style={{ background: c }} className="min-h-[88px] rounded-2xl text-white shadow-md border-b-4 border-black/25 px-2 py-3 flex flex-col items-center justify-center gap-1 text-center font-black uppercase text-[12px] leading-tight active:translate-y-0.5 transition-transform">
                   <span className="text-3xl leading-none" aria-hidden="true">{e}</span>
@@ -817,6 +820,7 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <BotonInstalar desde="necesitas" />
           </div>
         </section>
       <InvitaVecino />
@@ -993,6 +997,7 @@ export default function App() {
         /></Suspense>
       )}
 
+      <div aria-hidden="true" style={{ height: "var(--alto-ticker, 0px)" }} />
     </div>
   );
 }
