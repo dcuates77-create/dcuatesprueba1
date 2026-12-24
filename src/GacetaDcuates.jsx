@@ -167,7 +167,6 @@ const CSS = `
 .gz-pista{display:flex;width:max-content;animation:gzmarq calc(var(--n,3) * 9s) linear infinite}
 .gz-cint:hover .gz-pista,.gz-cint:active .gz-pista,.gz-cint:focus-within .gz-pista{animation-play-state:paused}
 @keyframes gzmarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.gz-cint{overflow-x:auto}.gz-pista{animation:none}.gz-dup{display:none}}
 .gz-cn{flex:none;margin:0 18px 0 0;padding:0 6px;border:0;background:none;font:900 13.5px Nunito,system-ui,sans-serif;color:#6b4423;white-space:nowrap;cursor:pointer;height:36px}
 .gz-x{flex:none;width:40px;height:40px;border-radius:999px;border:2px solid #6b4423;background:#fff;color:#3d2813;font-size:18px;font-weight:900;cursor:pointer}
 .gz-marca{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 4px}

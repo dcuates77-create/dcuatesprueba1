@@ -1135,7 +1135,7 @@ const CSS = `
     .bc-map{height:460px}
   .bc-text{font-size:19px}
 }
-@media (prefers-reduced-motion:reduce){.bc-panel{animation:none}.bc-fill,.bc-tab,.bc-chip,#encabezado-fijo,.bc-fija{transition:none}.bc-esq{animation:none}}
+@media (prefers-reduced-motion:reduce){.bc-panel{animation:none}.bc-fill,.bc-tab,.bc-chip,#encabezado-fijo,.bc-fija{transition:none}}
 `;
 
 // -------------------------------------------------------------------------

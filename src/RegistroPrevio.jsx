@@ -60,6 +60,23 @@ export default function RegistroPrevio() {
     window.addEventListener("dcuates:registro-previo", abre);
     return () => window.removeEventListener("dcuates:registro-previo", abre);
   }, []);
+  // e133: enlace directo a un registro (dcuates.com/#registro-<id>): abre ese formulario al entrar o si cambia el enlace.
+  useEffect(() => {
+    const alHash = () => {
+      try {
+        const m = decodeURIComponent(window.location.hash || "").match(/^#registro-([a-z0-9-]+)$/i);
+        if (!m) return;
+        const id = m[1].toLowerCase();
+        if (id === "tablon") { abrirTablon(""); return; }
+        if (!REGISTROS[id]) { window.dispatchEvent(new CustomEvent("dcuates:abrir-acceso", { detail: "registros" })); return; }
+        registrar("registro_por_enlace", { id });
+        setPila([]); setVerEj(false); setAct({ id });
+      } catch (e) {}
+    };
+    const t = setTimeout(alHash, 900);
+    window.addEventListener("hashchange", alHash);
+    return () => { clearTimeout(t); window.removeEventListener("hashchange", alHash); };
+  }, []);
   const cajaRef = React.useRef(null);
   // e126: al cambiar de registro (por «¿Quieres también…?») se sube solo al inicio.
   useEffect(() => { if (cajaRef.current) cajaRef.current.scrollTo({ top: 0, behavior: "smooth" }); }, [act && act.id]);
@@ -77,7 +94,7 @@ export default function RegistroPrevio() {
           {pila.length > 0 && <button type="button" className="rp-x rp-v" onClick={cerrar} aria-label="Volver">‹</button>}
           <b>{base.e} {base.titulo}</b>
           <BotonNavegacion />
-          <BotonCompartir hash="registros" titulo={base.titulo + " — DCUATES"} texto="Regístrate y participa en DCUATES" variante="circulo" />
+          <BotonCompartir hash={"registro-" + act.id} titulo={base.titulo + " — DCUATES"} texto={(base.intro ? String(base.intro).slice(0, 110).replace(/\s+\S*$/, "") + "… " : "") + "Regístrate y participa en DCUATES"} variante="circulo" />
           <button type="button" className="rp-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
         <p className="rp-i">{base.intro}</p>
