@@ -1,4 +1,4 @@
-// AGENDA (antes «Agenda Plus»): ventana con 4 botones — Agenda-Calendario, Mapas de la zona, Tablero de anuncios y Directorio PLUS.
+//  AGENDA (antes «Agenda Plus»): ventana con 4 botones — Agenda-Calendario, Mapas de la zona, Tablero de anuncios y Directorio PLUS.
 // Se abre con el evento dcuates:abrir-plus (detail opcional: "mapas" | "tablero" | "directorio") o con el hash #plus.
 import React, { useEffect, useMemo, useState } from "react";
 import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
