@@ -5,7 +5,11 @@
       "destination": "/api/n?slug=:slug"
     },
     {
-      "source": "/:alias(emprendimientos|libros|bienestar|asesorias|ecatepets|mascotas|circulo|publicidad|recomienda|alianzas|bazar|ventas|apoyo|donar|noticias|nosotros|beneficios|causas|negocios|valores|regalos|gratitud|solicitud|mapa|historias)",
+      "source": "/registro-:rid([a-z0-9-]+)",
+      "destination": "/api/p?id=registro-:rid"
+    },
+    {
+      "source": "/:alias(emprendimientos|libros|bienestar|asesorias|ecatepets|mascotas|circulo|publicidad|recomienda|alianzas|bazar|ventas|apoyo|donar|noticias|nosotros|beneficios|causas|negocios|valores|regalos|gratitud|solicitud|mapa|historias|escrito|gaceta|nuevo|todo|app|agenda|club|anuncio|pagina|ofrezco|necesito)",
       "destination": "/api/p?id=:alias"
     }
   ],
