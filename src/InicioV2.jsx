@@ -633,7 +633,7 @@ const CSS = `
 .v2-lema{margin:10px 4px 10px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:20px;line-height:1.22;font-weight:900;color:#0B6E78;letter-spacing:.1px}
 .v2-lema>span:not(.v2-co){flex:1;min-width:0}
 .v2-co{flex:none;font-size:26px;line-height:1;display:inline-block}
-@media(prefers-reduced-motion:no-preference){.v2-co{animation:v2lat 1.1s ease-in-out infinite}.v2-co:last-child{animation-delay:.55s}@keyframes v2lat{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}}
+.v2-co{animation:v2lat 1.1s ease-in-out infinite}.v2-co:last-child{animation-delay:.55s}@keyframes v2lat{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}
 .v2-hero{position:relative;height:124px;border-radius:20px;overflow:hidden;background:#14532d;flex:none}
 .v2-hero-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity 1.4s ease}
 .v2-bigb{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:8px 10px;background:#fff;border:2px solid #d7e8bd;border-radius:18px;text-align:left;cursor:pointer;color:#0f3b22}
@@ -769,7 +769,6 @@ const CSS = `
 .v3-sol .v3-b:nth-child(1) .v3-b-i{animation-delay:0s}.v3-sol .v3-b:nth-child(2) .v3-b-i{animation-delay:1.2s}.v3-sol .v3-b:nth-child(3) .v3-b-i{animation-delay:2.4s}.v3-sol .v3-b:nth-child(4) .v3-b-i{animation-delay:3.6s}.v3-sol .v3-b:nth-child(5) .v3-b-i{animation-delay:4.8s}.v3-sol .v3-b:nth-child(6) .v3-b-i{animation-delay:6s}
 .v2-reg-g .v3-rt:nth-child(1) svg{animation-delay:7.2s}.v2-reg-g .v3-rt:nth-child(2) svg{animation-delay:8.4s}.v2-reg-g .v3-rt:nth-child(3) svg{animation-delay:9.6s}
 @keyframes v3p{0%{scale:1}5%{scale:1.18}10%{scale:1}100%{scale:1}}
-@media (prefers-reduced-motion:reduce){.v2-sp,.v2-club-r .pc,.v2-mp-e,.v2-unete i,.v2-unete::after,.v3-b-i,.v3-rt svg{animation:none!important}.v2-sp{display:none}.v2-frase{animation:none}}
 .v2-club-b{align-self:flex-start}
 .v2-act{background:#fff;border:2px solid #efe6c8;border-radius:18px;padding:10px 6px}
 .v2-act-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}

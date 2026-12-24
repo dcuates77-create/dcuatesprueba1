@@ -166,5 +166,4 @@ const CSS = `
 .ag-ev b{font-size:16px;font-weight:900}
 .ag-ev p{margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.35}
 .ag-ev a{display:inline-block;margin-top:8px;font-weight:900;font-size:14px;color:#1B6F8A}
-@media(prefers-reduced-motion:reduce){.rg-b{animation:none}}
 `;

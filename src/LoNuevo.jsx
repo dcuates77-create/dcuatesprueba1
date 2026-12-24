@@ -115,12 +115,11 @@ const CSS_BTN = `
 .ln-s{font-size:22px;line-height:1}
 .ln-b{position:absolute;top:-9px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#d00;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
 @media(min-width:640px){.ln-star{right:20px}}
-@media(prefers-reduced-motion:no-preference){
 .ln-pulso{animation:lnglow 2s ease-in-out infinite}
 .ln-star .ln-s{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}
 .ln-s2{display:inline-block;animation:lnstar 1.6s ease-in-out infinite}.ln-s3{animation-delay:.8s}
 @keyframes lnglow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 0 rgba(255,200,40,0);filter:brightness(1)}50%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 16px 6px rgba(255,205,60,.95);filter:brightness(1.15)}}
-@keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(18deg);opacity:.6}}}
+@keyframes lnstar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(18deg);opacity:.6}}
 `;
 const CSS = `
 .ln-fondo{position:fixed;inset:0;z-index:97;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}

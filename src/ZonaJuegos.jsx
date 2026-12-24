@@ -495,5 +495,4 @@ const CSS = `
 .in-tips{margin:4px 0 8px;padding-left:18px;font-size:13.5px;font-weight:600;line-height:1.4}
 .in-redes{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}
 .in-redes a{flex:1 1 40%;display:grid;place-items:center;min-height:44px;border-radius:12px;background:#f1f5f2;font-weight:900;font-size:14px;color:#1f2a37;text-decoration:none}
-@media(prefers-reduced-motion:reduce){.rg-b,.rg-parar,.rg-rompe{animation:none}}
 `;
