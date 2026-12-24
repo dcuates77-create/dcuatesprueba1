@@ -219,7 +219,7 @@ export const REGISTROS = {
   ofrezco: R("ofrezco", "🎁", "Ofrezco", "OFR", "Ofrezco", "Tablón · Ofrezco",
     "Algo que puedes dar, prestar, vender con causa o hacer por alguien. Lo revisamos y, si lo autorizas, lo publicamos sin tu nombre ni tu teléfono.",
     [
-      { k: "cat", pub: "Categoria", etiqueta: "¿Qué ofreces?", tipo: "opciones", opciones: ["Producto", "Servicio", "Ayuda o voluntariado", "Libros", "Mascota", "Otro"], req: true },
+      { k: "cat", pub: "Categoria", etiqueta: "¿Qué ofreces?", tipo: "opciones", opciones: ["Producto", "Servicio", "Colaboración", "Donación", "Alianza", "Patrocinio", "Recomendación", "Hogar temporal", "Adopción", "Difusión", "Ayuda o voluntariado", "Asesoría o capacitación", "Espacio o local", "Transporte o traslado", "Libros", "Mascota", "Otro"], req: true },
       { k: "tit", pub: "Titulo", etiqueta: "Título corto", max: 80, req: true, ph: "Ej. Regalo cuna en buen estado" },
       { k: "d", pub: "Texto", etiqueta: "Cuéntanos más", tipo: "area", max: 300, req: true, ph: "Estado, cantidad, horarios, condiciones…" },
       ZONA,
@@ -228,7 +228,7 @@ export const REGISTROS = {
   necesito: R("necesito", "🙏", "Necesito", "NEC", "Necesito", "Tablón · Necesito",
     "Algo que te hace falta: una cosa, un servicio, una recomendación o una mano. Lo revisamos y, si lo autorizas, lo publicamos sin tu nombre ni tu teléfono.",
     [
-      { k: "cat", pub: "Categoria", etiqueta: "¿Qué necesitas?", tipo: "opciones", opciones: ["Producto", "Servicio", "Recomendación", "Ayuda o voluntariado", "Libros", "Mascota", "Otro"], req: true },
+      { k: "cat", pub: "Categoria", etiqueta: "¿Qué necesitas?", tipo: "opciones", opciones: ["Producto", "Servicio", "Colaboración", "Donación", "Alianza", "Patrocinio", "Recomendación", "Hogar temporal", "Adopción", "Difusión", "Ayuda o voluntariado", "Asesoría o capacitación", "Espacio o local", "Transporte o traslado", "Libros", "Mascota", "Otro"], req: true },
       { k: "tit", pub: "Titulo", etiqueta: "Título corto", max: 80, req: true, ph: "Ej. Busco silla de ruedas prestada" },
       { k: "d", pub: "Texto", etiqueta: "Cuéntanos más", tipo: "area", max: 300, req: true, ph: "Qué necesitas, para cuándo, en qué zona…" },
       ZONA,

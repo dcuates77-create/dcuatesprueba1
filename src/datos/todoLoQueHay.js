@@ -11,6 +11,9 @@ const INFORMACION = { t: "ℹ️ INFORMACIÓN DE LA PÁGINA", items: [
   { emoji: "🪪", t: "Pase CUATE (Club)", d: "Cómo funciona y qué beneficios da", ev: "dcuates:club-info" },
   { emoji: "🏪", t: "Directorio de emprendimientos CUATE", d: "Páginas de negocios de la comunidad", ev: "dcuates:directorio" },
   { emoji: "🧺", t: "Tablón: lo que compartimos y recibimos", d: "Ofertas, necesidades, adopciones, libros…", reg: "tablon" },
+  { emoji: "📰", t: "GACETA DCUATES", d: "Noticias, bitácora de proyectos e información de valor", ev: "dcuates:abrir-gaceta" },
+  { emoji: "⭐", t: "LO + NUEVO", d: "Las novedades más recientes", ev: "dcuates:abrir-lonuevo" },
+  { emoji: "📲", t: "Pon DCUATES como app en tu celular", d: "Ícono en tu pantalla de inicio", ev: "dcuates:instalar" },
   { emoji: "🗺️", t: "Mapa de la página", d: "Todo en un solo lugar", acc: "mapa" },
 ] };
 
