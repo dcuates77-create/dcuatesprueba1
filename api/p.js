@@ -32,18 +32,181 @@ const ENLACES = {
   donar: { alias: "apoyo" },
   noticias: { hash: "proyecto-noticias", titulo: "Noticias de la comunidad", texto: "Lo que pasa en tu colonia: eventos, convocatorias y buenas noticias.", img: "/images/og/noticias.jpg" },
   // Pestañas
-  nosotros: { hash: "nosotros", titulo: "Nosotros · DCUATES", texto: "Juntos hacemos una mejor comunidad. Conoce quiénes somos y cómo puedes sumar." },
-  beneficios: { hash: "beneficios", titulo: "Beneficios para tu comunidad", texto: "Libros, asesorías, bienestar y apoyo para tus mascotas, todo gratis." },
-  causas: { hash: "causas", titulo: "Causas que cambian vidas", texto: "Cada proyecto es una forma concreta de apoyar a alguien de tu comunidad." },
+  nosotros: { hash: "nosotros", titulo: "Nosotros · DCUATES", texto: "Juntos hacemos una mejor comunidad. Conoce quiénes somos y cómo puedes sumar.", img: "/images/og/nosotros.jpg" },
+  beneficios: { hash: "beneficios", titulo: "Beneficios para tu comunidad", texto: "Libros, asesorías, bienestar y apoyo para tus mascotas, todo gratis.", img: "/images/og/beneficios.jpg" },
+  causas: { hash: "causas", titulo: "Causas que cambian vidas", texto: "Cada proyecto es una forma concreta de apoyar a alguien de tu comunidad.", img: "/images/og/causas.jpg" },
   emprendimientos: { hash: "negocios-cuate", titulo: "Emprendimientos CUATE", texto: "Emprendimientos de tu comunidad con beneficios para los Cuates. Descubre, compara y apoya lo local.", img: "/images/og/emprendimientos.jpg" },
-  negocios: { hash: "negocios", titulo: "Negocios locales aliados", texto: "Compra local, crece en comunidad. Encuentra negocios aliados o registra el tuyo gratis." },
-  valores: { hash: "valores", titulo: "Los valores que nos unen", texto: "Confianza, alianzas y buenas noticias de la comunidad." },
-  regalos: { hash: "regalos", titulo: "Retos y regalos DCUATES", texto: "Retos que nos hacen mejores y regalos para quienes participan." },
-  gratitud: { hash: "gratitud", titulo: "Gratitud", texto: "Reconocemos a quienes hacen el bien en nuestra comunidad." },
+  negocios: { hash: "negocios", titulo: "Negocios locales aliados", texto: "Compra local, crece en comunidad. Encuentra negocios aliados o registra el tuyo gratis.", img: "/images/og/negocios.jpg" },
+  valores: { hash: "valores", titulo: "Los valores que nos unen", texto: "Confianza, alianzas y buenas noticias de la comunidad.", img: "/images/og/valores.jpg" },
+  regalos: { hash: "regalos", titulo: "Retos y regalos DCUATES", texto: "Retos que nos hacen mejores y regalos para quienes participan.", img: "/images/og/regalos.jpg" },
+  gratitud: { hash: "gratitud", titulo: "Gratitud", texto: "Reconocemos a quienes hacen el bien en nuestra comunidad.", img: "/images/og/gratitud.jpg" },
+  // e134: enlaces cortos nuevos (cada uno con su imagen en public/images/og/; vercel.json debe tener el mismo nombre).
+  escrito: { hash: "registro-escrito", titulo: "Comparte tu noticia o escrito", texto: "Para la GACETA DCUATES: firma con tu nombre, seudónimo o anónimo.", img: "/images/og/escrito.jpg" },
+  gaceta: { hash: "gaceta", titulo: "GACETA DCUATES", texto: "Noticias, bitácora de proyectos e información de valor de tu comunidad.", img: "/images/og/gaceta.jpg" },
+  nuevo: { hash: "lo-nuevo", titulo: "LO + NUEVO en DCUATES", texto: "Las novedades más recientes de tu comunidad.", img: "/images/og/nuevo.jpg" },
+  todo: { hash: "todo", titulo: "TODO LO QUE HAY en DCUATES", texto: "Índice general por áreas: registros, proyectos e información.", img: "/images/og/todo.jpg" },
+  app: { hash: "app", titulo: "Pon DCUATES como app en tu celular", texto: "Un ícono en tu pantalla de inicio, sin barra del navegador.", img: "/images/og/app.jpg" },
+  agenda: { hash: "plus", titulo: "Agenda de la comunidad", texto: "Eventos, clima, mapas y recordatorios de tu comunidad.", img: "/images/og/agenda.jpg" },
+  club: { hash: "registro-club", titulo: "Únete al Club DCUATES", texto: "Sé NUESTRO CUATE: Pase, puntos y beneficios.", img: "/images/og/club.jpg" },
+  anuncio: { hash: "registro-anuncio", titulo: "Tu anuncio gratis", texto: "Título, texto y listo. Sin costo para tu comunidad.", img: "/images/og/anuncio.jpg" },
+  pagina: { hash: "registro-pagina", titulo: "Tu Página CUATE gratis", texto: "Tu página con beneficios para ti y tus clientes.", img: "/images/og/pagina.jpg" },
+  ofrezco: { hash: "registro-ofrezco", titulo: "OFREZCO · Lo que puedes sumar", texto: "Producto, servicio, colaboración, donación, alianza y más.", img: "/images/og/ofrezco.jpg" },
+  necesito: { hash: "registro-necesito", titulo: "NECESITO · Pide apoyo o servicios", texto: "Cuéntanos qué necesitas; tu comunidad te ayuda.", img: "/images/og/necesito.jpg" },
   // Otras secciones
-  solicitud: { hash: "solicitudes", titulo: "Registra tu solicitud", texto: "Cuéntanos qué necesitas y te contactamos por WhatsApp." },
-  mapa: { hash: "mapa-negocios", titulo: "Mapa de negocios locales", texto: "Encuentra comercios aliados cerca de ti en Jardines de Morelos." },
-  historias: { hash: "historias-reflexiones", titulo: "Historias que inspiran", texto: "Videos y reflexiones de nuestra comunidad." }
+  solicitud: { hash: "solicitudes", titulo: "Registra tu solicitud", texto: "Cuéntanos qué necesitas y te contactamos por WhatsApp.", img: "/images/og/solicitud.jpg" },
+  mapa: { hash: "mapa-negocios", titulo: "Mapa de negocios locales", texto: "Encuentra comercios aliados cerca de ti en Jardines de Morelos.", img: "/images/og/mapa.jpg" },
+  historias: { hash: "historias-reflexiones", titulo: "Historias que inspiran", texto: "Videos y reflexiones de nuestra comunidad.", img: "/images/og/historias.jpg" }
+};
+
+const REG_OG = {
+ "libros": [
+  "Préstamo gratuito de libros",
+  "libros"
+ ],
+ "ecatepets": [
+  "Ecatepets · bienestar animal",
+  "ecatepets"
+ ],
+ "asesorias": [
+  "Asesoría gratuita",
+  "asesorias"
+ ],
+ "asesor": [
+  "Ser asesor voluntario",
+  "asesor"
+ ],
+ "alianza": [
+  "Alianza ganar-ganar",
+  "alianzas"
+ ],
+ "pagina": [
+  "Tu Página CUATE",
+  "pagina"
+ ],
+ "anuncio": [
+  "Tu anuncio gratis",
+  "anuncio"
+ ],
+ "renovar": [
+  "Renueva tu anuncio",
+  "anuncio"
+ ],
+ "conexion": [
+  "Conexión de valor",
+  "conexion"
+ ],
+ "recibimos": [
+  "Lo que recibimos",
+  "recibimos"
+ ],
+ "escrito": [
+  "Comparte tu noticia o escrito",
+  "escrito"
+ ],
+ "circulo": [
+  "Círculo de Confianza",
+  "circulo"
+ ],
+ "bazar": [
+  "Bazares y mercados",
+  "bazar"
+ ],
+ "bienestar": [
+  "Bienestar y recreación",
+  "bienestar"
+ ],
+ "noticias": [
+  "Agenda y noticias de la comunidad",
+  "noticias"
+ ],
+ "retovisitas": [
+  "Reto del mes: visita emprendimientos CUATE",
+  "retos"
+ ],
+ "reto": [
+  "Propón un reto",
+  "retos"
+ ],
+ "regalo": [
+  "Propón un regalo",
+  "regalos"
+ ],
+ "gratitud": [
+  "Deja un gracias o propón un reconocimiento",
+  "gracias"
+ ],
+ "extraviado": [
+  "Reportar un caso",
+  "extraviado"
+ ],
+ "aportacion": [
+  "Aportación para causas",
+  "aportacion"
+ ],
+ "clave": [
+  "Solicitar clave de la Zona de aliados",
+  "negocios"
+ ],
+ "horario": [
+  "Publicar horario de mi negocio",
+  "negocios"
+ ],
+ "interes": [
+  "Recibir información de valor",
+  "nuevo"
+ ],
+ "otro-perfil": [
+  "Otro perfil",
+  "logo"
+ ],
+ "iniciativa": [
+  "Tu iniciativa puede ser un beneficio",
+  "iniciativa"
+ ],
+ "ofrezco": [
+  "Ofrezco",
+  "ofrezco"
+ ],
+ "necesito": [
+  "Necesito",
+  "necesito"
+ ],
+ "interesa": [
+  "Me interesa",
+  "logo"
+ ],
+ "solicitud": [
+  "Registra tu solicitud",
+  "solicitud"
+ ],
+ "voluntario": [
+  "Quiero ser voluntario(a)",
+  "voluntario"
+ ],
+ "ventas": [
+  "Ventas con causa",
+  "ventas"
+ ],
+ "invitar": [
+  "Invita a tu comunidad",
+  "invitar"
+ ],
+ "difusion": [
+  "Ya difundí DCUATES",
+  "invitar"
+ ],
+ "recomendar": [
+  "Recomienda a alguien",
+  "recomendar"
+ ],
+ "club": [
+  "Únete al Club DCUATES",
+  "club"
+ ],
+ "puerta-participar": [
+  "Quiero participar o proponer algo",
+  "logo"
+ ]
 };
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,6 +215,11 @@ export default function handler(req, res) {
   let id = String((req.query && req.query.id) || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
   let e = ENLACES[id];
   if (e && e.alias) { id = e.alias; e = ENLACES[id]; }
+  // e134: dcuates.com/registro-<id> abre ese registro con su imagen (REG_OG: título e imagen de public/images/og/).
+  if (!e && id.startsWith("registro-") && REG_OG[id.slice(9)]) {
+    const [t, im] = REG_OG[id.slice(9)];
+    e = { hash: id, titulo: t, texto: "Regístrate y recibe tu folio: es sencillo y sin costo. Suma con DCUATES.", img: im === "logo" ? undefined : "/images/og/" + im + ".jpg" };
+  }
 
   // Si el enlace no existe, manda a la portada.
   if (!e) {
