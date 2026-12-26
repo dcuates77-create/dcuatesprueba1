@@ -24,6 +24,8 @@ import Reacciones from "./Reacciones.jsx"; // e104a
 import { claveSegura } from "./utilidades/reacciones.js";
 
 export const abrirTablon = (filtro = "") => window.dispatchEvent(new CustomEvent("dcuates:abrir-tablon", { detail: filtro }));
+// e135b: espacio ÚNICO (sin «Qué compartimos / recibimos» ni filtros): abrirTablonSolo("Otros") = Catálogo CUATES · abrirTablonSolo("Emprendimientos") = Emprendimientos CUATE
+export const abrirTablonSolo = (filtro) => abrirTablon("solo:" + filtro);
 
 const FILTROS = [["", "Todo"], ["Ofrezco", "🎁 Ofrezco"], ["Necesito", "🙏 Necesito"], ["Otros", "🗂️ Catálogo CUATES"], ["Emprendimientos", "🏪 Emprendimientos CUATE"], ["Adopciones", "🐾 Adopciones"], ["Extraviados", "🔎 Extraviados"], ["Libros", "📚 Libros"], ["Recomendaciones", "⭐ Recomendaciones"]];
 const COLOR = { Ofrezco: "#1F7A46", Necesito: "#B7791F", Adopciones: "#8a4fbf", Extraviados: "#C2410C", Libros: "#1B6F8A", Emprendimientos: "#0B6E66", Recomendaciones: "#B45309", Otros: "#5b4bb5" };
@@ -57,10 +59,11 @@ export default function Tablon() {
   const [q, setQ] = useState("");
   const [ver, setVer] = useState("");
   const [sub, setSub] = useState("");
+  const [solo, setSolo] = useState(false);
   const cerrar = () => setAbierto(false);
   const oculta = useAtras(abierto, cerrar, { hub: true }); // hub: se oculta mientras hay otra ventana encima y reaparece al cerrarla
   useEffect(() => {
-    const abre = (e) => { setFiltro(typeof e.detail === "string" ? e.detail : ""); setAbierto(true); registrar("tablon_abierto", {}); };
+    const abre = (e) => { const d = typeof e.detail === "string" ? e.detail : ""; const es = d.indexOf("solo:") === 0; setSolo(es); setFiltro(es ? d.slice(5) : d); setAbierto(true); registrar("tablon_abierto", {}); };
     window.addEventListener("dcuates:abrir-tablon", abre);
     return () => window.removeEventListener("dcuates:abrir-tablon", abre);
   }, []);
@@ -71,7 +74,7 @@ export default function Tablon() {
   const solicitar = (it) => {
     registrar("catalogo_solicitar", { t: it.t });
     const a = it.a;
-    if (a.tablon !== undefined) { setFiltro(a.tablon); return; }
+    if (a.tablon !== undefined) { setSolo(false); setFiltro(a.tablon); return; }
     cerrar();
     setTimeout(() => { if (a.neg) abrirNegocio(a.neg); else if (a.dir) abrirDirectorio(); else ejecutar(a); }, 150);
   };
@@ -81,26 +84,26 @@ export default function Tablon() {
   const necesitar = () => abrirRegistroPrevio("necesito");
   const meInteresa = (x) => abrirRegistroPrevio("interesa", { valores: { ref: `${x.id} · ${x.t}`.slice(0, 160) } });
   return createPortal(
-    <div className="tb-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="¿Qué compartimos / recibimos?" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
+    <div className="tb-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={solo ? (filtro === "Emprendimientos" ? "Emprendimientos CUATE" : "Catálogo CUATES") : "¿Qué compartimos / recibimos?"} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
       <div className="tb-caja">
         <div style={{ background: "#fff", padding: "8px 14px 4px" }}><MarcaVentana /></div>
         <div className="tb-cab">
-          <b>🧺 ¿Qué compartimos / recibimos?</b>
+          <b>{solo ? (filtro === "Emprendimientos" ? "🏪 Emprendimientos CUATE" : "🗂️ Catálogo CUATES") : "🧺 ¿Qué compartimos / recibimos?"}</b>
           <BotonNavegacion />
           <BotonCompartir hash="lo-que-compartimos" titulo="Lo que compartimos — DCUATES" texto="Lo que la comunidad ofrece y necesita" variante="circulo" />
           <button type="button" className="tb-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
-        <VideoEspacio clave="compartir" titulo="Cómo compartir en DCUATES" />
-        <p className="tb-i">Cosas, servicios, ayuda, adopciones y libros que alguien de la comunidad ofrece o necesita. Nadie publica su nombre ni su teléfono: DCUATES hace la conexión.</p>
-        <div className="tb-acc">
+        {!solo && <VideoEspacio clave="compartir" titulo="Cómo compartir en DCUATES" />}
+        {!solo && <p className="tb-i">Cosas, servicios, ayuda, adopciones y libros que alguien de la comunidad ofrece o necesita. Nadie publica su nombre ni su teléfono: DCUATES hace la conexión.</p>}
+        {!solo && <div className="tb-acc">
           <button type="button" className="tb-cb" data-testid="tb-btn-catalogo" onClick={() => setFiltro("Otros")}>🗂️ CATÁLOGO CUATES<small>Todo lo que DCUATES comparte</small></button>
           <button type="button" className="tb-eb" data-testid="tb-btn-emprendimientos" onClick={() => setFiltro("Emprendimientos")}>🏪 EMPRENDIMIENTOS CUATE<small>Emprendimientos de la comunidad</small></button>
           <button type="button" className="tb-rec" data-testid="tb-btn-recibimos" onClick={() => abrirRegistroPrevio("recibimos")}>🎀 RECIBIMOS: lo que puedes sumar (libros, difusión, conexiones, donativos)</button>
-        </div>
-        <div className="tb-fil" role="tablist">
+        </div>}
+        {!solo && <div className="tb-fil" role="tablist">
           {FILTROS.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={filtro === k} className={filtro === k ? "on" : ""} onClick={() => setFiltro(k)}>{t}</button>)}
-        </div>
+        </div>}
         {filtro === "Extraviados" && (
           <div className="tb-ext" data-testid="extraviados-aviso">
             <p className="tb-ea">🚨 {texto("extraviados_aviso", "Si se trata de una persona, llama primero al 911 o a la Fiscalía. DCUATES solo ayuda a difundir fichas verificadas, sin datos de menores si no hay autorización de su familia.")}</p>

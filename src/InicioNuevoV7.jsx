@@ -9,7 +9,6 @@ import { abrirPuerta } from "./PuertasDcuates.jsx";
 import { PUERTAS_BASE, PUERTAS_MAS, puertaPorId } from "./datos/puertas.js";
 import { BOTONES_PORTADA } from "./datos/proyectos.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
-import { useGaceta, abrirGaceta } from "./GacetaDcuates.jsx";
 import { registrar } from "./analitica.js";
 
 const quieto = () => { try { return document.hidden || document.body.classList.contains("dc-quieto"); } catch (e) { return false; } };
@@ -23,50 +22,38 @@ export const CAMINOS = [
 ];
 
 export function CuatroBotones({ Ico, onAbre }) {
+  const btn = (c) => (
+    <button key={c.k} type="button" className="n7-btn" style={{ background: c.c }} onClick={() => { registrar("v7_boton", { k: c.k }); onAbre(c.k); }}>
+      <Ico n={c.ic} c="#fff" s={38} />
+      <span className="n7-bt"><b>{c.t}</b><small>{c.s}</small><i>{c.verbo}</i></span>
+      <Ico n="flecha" c="#fff" s={22} />
+    </button>
+  );
   return (
-    <section className="n7-cuatro" aria-label="Descubre cómo participar" data-testid="v7-cuatro">
+    <section className="n7-cuatro" aria-label="Bienvenida y caminos" data-testid="v7-cuatro">
       <style>{CSS7}</style>
+      <div className="n7-bienv">
+        <h2>BIENVENID@ A NUESTRA RED<br />DCUATES</h2>
+        <p>Aquí encuentras lo que necesitas, lo que puedes dar<br />y lo que podemos lograr juntos.</p>
+      </div>
+      {btn(CAMINOS[0])}
       <div className="n7-enc">
         <h2>DESCUBRE CÓMO PARTICIPAR</h2>
-        <p>Descubre nuevas oportunidades de apoyo y desarrollo mutuo</p>
+        <p>Descubre nuevas oportunidades de apoyo y desarrollo mutuo.</p>
       </div>
-      {CAMINOS.map((c) => (
-        <button key={c.k} type="button" className="n7-btn" style={{ background: c.c }} onClick={() => { registrar("v7_boton", { k: c.k }); onAbre(c.k); }}>
-          <span className="n7-num" aria-hidden="true">{c.n}</span>
-          <Ico n={c.ic} c="#fff" s={38} />
-          <span className="n7-bt"><b>{c.t}</b><small>{c.s}</small><i>{c.verbo}</i></span>
-          <Ico n="flecha" c="#fff" s={22} />
-        </button>
-      ))}
+      {CAMINOS.slice(1).map(btn)}
     </section>
   );
 }
 
-// ---- Tira de la Gaceta: un titular que rota; al tocar se abre la Gaceta ----
-export function TiraGaceta() {
-  const arts = useGaceta().slice(0, 6);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (arts.length < 2) return undefined;
-    const t = setInterval(() => { if (!quieto()) setI((x) => (x + 1) % arts.length); }, 4500);
-    return () => clearInterval(t);
-  }, [arts.length]);
-  const a = arts[i % (arts.length || 1)];
-  return (
-    <button type="button" className="n7-tira" onClick={() => { registrar("v7_gaceta_tira"); abrirGaceta(a && a.id ? a.id : ""); }} data-testid="v7-gaceta-tira">
-      <i>GACETA</i>
-      <span key={i}>{a ? a.titulo : "Noticias, bitácora de proyectos e información de valor"}</span>
-      <b aria-hidden="true">›</b>
-    </button>
-  );
-}
-
 // ---- Proyectos insignia: carrusel con formato Gaceta ----------------------
+const imgDe = (modal) => { const b = BOTONES_PORTADA.find((x) => x.modal === modal); return b && b.img ? b.img : ""; };
 const INSIGNIA = [
   { id: "libros", t: "LA BIBLIOBICI Y AMIGOS", s: "Libros que van y vienen por la comunidad: pide, dona o sé voluntario/a.", img: "/images/bb.webp", c: "#1B6F8A", accion: (f) => f.abrirProyecto("libros") },
   { id: "ecatepets", t: "ECATEPETS", s: "Bienestar animal: adopta, hogar temporal y casos de mascotas extraviadas.", img: "/images/Ecatepets.webp", c: "#B4531A", accion: (f) => f.abrirProyecto("ecatepets") },
-  { id: "anuncio", t: "TU ANUNCIO GRATIS", s: "Tu negocio, servicio o causa, sin costo y con condiciones claras.", img: "/images/og/anuncio.jpg", c: "#8A5A00", accion: () => abrirRegistroPrevio("anuncio", {}) },
-  { id: "mas", t: "Y MÁS…", s: "Asesorías, bienestar, publicidad, alianzas, apoyo y todo lo demás.", img: "", c: "#12355B", accion: (f) => f.todoHay() }
+  { id: "anuncio", t: "TU ANUNCIO GRATIS", s: "Tu promoción, negocio o causa, sin costo y con condiciones claras.", img: "/images/og/anuncio.jpg", c: "#8A5A00", accion: (f) => f.abrirProyecto("anuncio") },
+  { id: "asesorias", t: "ASESORÍAS GRATUITAS", s: "Orientación legal, de negocio, educativa y personal. Pide una o sé asesor/a.", img: imgDe("asesorias"), c: "#1B6F8A", accion: (f) => f.abrirProyecto("asesorias") },
+  { id: "mas", t: "Y MÁS…", s: "Bienestar, publicidad, alianzas, apoyo y todo lo demás.", img: "", c: "#12355B", accion: (f) => f.todoHay() }
 ];
 
 export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
@@ -124,13 +111,13 @@ const LINEA = {
 
 const VENT = {
   "v7-conoce": {
-    t: "CONOCE DCUATES", sub: "Qué es, cómo funciona y quiénes somos", verbo: "CONOCER", c: "#B85A00", hash: "conoce-dcuates",
+    t: "¿QUÉ ES DCUATES?", sub: "Conoce nuestra visión, qué nos une, cómo funciona este ecosistema y todo lo que podemos construir juntos.", verbo: "CONOCE · COMPRENDE · DESCUBRE", c: "#B85A00", hash: "conoce-dcuates",
     camino: "Elige qué quieres conocer", cards: [], tarjetas: "Lo esencial",
     reg: { titulo: "Da tu primer paso", d: "Elige cómo quieres empezar.", gran: "EMPEZAR", granAcc: "club", chips: [["Quiero mi Pase DCUATES", "club"], ["Recibir información de valor", "interes"], ["Instalar la app", "instalar"], ["Solo quiero conocer", "cerrar"]] },
     cruce: ["v7-solicitar", "v7-compartir", "v7-sumar"]
   },
   "v7-solicitar": {
-    t: "¿QUÉ NECESITAS?", sub: "¿Cómo te podríamos apoyar?", verbo: "SOLICITAR", c: "#C73E2A", hash: "que-necesitas",
+    t: "¿QUÉ NECESITAS?", sub: "Cuéntanos qué buscas. Podemos ayudarte a encontrar apoyo, orientación, productos, servicios y nuevas oportunidades.", verbo: "BUSCAR · SOLICITAR · ENCONTRAR APOYO", c: "#C73E2A", hash: "que-necesitas",
     camino: "Elige tu camino", tarjetas: "Lo que hay para ti", cards: ["libros", "asesorias", "bienestar", "ecatepets"],
     reg: { titulo: "¿No encuentras lo que buscas?", d: "Elige qué necesitas. Tu petición se muestra solo con alias o folio, nunca con tus datos personales.", gran: "SOLICITAR APOYO", granAcc: "necesito",
       chips: [["Pedir un libro o material", "libros"], ["Asesoría", "asesorias"], ["Adopción u hogar temporal", "ecatepets"], ["Reportar mascota extraviada", "extraviado"], ["Recomendación o conexión", "conexion"], ["Apoyo o donación", "necesito"], ["Otro", "necesito"],
@@ -138,16 +125,16 @@ const VENT = {
     cruce: ["v7-conoce", "v7-compartir", "v7-sumar"]
   },
   "v7-compartir": {
-    t: "¿CÓMO TE GUSTARÍA COMPARTIR?", sub: "¿Cómo podrías apoyar a quien lo necesite?", verbo: "COMPARTIR", c: "#0B6E66", hash: "como-compartir",
+    t: "¿CÓMO TE GUSTARÍA COMPARTIR?", sub: "Comparte lo que sabes, tienes, haces o puedes ofrecer. Todo puede abrir nuevas posibilidades para alguien más.", verbo: "OFRECER · COMPARTIR · APOYAR", c: "#0B6E66", hash: "como-compartir",
     camino: "Elige tu camino", tarjetas: "Lo que puedes dar", cards: ["donaciones", "recomienda-evalua-gana", "noticias", "ecatepets"],
     reg: { titulo: "Quiero compartir algo", d: "Elige cómo quieres compartir.", gran: "REGISTRAR LO QUE OFREZCO", granAcc: "ofrezco",
-      chips: [["Donar libros", "libros"], ["Donación", "aportacion"], ["Alianza", "alianza"], ["Recomendación o conexión", "conexion"], ["Difusión", "difusion"], ["Hogar temporal o adopción", "ecatepets"], ["Asesoría o capacitación", "asesor"],
+      chips: [["Donar libros", "libros"], ["Donación", "aportacion"], ["Alianza", "alianza"], ["Recomendación o conexión", "conexion"], ["Ya difundí DCUATES", "difusion"], ["Hogar temporal o adopción", "ecatepets"], ["Asesoría o capacitación", "asesor"],
         ["Patrocinio", "alianza"], ["Colaboración", "ofrezco"], ["Espacio o local", "ofrezco"], ["Transporte o traslado", "ofrezco"], ["Noticia o escrito para la Gaceta", "escrito"], ["Otro", "ofrezco"]] },
     extra: { titulo: "Y si ya recibiste algo, cuéntalo", d: "Registrar lo recibido ayuda a agradecer y a mostrar lo que funciona.", boton: "REGISTRAR LO QUE RECIBÍ", acc: "recibimos" },
     cruce: ["v7-conoce", "v7-solicitar", "v7-sumar"]
   },
   "v7-sumar": {
-    t: "¿CÓMO PODEMOS SUMAR?", sub: "Multiplicamos talentos para generar apoyos y beneficios mutuos y comunitarios", verbo: "SUMAR", c: "#5B3FC0", hash: "como-sumar",
+    t: "¿CÓMO PODEMOS SUMAR?", sub: "Conectemos talentos, experiencias y voluntades para impulsar proyectos, generar beneficios y fortalecer nuestra comunidad.", verbo: "CONECTAR · COLABORAR · MULTIPLICAR", c: "#5B3FC0", hash: "como-sumar",
     camino: "Elige tu camino", tarjetas: "Talentos y proyectos que suman", cards: ["circulo-confianza", "alianzas-tarjeta", "bazares", "ventas-con-causa"],
     reg: { titulo: "Quiero sumarme o proponer", d: "Elige cómo quieres sumar.", gran: "SUMARME O PROPONER", granAcc: "iniciativa",
       chips: [["Voluntariado", "voluntario"], ["Iniciativa o proyecto propio", "iniciativa"], ["Colaboración", "ofrezco"], ["Alianza", "alianza"], ["Círculo de Confianza", "circulo"], ["Sumar una actividad a la agenda", "noticias"], ["Ser asesor/a voluntario/a", "asesor"],
@@ -263,10 +250,12 @@ export function VentanaCamino({ ven, setVen, onCerrar, onAbrirProyecto, acciones
 
 export const CSS7 = `
 .n7-cuatro{margin:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.n7-enc{margin-top:6px}
 .n7-enc h2{margin:0;font-size:18px;line-height:1.15;font-weight:900;color:#08743B;letter-spacing:.4px}
 .n7-enc p{margin:3px 0 4px;font-size:13px;line-height:1.3;color:#3a4654}
 .n7-btn{display:flex;align-items:center;gap:10px;padding:0 14px;border:0;border-radius:16px;color:#fff;min-height:96px;text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18)}
-.n7-num{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex:none}
+.n7-bienv h2{margin:0;font-size:21px;line-height:1.12;font-weight:900;color:#08743B;letter-spacing:.3px}
+.n7-bienv p{margin:6px 0 2px;font-size:14px;line-height:1.35;color:#3a4654}
 .n7-bt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .n7-bt b{font-size:15px;line-height:1.15;font-weight:900;letter-spacing:.2px}
 .n7-bt small{font-size:12.5px;line-height:1.25}

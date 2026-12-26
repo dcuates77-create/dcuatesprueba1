@@ -11,8 +11,8 @@ import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import { GacetaBoton } from "./GacetaDcuates.jsx";
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
 import { proximos, fechaLinda } from "./utilidades/calendario.js";
-import { agendaDesdeZona, RETOS_DIA, NECESIDADES_BASE, retosDesdeZona, necesidadesDesdeZona } from "./datos/zona.js";
-import { CuatroBotones, TiraGaceta, ProyectosInsignia, VentanaCamino } from "./InicioNuevoV7.jsx"; // e135 (?v=7)
+import { filasDe, agendaDesdeZona, RETOS_DIA, NECESIDADES_BASE, retosDesdeZona, necesidadesDesdeZona } from "./datos/zona.js";
+import { CuatroBotones, ProyectosInsignia, VentanaCamino } from "./InicioNuevoV7.jsx"; // e135 (?v=7)
 import { abrirLogros } from "./Extras.jsx";
 import { ANUNCIOS_EJEMPLO, tipoAnuncio } from "./datos/plus.js";
 import { NOTICIAS_GALERIA_ITEMS, CUPONES_PROMOS_ITEMS } from "./datos/proyectos.js";
@@ -27,7 +27,7 @@ import PaginaCuateCTA, { abrirDirectorio } from "./PaginaCuateCTA.jsx";
 import { abrirNegocio } from "./NegocioCuate.jsx";
 import { useMisPuntos } from "./utilidades/tarjetaHoja.js";
 import ComoFunciona from "./ComoFunciona.jsx";
-import { abrirTablon } from "./Tablon.jsx";
+import { abrirTablon, abrirTablonSolo } from "./Tablon.jsx";
 import { RetoVisitas } from "./PiezasEmprendimientos.jsx";
 import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
@@ -115,15 +115,46 @@ function Fila({ n, t, s, fam, f, extra, pal = C }) {
 
 // ACTIVIDADES DCUATES (antes «Hoy»): cuatro pestañas con lo real; si no hay nada, muestra ejemplos marcados.
 const PEST = [["eventos", "Eventos", "verde"], ["avisos", "Avisos", "verde"], ["promos", "Promos", "naranja"], ["convoc", "Convocatorias", "azul"]];
-const PEST7 = [["hoy", "Hoy", "naranja"], ...PEST];
+const PEST7 = [["hoy", "Hoy", "naranja"], ...PEST, ["dias", "Días especiales", "naranja"]];
+
+// e135b: Días especiales (efemérides). Lista fija + filas opcionales de la tabla ZONA (TARJETA «dias»: FECHA dd/mm o aaaa-mm-dd, TITULO, INFO).
+const DIAS_FIJOS = [
+  [1,1,"Año Nuevo"],[1,6,"Día de Reyes"],[2,2,"Día de la Candelaria"],[2,14,"Día del Amor y la Amistad"],[2,24,"Día de la Bandera"],
+  [3,8,"Día Internacional de la Mujer"],[3,21,"Natalicio de Benito Juárez"],[3,22,"Día Mundial del Agua"],[4,2,"Concienciación sobre el Autismo"],
+  [4,7,"Día Mundial de la Salud"],[4,22,"Día de la Tierra"],[4,23,"Día Mundial del Libro"],[4,30,"Día del Niño y la Niña"],[5,1,"Día del Trabajo"],
+  [5,10,"Día de las Madres"],[5,15,"Día del Maestro"],[6,5,"Día Mundial del Medio Ambiente"],[8,12,"Día Internacional de la Juventud"],
+  [8,28,"Día de las Personas Abuelas"],[9,16,"Día de la Independencia"],[9,21,"Día Internacional de la Paz"],[10,1,"Día de las Personas Mayores"],
+  [10,4,"Día Mundial de los Animales"],[11,1,"Día de Todos los Santos"],[11,2,"Día de Muertos"],[11,20,"Aniversario de la Revolución"],
+  [11,25,"Día contra la violencia hacia las mujeres"],[12,3,"Día de las Personas con Discapacidad"],[12,5,"Día del Voluntariado"],
+  [12,12,"Día de la Virgen de Guadalupe"],[12,16,"Inician las Posadas"],[12,24,"Nochebuena"],[12,25,"Navidad"],[12,31,"Fin de año"]
+];
+function diasEspeciales(filasZona) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const lista = [];
+  const sig = (m, d) => { let f = new Date(hoy.getFullYear(), m - 1, d); if (f < hoy) f = new Date(hoy.getFullYear() + 1, m - 1, d); return f; };
+  DIAS_FIJOS.forEach(([m, d, t]) => lista.push({ f: sig(m, d), t, l1: "", ejemplo: false }));
+  // Día del Padre: tercer domingo de junio
+  [hoy.getFullYear(), hoy.getFullYear() + 1].forEach((a) => { const j = new Date(a, 5, 1); const f = new Date(a, 5, 1 + ((7 - j.getDay()) % 7) + 14); if (f >= hoy) lista.push({ f, t: "Día del Padre", l1: "", ejemplo: false }); });
+  try {
+    filasDe(filasZona, "dias").forEach((r) => {
+      const x = String(r.FECHA || "").trim(); let f = null;
+      let m = x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) f = new Date(+m[1], +m[2] - 1, +m[3]);
+      else { m = x.match(/^(\d{1,2})[\/-](\d{1,2})/); if (m) f = sig(+m[2], +m[1]); }
+      if (f && f >= hoy) lista.push({ f, t: String(r.TITULO).trim(), l1: r.INFO ? String(r.INFO).trim() : "", ejemplo: false });
+    });
+  } catch (e) { /* sin filas */ }
+  return lista.sort((a, b) => a.f - b.f).slice(0, 5).map((x) => ({ t: x.t, l1: (x.f.getTime() === hoy.getTime() ? "HOY" : x.f.getDate() + " " + MES[x.f.getMonth()]) + (x.l1 ? " · " + x.l1 : ""), ejemplo: false }));
+}
+const ROTA_MS = 2000; // e135b: cada cuántos milisegundos cambia sola la pestaña de Actividades (se puede subir si resulta muy rápido)
 function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false }) {
   const [tab, setTab] = useState(v7 ? "hoy" : "eventos");
   const [pausa, setPausa] = useState(false);
   // e135: en la portada nueva las pestañas rotan solas (con botón Pausar); respeta «Reducir movimiento».
   useEffect(() => {
     if (!v7 || pausa) return undefined;
-    const orden = ["hoy", "eventos", "avisos", "promos", "convoc"];
-    const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, 7000);
+    const orden = ["hoy", "eventos", "avisos", "promos", "convoc", "dias"];
+    const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, ROTA_MS);
     return () => clearInterval(t);
   }, [v7, pausa]);
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
@@ -144,6 +175,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false })
     const retos = (() => { const r = retosDesdeZona(filasZona); return r.length ? r : RETOS_DIA; })();
     const necs = (() => { const z = necesidadesDesdeZona(filasZona); return z.length ? z : NECESIDADES_BASE; })();
     const prox = eventos[0];
+    datos.dias = diasEspeciales(filasZona);
     datos.hoy = [
       { t: prox ? prox.t : "Mira lo que viene en la comunidad", l1: prox ? "PRÓXIMO EVENTO · " + prox.l1 : "AGENDA", l2: prox ? prox.l2 : "", ejemplo: false },
       { t: retos[dia % retos.length], l1: "RETO DEL DÍA", ejemplo: false },
@@ -151,7 +183,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false })
     ];
   }
   const lista = datos[tab] || [];
-  const abre = () => { registrar("v2_actividad", { tab }); if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
+  const abre = () => { registrar("v2_actividad", { tab }); if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
       <div className="v2-act-h">
@@ -167,8 +199,8 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false })
       {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 32 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">
-        <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablon("Otros"); }}>🗂️ Catálogo CUATES</button>
-        <button type="button" className="v2-ac2" onClick={() => { registrar("v2_actividad", { tab: "emprendimientos" }); abrirTablon("Emprendimientos"); }}>🏪 Emprendimientos CUATE</button>
+        <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablonSolo("Otros"); }}>🗂️ Catálogo CUATES</button>
+        <button type="button" className="v2-ac2" onClick={() => { registrar("v2_actividad", { tab: "emprendimientos" }); abrirTablonSolo("Emprendimientos"); }}>🏪 Emprendimientos CUATE</button>
       </div>
       {lista.map((x, i) => (
         <button key={tab + i} type="button" className="v2-it" onClick={abre}>
@@ -489,7 +521,6 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       {variante === "7" ? (
         <>
           <CuatroBotones Ico={Ico} onAbre={(k) => setVen(k)} />
-          <TiraGaceta />
           <ProyectosInsignia onAbrirProyecto={entrada.onAbrirProyecto} todoHay={todoHay} />
         </>
       ) : variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
@@ -499,7 +530,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       {variante === "2" && registra}
       <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} v7={variante === "7"} />
       <VidaDcuates />
-      {variante !== "7" && <GacetaBoton />}
+      <GacetaBoton />
       <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
         <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
           <span className="v2-pg-e" aria-hidden="true">🏪</span>
@@ -547,7 +578,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       {variante === "7" && (
         <>
           {registra}
-          <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
+          {banda("t", "brujula", "TODO LO QUE HAY", "Índice general por áreas", "linear-gradient(120deg,#B71C1C,#E53935)", todoHay)}
         </>
       )}
 
