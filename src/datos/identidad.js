@@ -8,6 +8,7 @@ export const IDENTIDAD = {
   ecatepets: { emoji: "🐾", color: "#E5484D", nombre: "Ecatepets" },
   donaciones: { emoji: "🙋", color: "#0E7490", nombre: "Apoyo voluntario" },
   asesorias: { emoji: "🎓", color: "#1B6F8A", nombre: "Asesorías gratuitas" },
+  anuncio: { emoji: "📣", color: "#8A5A00", nombre: "Tu anuncio gratis" },
   "circulo-confianza": { emoji: "🤝", color: "#7a5ad8", nombre: "Círculo de Confianza" },
   "ventas-con-causa": { emoji: "🛍️", color: "#BE185D", nombre: "Ventas con causa" },
   "cupones-promos": { emoji: "🏷️", color: "#F07A1A", nombre: "Cupones y promos" },
