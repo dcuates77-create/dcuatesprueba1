@@ -24,7 +24,7 @@ function useLista(clave, cargar, ejemplos) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return items;
 }
-const useGaceta = () => [...useLista("art", cargarGaceta, EJEMPLOS_GACETA)].filter((x) => x && x.titulo).sort((a, b) => (String(a.fecha) < String(b.fecha) ? 1 : -1));
+export const useGaceta = () => [...useLista("art", cargarGaceta, EJEMPLOS_GACETA)].filter((x) => x && x.titulo).sort((a, b) => (String(a.fecha) < String(b.fecha) ? 1 : -1));
 const fechaLarga = (iso) => { try { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return iso; } };
 const ICONO = { foto: "🖼️", video: "🎬", pdf: "📄", enlace: "🔗" };
 const tipoDe = (t) => { const k = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return ICONO[k] ? k : "enlace"; };

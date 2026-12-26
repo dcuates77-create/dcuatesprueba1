@@ -11,7 +11,9 @@ import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import { GacetaBoton } from "./GacetaDcuates.jsx";
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
 import { proximos, fechaLinda } from "./utilidades/calendario.js";
-import { agendaDesdeZona } from "./datos/zona.js";
+import { agendaDesdeZona, RETOS_DIA, NECESIDADES_BASE, retosDesdeZona, necesidadesDesdeZona } from "./datos/zona.js";
+import { CuatroBotones, TiraGaceta, ProyectosInsignia, VentanaCamino } from "./InicioNuevoV7.jsx"; // e135 (?v=7)
+import { abrirLogros } from "./Extras.jsx";
 import { ANUNCIOS_EJEMPLO, tipoAnuncio } from "./datos/plus.js";
 import { NOTICIAS_GALERIA_ITEMS, CUPONES_PROMOS_ITEMS } from "./datos/proyectos.js";
 import { abrirLegal } from "./componentes/legal.jsx";
@@ -113,8 +115,17 @@ function Fila({ n, t, s, fam, f, extra, pal = C }) {
 
 // ACTIVIDADES DCUATES (antes «Hoy»): cuatro pestañas con lo real; si no hay nada, muestra ejemplos marcados.
 const PEST = [["eventos", "Eventos", "verde"], ["avisos", "Avisos", "verde"], ["promos", "Promos", "naranja"], ["convoc", "Convocatorias", "azul"]];
-function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
-  const [tab, setTab] = useState("eventos");
+const PEST7 = [["hoy", "Hoy", "naranja"], ...PEST];
+function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false }) {
+  const [tab, setTab] = useState(v7 ? "hoy" : "eventos");
+  const [pausa, setPausa] = useState(false);
+  // e135: en la portada nueva las pestañas rotan solas (con botón Pausar); respeta «Reducir movimiento».
+  useEffect(() => {
+    if (!v7 || pausa) return undefined;
+    const orden = ["hoy", "eventos", "avisos", "promos", "convoc"];
+    const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, 7000);
+    return () => clearInterval(t);
+  }, [v7, pausa]);
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   const ejemplos = (tipo) => (NOTICIAS_GALERIA_ITEMS || []).filter((x) => x.tipo === tipo).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true }));
   let eventos = [];
@@ -128,8 +139,19 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
     promos: (CUPONES_PROMOS_ITEMS || []).slice(0, 3).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true })),
     convoc: ejemplos("Convocatoria")
   };
+  if (v7) {
+    const dia = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+    const retos = (() => { const r = retosDesdeZona(filasZona); return r.length ? r : RETOS_DIA; })();
+    const necs = (() => { const z = necesidadesDesdeZona(filasZona); return z.length ? z : NECESIDADES_BASE; })();
+    const prox = eventos[0];
+    datos.hoy = [
+      { t: prox ? prox.t : "Mira lo que viene en la comunidad", l1: prox ? "PRÓXIMO EVENTO · " + prox.l1 : "AGENDA", l2: prox ? prox.l2 : "", ejemplo: false },
+      { t: retos[dia % retos.length], l1: "RETO DEL DÍA", ejemplo: false },
+      { t: necs.length ? necs[dia % necs.length].titulo : "Mira cómo ayudar", l1: "SE NECESITA HOY", ejemplo: false }
+    ];
+  }
   const lista = datos[tab] || [];
-  const abre = () => { registrar("v2_actividad", { tab }); if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
+  const abre = () => { registrar("v2_actividad", { tab }); if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
       <div className="v2-act-h">
@@ -138,10 +160,11 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [] }) {
         <button type="button" className="v2-ver" onClick={() => { registrar("v2_actividad", { tab: "todo" }); abrirPlus("tablero"); }}>Ver todo ›</button>
       </div>
       <div className="v2-tabs" role="tablist" aria-label="Tipo de actividad">
-        {PEST.map(([k, t, fam]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "v2-tab on" : "v2-tab"} style={tab === k ? undefined : { background: C[fam].f }} onClick={() => setTab(k)}>{t}</button>
+        {(v7 ? PEST7 : PEST).map(([k, t, fam]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "v2-tab on" : "v2-tab"} style={tab === k ? undefined : { background: C[fam].f }} onClick={() => { setTab(k); setPausa(true); }}>{t}</button>
         ))}
       </div>
+      {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 32 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">
         <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablon("Otros"); }}>🗂️ Catálogo CUATES</button>
@@ -229,7 +252,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
   const va = (f, tag) => () => { if (tag) registrar("v2_boton", { b: tag }); f(); };
 
   useEffect(() => {
-    const HASH = { "quiero-conocer": "conocer", "como-participar": "participar", "causas-y-beneficios": "causas", "ganar-ganar": "negocios", "club-dcuates": "club", "club-puntos": "club-puntos", "club-premios": "club-premios", "club-beneficios": "club-benef" };
+    const HASH = { "quiero-conocer": "conocer", "como-participar": "participar", "causas-y-beneficios": "causas", "ganar-ganar": "negocios", "club-dcuates": "club", "club-puntos": "club-puntos", "club-premios": "club-premios", "club-beneficios": "club-benef", "conoce-dcuates": "v7-conoce", "que-necesitas": "v7-solicitar", "como-compartir": "v7-compartir", "como-sumar": "v7-sumar" };
     const leer = () => { const k = HASH[decodeURIComponent((window.location.hash || "").replace("#", ""))]; if (k) setTimeout(() => setVen(k), 400); };
     leer();
     const directo = () => setVen(null); // al tocar «Inicio» en el menú de abajo se ve la portada limpia
@@ -463,14 +486,20 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
       </nav>
       <HeroFade fotos={fotosHero} />
       <p className="v2-lema" data-testid="inicio-lema"><span className="v2-co" aria-hidden="true">💛</span><span>{texto("inicio_lema", "Apoyos y Beneficios Mutuos y Comunitarios que nos hacen MEJORES !!!")}</span><span className="v2-co" aria-hidden="true">💛</span></p>
-      {variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
-      <div style={{ padding: "0 12px" }}><BotonInstalar desde="inicio" /></div>
-      <Atajos />
-      <div id="vi-resultados" />
+      {variante === "7" ? (
+        <>
+          <CuatroBotones Ico={Ico} onAbre={(k) => setVen(k)} />
+          <TiraGaceta />
+          <ProyectosInsignia onAbrirProyecto={entrada.onAbrirProyecto} todoHay={todoHay} />
+        </>
+      ) : variante === "3" ? solido : variante === "4" ? ruta : variante === "5" ? bento : variante === "6" ? vitrina : base}
+      {variante !== "7" && <div style={{ padding: "0 12px" }}><BotonInstalar desde="inicio" /></div>}
+      {variante !== "7" && <Atajos />}
+      {variante !== "7" && <div id="vi-resultados" />}
       {variante === "2" && registra}
-      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} />
+      <Actividades agenda={entrada.agenda} filasZona={entrada.filasZona} anuncios={anuncios} v7={variante === "7"} />
       <VidaDcuates />
-      <GacetaBoton />
+      {variante !== "7" && <GacetaBoton />}
       <section className="v2-pg" aria-label="Tu página gratis" data-testid="inicio-tu-pagina">
         <button type="button" className="v2-pg-b" onClick={va(() => setVen("pagina"), "tu_pagina")}>
           <span className="v2-pg-e" aria-hidden="true">🏪</span>
@@ -478,6 +507,7 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
           <span aria-hidden="true">›</span>
         </button>
       </section>
+      {variante === "7" && <><Atajos /><div id="vi-resultados" /></>}
       <section className="v2-club" aria-label="Club DCUATES">
         <style>{CSS_PASEEJ + CSS_PASECOMPLETO}</style>
         <span className="v2-sp s1" aria-hidden="true">✦</span><span className="v2-sp s2" aria-hidden="true">✦</span><span className="v2-sp s3" aria-hidden="true">✧</span><span className="v2-sp s4" aria-hidden="true">✦</span><span className="v2-sp s5" aria-hidden="true">✧</span>
@@ -514,6 +544,13 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <BandaImpacto logros={logros} cargando={cargando} tab={{ ...tabNosotros, banda: { titulo: "LO QUE HEMOS LOGRADO JUNTOS" } }} />
       </div>
 
+      {variante === "7" && (
+        <>
+          {registra}
+          <Ancho n="brujula" fam="rojo" t="TODO LO QUE HAY" sub="Índice general por áreas" f={todoHay} />
+        </>
+      )}
+
       <section className="v2-bv" aria-label="Bienvenida y ayuda" data-testid="v2-bienvenida">
         <h2>👋 ¡BIENVENIDO(A) A DCUATES!</h2>
         <p>¿Quieres recordar cómo moverte por la página o tienes cualquier duda? Aquí estamos.</p>
@@ -521,12 +558,18 @@ export default function InicioV2({ onIr, logros = [], cargando = false, entrada 
         <button type="button" className="v2-bv-b" onClick={() => { registrar("v2_bv_necesitas"); window.dispatchEvent(new CustomEvent("dcuates:abrir-necesitas")); }}>❓ ¿Qué necesitas hoy?</button>
         <div className="v2-bv-d"><button type="button" onClick={() => { registrar("v2_bv_faq"); window.dispatchEvent(new CustomEvent("dcuates:abrir-legal", { detail: "faq" })); }} data-testid="v2-bv-faq">❓ Preguntas frecuentes</button><button type="button" onClick={() => { registrar("v2_bv_folio"); window.dispatchEvent(new CustomEvent("dcuates:consulta-folio")); }} data-testid="v2-bv-folio">🔎 Consulta tu folio</button></div>
         <a className="v2-bv-c" href={enlaceWhatsApp("¡Hola DCUATES! Tengo una duda…")} target="_blank" rel="noopener noreferrer" onClick={() => registrar("v2_bv_whatsapp")} data-testid="v2-bv-wa">💬 ¿Dudas? Escríbenos por WhatsApp</a>
+              {variante === "7" && <div style={{ marginTop: 8 }}><BotonInstalar desde="inicio-pie" /></div>}
       </section>
 
       <Pie onSugerencias={onSugerencias} />
 
       {/* Anfitrión oculto: atiende las ventanas HOY y EXPLORA con los mismos datos de siempre. */}
       <div style={{ display: "none" }}><EntradaDcuates {...entrada} anfitrion /></div>
+
+      {ven && ven.indexOf("v7-") === 0 && (
+        <VentanaCamino ven={ven} setVen={setVen} onCerrar={cierra} onAbrirProyecto={entrada.onAbrirProyecto}
+          acciones={{ queEs, beneficios: () => { cierra(); onIr("beneficios"); }, logros: () => { cierra(); abrirLogros(); }, nosotros: () => { cierra(); onIr("nosotros"); } }} />
+      )}
 
       <Hoja abierta={ven === "participar"} onCerrar={cierra} titulo="¿Cómo puedo participar?" compartir={{ hash: "como-participar", texto: "Empieza aquí: es fácil y gratis" }}>
         <p className="v2-p">Elige por dónde empezar. Todo es gratis y puedes volver cuando quieras.</p>
