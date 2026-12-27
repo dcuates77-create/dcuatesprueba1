@@ -18,15 +18,14 @@ export const INICIATIVAS_PRINCIPALES = [
   },
   {
     id: "ecatepets",
-    registro: "ecatepets", textoRegistro: "Quiero sumarme a Ecatepets",
+    registro: "extraviado", textoRegistro: "Reportar un caso (mascota extraviada o encontrada)",
+    // e136: las opciones de «¿Qué quieres hacer?» del registro de Ecatepets se ofrecen aquí, debajo del botón de reportar un caso.
+    opcionesRegistro: { registro: "ecatepets", campo: "q", titulo: "¿Qué más quieres hacer?", opciones: ["Adoptar", "Dar en adopción", "Hogar temporal", "Donar alimento o insumos", "Ser voluntario(a)", "Otra forma de ayudar"] },
     categoria: "BIENESTAR ANIMAL",
     titulo: "ECATEPETS",
     descripcion: "Apoyo en la búsqueda de mascotas extraviadas, y fomento de la adopción y el cuidado animal responsable en conjunto con los vecinos de DCUATES.",
     puntos: ["Difusión de extravíos", "Adopción responsable", "Cuidado y concientización"],
     textoBoton: "Reportar un caso (mascota extraviada o encontrada)",
-    // En vez de abrir WhatsApp, este botón lleva directo al registro de
-    // extraviados/adopciones dentro de la sección "Ventas con Causa".
-    registro2: "extraviado",
     enlaceDirectoWA: enlaceWhatsApp("¡Hola DCUATES! Quiero sumarme a la causa de Ecatepets para el bienestar animal."),
     segundoBoton: {
       titulo: "Ver Adopciones, Extraviados y Temas sobre Cuidado Animal",
