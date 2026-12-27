@@ -19,6 +19,7 @@ import { registrar, guardarEnHoja } from "../analitica";
 import { abrirTablon } from "../Tablon.jsx";
 import { MENSAJE_ZONA, useZona } from "../utilidades/zonasHoja.js";
 import { cargarBotonesVer } from "../utilidades/hojaPublica.js";
+import { useProyectosHoja, PORTADAS_PROYECTO } from "../utilidades/proyectosHoja.js";
 
 export function EnlaceWAOficial() {
   return (
@@ -763,6 +764,7 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   // alimentan de las columnas GALCULTURA y GALSALUD de la tabla ENLACES;
   // si vienen vacías, cada una usa su arreglo de ejemplo como respaldo.
   const filasEnlaces = useFilasEnlaces();
+  const proyHoja = useProyectosHoja(); // e136: título, texto, puntos, portada y canal desde la hoja (pestaña «Proyectos DCUATES»)
   const [botonesVer, setBotonesVer] = useState([]); // e123: nombres y enlaces de los botones «Ver…» desde la hoja de Google («Botones VER»)
   React.useEffect(() => { let vivo = true; cargarBotonesVer().then((x) => { if (vivo) setBotonesVer(x || []); }); return () => { vivo = false; }; }, []);
   const itemsNoticias = (() => {
@@ -914,8 +916,11 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   }
 
   // Casos normales: busca el proyecto entre los 10 que ya tienen tarjeta.
-  const proyecto = TODOS_LOS_PROYECTOS.find((p) => p.id === id);
-  if (!proyecto) return null;
+  const proyecto0 = TODOS_LOS_PROYECTOS.find((p) => p.id === id);
+  if (!proyecto0) return null;
+  const ov = proyHoja[id] || {};
+  const proyecto = { ...proyecto0, titulo: ov.titulo || proyecto0.titulo, descripcion: ov.descripcion || proyecto0.descripcion, puntos: ov.puntos && ov.puntos.length ? ov.puntos : proyecto0.puntos };
+  const portada = ov.imagen || PORTADAS_PROYECTO[id] || "";
   const galeria = id === "noticias"
     ? { titulo: GALERIAS_PROYECTOS.noticias.titulo, items: itemsNoticias }
     : id === "bienestar"
@@ -929,12 +934,13 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   const deHoja = (col) => { const f = (filasEnlaces || []).find((x) => x && x[col] && String(x[col]).trim() !== ""); return f ? String(f[col]).trim() : ""; };
   const baseSeg = proyecto.segundoBoton || { titulo: "Ver contenidos en el canal de WhatsApp", enlace: enlaceWhatsApp("¡Hola DCUATES! Quiero ver los contenidos y novedades de: " + proyecto.titulo + ".") };
   const bvGoogle = botonesVer.find((x) => x && x.id === id) || {}; // primero la hoja de Google; si no, Baserow; si no, lo que ya traía el proyecto
-  const nomHoja = bvGoogle.nombre || deHoja("NOMBRE VER " + colSeg);
-  const enlHoja = bvGoogle.enlace || deHoja("ENLACE VER " + colSeg);
+  const nomHoja = bvGoogle.nombre || ov.canalNombre || deHoja("NOMBRE VER " + colSeg);
+  const enlHoja = bvGoogle.enlace || ov.canalEnlace || deHoja("ENLACE VER " + colSeg);
   const segundo = galeria ? null : { ...baseSeg, titulo: nomHoja || baseSeg.titulo, ...(enlHoja && baseSeg.tablon === undefined && !baseSeg.claveZona && !baseSeg.claveAcceso ? { enlace: enlHoja } : {}) };
 
   return (
     <div className="space-y-4">
+      {portada && <img src={portada} alt={proyecto.titulo} width="1200" height="630" loading="lazy" className="w-full h-auto rounded-2xl border-2 border-[#0f2d1e]/15" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
       <p className="text-xs sm:text-sm font-black uppercase text-amber-700 tracking-wider">
         {proyecto.categoria}
       </p>
@@ -994,6 +1000,16 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
           )}
           {proyecto.registro2 && (
             <BotonModal variante="secundario" onClick={() => abrirRegistroPrevio(proyecto.registro2)}>{proyecto.textoBoton}</BotonModal>
+          )}
+          {proyecto.opcionesRegistro && (
+            <div className="pt-2 space-y-2" data-testid="modal-opciones-registro">
+              <p className="text-sm font-black uppercase text-[#0f2d1e] tracking-tight">{proyecto.opcionesRegistro.titulo}</p>
+              <div className="flex flex-wrap gap-2">
+                {proyecto.opcionesRegistro.opciones.map((op) => (
+                  <button key={op} type="button" className="rounded-full border-2 border-[#0f2d1e] bg-white px-4 text-sm font-black text-[#0f2d1e] min-h-[44px] cursor-pointer" onClick={() => abrirRegistroPrevio(proyecto.opcionesRegistro.registro, { valores: { [proyecto.opcionesRegistro.campo]: op } })}>{op}</button>
+                ))}
+              </div>
+            </div>
           )}
           {proyecto.micro && (
             <BotonModal onClick={() => { onCerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-micro", { detail: proyecto.micro })), 250); }}>{proyecto.textoBoton}</BotonModal>
