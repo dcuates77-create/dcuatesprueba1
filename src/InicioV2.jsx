@@ -33,6 +33,7 @@ import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { cargarActividadesHoja } from "./utilidades/hojaPublica.js";
 import { lanzarDestino } from "./datos/loNuevo.js";
+import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta } from "./datos/negocios.js";
 import { ejecutar } from "./datos/secciones.js";
 import { irASeccion, enlaceWhatsApp } from "./utilidades/baserow.js";
 import { registrar } from "./analitica.js";
@@ -166,6 +167,8 @@ const ROTA_MS = 2000; // e135b: cada cuántos milisegundos cambia sola la pesta�
 function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, onAbrirProyecto }) {
   const [tab, setTab] = useState(v7 ? "hoy" : "eventos");
   const [hoja, setHoja] = useState([]); // e136: filas de la pestaña «Actividades DCUATES»
+  const [dirNeg, setDirNeg] = useState([]); // e137: promos de las páginas CUATE
+  useEffect(() => { if (!v7) return undefined; let vivo = true; cargarDirectorio().then((r) => { if (vivo) setDirNeg((r && r.items) || []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
   const barra = React.useRef(null);
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarActividadesHoja().then((x) => { if (vivo) setHoja(Array.isArray(x) ? x : []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
   useEffect(() => { // la pestaña activa siempre se ve en la barra deslizable
@@ -202,7 +205,13 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     const fijas7 = (k) => { const h = dh(k); return h.length ? h : (EJ7[k] || []).map((x) => ({ ...x, ejemplo: true })); };
     datos.dias = diasEspeciales(filasZona, hoja.filter((x) => x.seccion === "dias"));
     ["avisos", "promos"].forEach((k) => { const h = dh(k); if (h.length) datos[k] = [...h, ...datos[k].filter((x) => !x.ejemplo)].slice(0, 4); });
-    datos.promos = datos.promos.map((x) => (x.destino ? x : { ...x, destino: "proyecto:cupones-promos" }));
+    { // e137: promos = hoja + TODAS las vigentes de las páginas CUATE (ejemplos incluidos mientras no haya reales), y «Ver todas»
+      const pv = promosVigentes(dirNeg), ej = pv.some((x) => /^ejemplo-/.test(String(x.s)));
+      const dePag = pv.slice(0, 4).map((x) => { const n = x.ov ? diasHasta(x.ov) : null; return { t: x.n, l1: "🎟️ " + x.ot, l2: n != null && n >= 0 ? "⏳ " + textoCuenta(n) : "", destino: "negocio:" + x.s, ejemplo: /^ejemplo-/.test(String(x.s)) }; });
+      const base = [...datos.promos.filter((x) => !x.ejemplo || !dePag.length), ...dePag].map((x) => (x.destino ? x : { ...x, destino: "proyecto:cupones-promos" }));
+      datos.promos = base.slice(0, 4);
+      if (pv.length > 0) datos.promos.push({ t: "Ver todas las promociones (" + pv.length + ")", l1: ej ? "Incluye ejemplos de cómo se verían las tuyas" : "", destino: "tablon-emprendimientos", ejemplo: false });
+    }
     { const h = dh("convoc"); datos.convoc = h.length ? h : [...ejemplos("Convocatoria"), ...EJ7.convoc.map((x) => ({ ...x, ejemplo: true }))].slice(0, 3); }
     datos.talleres = fijas7("talleres"); datos.retos = fijas7("retos"); datos.reconoc = fijas7("reconoc"); datos.bienv = fijas7("bienv");
     datos.hoy = [...dh("hoy"),
@@ -212,7 +221,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     ].slice(0, 4);
   }
   const lista = datos[tab] || [];
-  const lanza = (d) => { if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
+  const lanza = (d) => { if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
   const abre = (x) => { registrar("v2_actividad", { tab }); if (x && x.destino) { lanza(x.destino); return; } if (tab === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (tab === "talleres" || tab === "reconoc" || tab === "bienv" || tab === "retos") { if (tab === "talleres") abrirRegistroPrevio("asesorias"); else if (tab === "retos") abrirRegistroPrevio("reto"); else if (tab === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
@@ -234,7 +243,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
       </div>
       {lista.map((x, i) => (
         <button key={tab + i} type="button" className="v2-it" onClick={() => abre(x)}>
-          <span className="v2-it-i"><Ico n={tab === "avisos" ? "ayuda" : "agenda"} c="#08743B" s={40} />{x.img && <img src={x.img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}</span>
+          <span className="v2-it-i"><Ico n={tab === "avisos" ? "ayuda" : tab === "promos" ? "regalo" : "agenda"} c="#08743B" s={40} />{x.img && <img src={x.img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}</span>
           <span className="v2-it-t">
             <b>{x.t}{x.ejemplo && <em> (ejemplo)</em>}</b>
             {x.l1 && <span>{x.l1}</span>}

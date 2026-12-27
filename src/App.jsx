@@ -19,6 +19,7 @@ import { LINEAS_AYUDA_VIDEO, PALABRAS_VIDEO_AYUDA } from "./datos/apoyo.js";
 import { AVISO_PRIVACIDAD_INTEGRAL, TERMINOS_CONDICIONES } from "./datos/legal.js";
 import { TODOS_LOS_PROYECTOS } from "./datos/listas.js";
 import { BOTONES_PORTADA, CATEGORIAS_PROYECTOS, DEGRADADO_SUGERENCIAS, LOGOS_EXTRA_MODAL, RESUMEN_PROYECTO } from "./datos/proyectos.js";
+import { useProyectosHoja, PORTADAS_PROYECTO } from "./utilidades/proyectosHoja.js";
 import { detectarVideo, esPDF, galeriaDesdeColumna, irASeccion, paresBaserow, primerosValores, resolverSrcImagen, tituloProyecto, urlDesdeCeldaBaserow, useCarruselAutomatico, useFilasEnlaces, useFilasZona } from "./utilidades/baserow.js";
 import BloqueCentral, { CarruselFinal, TABS as TABS_BC, ID_A_TAB } from "./BloqueCentral";
 import InicioNuevo from "./InicioNuevo.jsx";
@@ -98,15 +99,15 @@ if (typeof console !== "undefined") console.info("[DCUATES] versión", VERSION_B
 // =========================================================================
 // Portadas de prueba: ?v=2 (tarjetas), ?v=3 (impacto), ?v=4 (ruta), ?v=5 (bento), ?v=6 (vitrina), ?v=7 (4 puertas, e135); se recuerda en este celular. ?v=1 vuelve a la anterior.
 function leerV2() {
-  // Portada por defecto: v3 «Impacto». ?v=2..6 prueba otra; ?v=1 vuelve a la portada anterior (y se recuerda).
+  // Portada por defecto (e137): v7 «4 puertas». ?v=3 vuelve a la «Impacto» anterior (y se recuerda); ?v=2..6 prueba otra; ?v=1 vuelve a la portada anterior (y se recuerda).
   try {
     const v = new URLSearchParams(window.location.search).get("v");
     if (v === "2" || v === "3" || v === "4" || v === "5" || v === "6" || v === "7") { localStorage.setItem("dcuates_v2", v); return v; }
     if (v === "1") { localStorage.setItem("dcuates_v2", "viejo"); return ""; }
     const g = localStorage.getItem("dcuates_v2");
     if (g === "viejo") return "";
-    return g === "2" || g === "3" || g === "4" || g === "5" || g === "6" || g === "7" ? g : "3";
-  } catch (e) { return "3"; }
+    return g === "2" || g === "3" || g === "4" || g === "5" || g === "6" || g === "7" ? g : "7";
+  } catch (e) { return "7"; }
 }
 
 export default function App() {
@@ -154,6 +155,7 @@ export default function App() {
   // null = cerrada; si tiene un id (ej. "libros", "ecatepets", "ventas-con-causa",
   // "donaciones") se abre con la información de ese proyecto.
   const [modalProyecto, setModalProyecto] = useState(null);
+  const proyHoja = useProyectosHoja(); // e137: portada de cada proyecto (hoja «Proyectos DCUATES»)
   useEffect(() => { if (modalProyecto) { const d = identidad(modalProyecto); guardarUltimo("proyecto", modalProyecto, `${d.emoji} ${d.nombre}`); } }, [modalProyecto]);
   // Analítica: cuenta visitas y registra qué proyectos se abren.
   useEffect(() => { iniciarAnalitica(); cargarSinonimosHoja(); cargarPerfilesHoja(); iniciarPWA(); aplicarLetra(leerLetra()); aplicarAccesibilidad(); }, []);
@@ -901,19 +903,12 @@ export default function App() {
             </div>
             )}
             <div className="overflow-y-auto pr-1">
-              {/* Logo del proyecto, grande y visible al abrir su ventana.
-                  Usa la misma imagen del botón (BOTONES_PORTADA); para
-                  Historias, Cupones y Patrocinadores, LOGOS_EXTRA_MODAL. */}
+              {/* e137: solo la tarjeta de presentación (portada con logo) arriba del contenido; la hoja «Proyectos DCUATES» puede cambiarla. */}
               {(() => {
-                const logo = (BOTONES_PORTADA.find((b) => b.modal === modalProyecto) || {}).img || LOGOS_EXTRA_MODAL[modalProyecto];
-                return logo ? (
-                  <div className="flex justify-center pb-3">
-                    <img
-                      src={logo}
-                      alt=""
-                      className="max-h-36 sm:max-h-44 w-auto object-contain drop-shadow-md"
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
+                const portada = (proyHoja[modalProyecto] || {}).imagen || PORTADAS_PROYECTO[modalProyecto];
+                return portada ? (
+                  <div className="pb-3">
+                    <img src={portada} alt="" width="1200" height="630" className="w-full h-auto rounded-2xl border-2 border-[#0f2d1e]/15" onError={(e) => { e.target.style.display = 'none'; }} />
                   </div>
                 ) : null;
               })()}
