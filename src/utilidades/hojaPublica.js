@@ -69,14 +69,26 @@ export const consultarFolio = async (f) => {
 };
 
 // e136 — «Actividades DCUATES», «Vida DCUATES» y «Proyectos DCUATES» (pestañas de la hoja). Si no responden o están vacías, devuelven [] y la página usa sus ejemplos.
-let acP = null, acT = 0, viP = null, viT = 0, prP = null, prT = 0;
+let acP = null, acT = 0, viP = null, viT = 0, prP = null, prT = 0, seP = null, seT = 0, txP = null, txT = 0;
+// e138: con ?previa=1 en la dirección, la página pide también las filas marcadas «Previa» (para revisarlas antes de publicar).
+export const esPrevia = () => { try { return new URLSearchParams(window.location.search).get("previa") === "1"; } catch (e) { return false; } };
+const conPrevia = (a) => a + (esPrevia() ? "&previa=1" : "");
 export const cargarActividadesHoja = () => {
-  if (!acP || Date.now() - acT > 300000) { acT = Date.now(); acP = pedir("actividades"); }
+  if (!acP || Date.now() - acT > 300000) { acT = Date.now(); acP = pedir(conPrevia("actividades")); }
   return acP;
 };
 export const cargarVidaHoja = () => {
-  if (!viP || Date.now() - viT > 300000) { viT = Date.now(); viP = pedir("vida"); }
+  if (!viP || Date.now() - viT > 300000) { viT = Date.now(); viP = pedir(conPrevia("vida")); }
   return viP;
+};
+// e138: pestañas «Secciones» (qué bloques hay, nombre, emoji, orden, límite) y «Textos INICIO» (textos fijos editables).
+export const cargarSeccionesHoja = () => {
+  if (!seP || Date.now() - seT > 300000) { seT = Date.now(); seP = pedir(conPrevia("secciones")); }
+  return seP;
+};
+export const cargarTextosHoja = () => {
+  if (!txP || Date.now() - txT > 300000) { txT = Date.now(); txP = pedir(conPrevia("textos")); }
+  return txP;
 };
 export const cargarProyectosHoja = () => {
   if (!prP || Date.now() - prT > 300000) { prT = Date.now(); prP = pedir("proyectos"); }
