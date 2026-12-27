@@ -10,6 +10,7 @@ import { PUERTAS_BASE, PUERTAS_MAS, puertaPorId } from "./datos/puertas.js";
 import { BOTONES_PORTADA } from "./datos/proyectos.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { registrar } from "./analitica.js";
+import { useProyectosHoja } from "./utilidades/proyectosHoja.js";
 
 const quieto = () => { try { return document.hidden || document.body.classList.contains("dc-quieto"); } catch (e) { return false; } };
 
@@ -49,11 +50,12 @@ export function CuatroBotones({ Ico, onAbre }) {
 // ---- Proyectos insignia: carrusel con formato Gaceta ----------------------
 const imgDe = (modal) => { const b = BOTONES_PORTADA.find((x) => x.modal === modal); return b && b.img ? b.img : ""; };
 const INSIGNIA = [
-  { id: "libros", t: "LA BIBLIOBICI Y AMIGOS", s: "Libros que van y vienen por la comunidad: pide, dona o sé voluntario/a.", img: "/images/bb.webp", c: "#1B6F8A", accion: (f) => f.abrirProyecto("libros") },
-  { id: "ecatepets", t: "ECATEPETS", s: "Bienestar animal: adopta, hogar temporal y casos de mascotas extraviadas.", img: "/images/Ecatepets.webp", c: "#B4531A", accion: (f) => f.abrirProyecto("ecatepets") },
+  { id: "libros", t: "LA BIBLIOBICI Y AMIGOS", s: "Libros que van y vienen por la comunidad: pide, dona o sé voluntario/a.", img: "/images/proy/libros.jpg", c: "#1B6F8A", accion: (f) => f.abrirProyecto("libros") },
+  { id: "ecatepets", t: "ECATEPETS", s: "Bienestar animal: adopta, hogar temporal y casos de mascotas extraviadas.", img: "/images/proy/ecatepets.jpg", c: "#B4531A", accion: (f) => f.abrirProyecto("ecatepets") },
   { id: "anuncio", t: "TU ANUNCIO GRATIS", s: "Tu promoción, negocio o causa, sin costo y con condiciones claras.", img: "/images/og/anuncio.jpg", c: "#8A5A00", accion: (f) => f.abrirProyecto("anuncio") },
-  { id: "asesorias", t: "ASESORÍAS GRATUITAS", s: "Orientación legal, de negocio, educativa y personal. Pide una o sé asesor/a.", img: imgDe("asesorias"), c: "#1B6F8A", accion: (f) => f.abrirProyecto("asesorias") },
-  { id: "mas", t: "Y MÁS…", s: "Bienestar, publicidad, alianzas, apoyo y todo lo demás.", img: "", c: "#12355B", accion: (f) => f.todoHay() }
+  { id: "asesorias", t: "ASESORÍAS GRATUITAS", s: "Orientación legal, de negocio, educativa y personal. Pide una o sé asesor/a.", img: "/images/proy/asesorias.jpg", c: "#1B6F8A", accion: (f) => f.abrirProyecto("asesorias") },
+  { id: "bienestar", t: "CURSOS Y TALLERES", s: "Talleres, salud, deporte, cultura y recreación para la comunidad.", img: "/images/proy/cursos.jpg", c: "#0B6E66", accion: (f) => f.abrirProyecto("bienestar") },
+  { id: "mas", t: "Y MÁS…", s: "Alianzas, bienestar, publicidad y todo lo demás.", img: "/images/proy/mas.jpg", c: "#12355B", accion: (f) => f.todoHay() }
 ];
 
 export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
@@ -61,6 +63,8 @@ export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
   const pausa = useRef(0);
   const [pos, setPos] = useState(0);
   const f = { abrirProyecto: (id) => onAbrirProyecto && onAbrirProyecto(id), todoHay };
+  const hojaP = useProyectosHoja(); // e136: título, subtítulo y portada se pueden cambiar desde la hoja («Proyectos DCUATES»)
+  const LISTA = INSIGNIA.map((p0) => { const o = hojaP[p0.id]; return o ? { ...p0, t: o.titulo || p0.t, s: o.subtitulo || p0.s, img: o.imagen || p0.img } : p0; });
   const ancho = () => { const el = ref.current; const h = el && el.firstChild; return h ? h.offsetWidth + 10 : 272; };
   useEffect(() => {
     const t = setInterval(() => {
@@ -68,24 +72,24 @@ export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
       if (!el || quieto() || el.offsetParent === null || Date.now() < pausa.current) return;
       const w = ancho();
       const sig = Math.round(el.scrollLeft / w) + 1;
-      el.scrollTo({ left: sig >= INSIGNIA.length ? 0 : sig * w, behavior: "smooth" });
+      el.scrollTo({ left: sig >= LISTA.length ? 0 : sig * w, behavior: "smooth" });
     }, 5000);
     return () => clearInterval(t);
   }, []);
   const parar = () => { pausa.current = Date.now() + 9000; };
-  const alScroll = () => { const el = ref.current; if (el) setPos(Math.min(INSIGNIA.length - 1, Math.round(el.scrollLeft / ancho()))); };
+  const alScroll = () => { const el = ref.current; if (el) setPos(Math.min(LISTA.length - 1, Math.round(el.scrollLeft / ancho()))); };
   return (
     <section className="n7-ins" aria-label="Proyectos insignia" data-testid="v7-insignia">
       <div className="n7-cab"><h3>PROYECTOS INSIGNIA</h3></div>
       <div className="n7-carr" ref={ref} onTouchStart={parar} onPointerDown={parar} onWheel={parar} onScroll={alScroll}>
-        {INSIGNIA.map((p) => (
+        {LISTA.map((p) => (
           <button key={p.id} type="button" className="n7-card" onClick={() => { registrar("v7_insignia", { id: p.id }); p.accion(f); }}>
             <span className="n7-img" style={{ background: p.img ? `center/cover url(${p.img}), ${p.c}` : p.c }}>{!p.img && <b>+</b>}</span>
             <span className="n7-tx"><b>{p.t}</b><small>{p.s}</small><em style={{ color: p.c }}>Entrar ›</em></span>
           </button>
         ))}
       </div>
-      <div className="n7-pts" aria-hidden="true">{INSIGNIA.map((p, k) => <i key={p.id} className={k === pos ? "on" : ""} />)}</div>
+      <div className="n7-pts" aria-hidden="true">{LISTA.map((p, k) => <i key={p.id} className={k === pos ? "on" : ""} />)}</div>
     </section>
   );
 }
@@ -270,7 +274,7 @@ export const CSS7 = `
 .n7-carr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .n7-carr::-webkit-scrollbar{display:none}
 .n7-card{flex:none;width:262px;scroll-snap-align:start;border:2px solid #d9d4c6;background:#fff;border-radius:18px;overflow:hidden;padding:0;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;color:#1B2430}
-.n7-img{height:104px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:900}
+.n7-img{height:138px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:900}
 .n7-tx{padding:8px 12px 12px;display:flex;flex-direction:column;gap:3px;min-height:112px}
 .n7-tx b{font-size:15px;line-height:1.15;font-weight:900}
 .n7-tx small{font-size:12.5px;line-height:1.3;color:#3a4654}
