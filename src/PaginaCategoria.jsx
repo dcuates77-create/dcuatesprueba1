@@ -58,13 +58,13 @@ export function ListaNegocios({ actual = "", siempre = false }) {
           {!d.cargando && <RetoVisitas nombres={nombres} />}
           <input className="pc-q" type="search" placeholder="Buscar emprendimiento, giro o colonia…" aria-label="Buscar emprendimiento" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="pc-chips" role="tablist" aria-label="Categorías">
-            <button type="button" role="tab" aria-selected={!cat} className={!cat ? "on" : ""} onClick={() => setCat("")}>Todas</button>
+            <button type="button" role="tab" aria-selected={!cat && !soloFav && !ahora} className={!cat && !soloFav && !ahora ? "on" : ""} data-testid="chip-todas" onClick={() => { setCat(""); setSoloFav(false); setAhora(false); setQ(""); }}>Todas</button>
             {favs.length > 0 && <button type="button" aria-pressed={soloFav} className={soloFav ? "on" : ""} data-testid="chip-fav" onClick={() => setSoloFav(!soloFav)}>♥ Favoritos ({favs.length})</button>}
             {nAb > 0 && <button type="button" aria-pressed={ahora} className={ahora ? "on" : ""} data-testid="chip-abierto" onClick={() => setAhora(!ahora)}>🟢 Abierto ahora ({nAb})</button>}
             {cats.map((c) => <button type="button" key={c.k} role="tab" aria-selected={cat === c.nombre} className={cat === c.nombre ? "on" : ""} onClick={() => setCat(c.nombre)}>{c.e} {c.nombre}</button>)}
           </div>
           {d.cargando && <p className="pc-m">Cargando…</p>}
-          {!d.cargando && lista.length === 0 && <p className="pc-m">No hay emprendimientos con ese filtro.</p>}
+          {!d.cargando && lista.length === 0 && <p className="pc-m">No hay emprendimientos con ese filtro. <button type="button" className="pc-limpia" onClick={() => { setCat(""); setSoloFav(false); setAhora(false); setQ(""); }}>Quitar filtros y ver todos</button></p>}
           <div className="pc-lista">{lista.map((x) => <Tarjeta key={x.s} x={x} alElegir={(n) => abrirNegocio(n.s)} />)}</div>
         </div>
       )}
@@ -115,6 +115,7 @@ export function PaginaCategoria({ slug }) {
 const CSS = `
 .pc-caja{margin:0 0 10px}.pc-abrir{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:2px solid var(--c,var(--dc-verde,#1F7A46));border-radius:14px;background:#fff;color:var(--c,var(--dc-verde,#1F7A46));font:inherit;font-size:15px;font-weight:900;cursor:pointer}
 .pc-cuerpo{margin-top:8px}.pc-q{width:100%;box-sizing:border-box;min-height:46px;border:2px solid #cfc8b0;border-radius:12px;padding:6px 12px;font:inherit;font-size:15px;font-weight:700;background:#fff;margin-bottom:8px}
+.pc-limpia{margin-left:6px;min-height:40px;padding:0 12px;border:2px solid #0f2d1e;border-radius:20px;background:#fff;font:inherit;font-weight:800;font-size:13px;color:#0f2d1e;cursor:pointer}
 .pc-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.pc-chips button,.pc-barra button{flex:0 0 auto;min-height:44px;padding:0 14px;border:2px solid #0f2d1e;border-radius:22px;background:#fff;color:#0f2d1e;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
 .pc-chips button.on,.pc-barra button.on{background:#0f2d1e;color:#fff}
 .pc-cats{flex-wrap:wrap;overflow:visible}
