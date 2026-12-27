@@ -104,6 +104,13 @@ export function ordenarDirectorio(items, modo = "destacados", reac = null) {
   return lista.map((e) => e.x);
 }
 
+// e137: lista de TODAS las promociones vigentes de las páginas CUATE. Primero la «promoción del mes», luego las que vencen antes y después el resto en el orden del directorio.
+export function promosVigentes(items) {
+  const pm = promoDelMes(items);
+  const l = (items || []).filter((x) => x.of && x.ot).filter((x) => { const n = x.ov ? diasHasta(x.ov) : null; return n == null || n >= 0; });
+  const k = (x) => (x === pm ? -1 : x.ov ? diasHasta(x.ov) : 99999);
+  return l.map((x, i) => ({ x, i })).sort((a, b) => k(a.x) - k(b.x) || a.i - b.i).map((e) => e.x);
+}
 // ---- e84b: promoción del mes y cuenta regresiva -------------------------------------------------------
 // Días que faltan para una fecha ISO (aaaa-mm-dd). 0 = hoy. null si no hay fecha.
 export const diasHasta = (iso) => {
