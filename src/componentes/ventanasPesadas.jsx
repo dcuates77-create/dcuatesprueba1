@@ -19,7 +19,7 @@ import { registrar, guardarEnHoja } from "../analitica";
 import { abrirTablon } from "../Tablon.jsx";
 import { MENSAJE_ZONA, useZona } from "../utilidades/zonasHoja.js";
 import { cargarBotonesVer } from "../utilidades/hojaPublica.js";
-import { useProyectosHoja, PORTADAS_PROYECTO } from "../utilidades/proyectosHoja.js";
+import { useProyectosHoja } from "../utilidades/proyectosHoja.js";
 
 export function EnlaceWAOficial() {
   return (
@@ -920,7 +920,6 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
   if (!proyecto0) return null;
   const ov = proyHoja[id] || {};
   const proyecto = { ...proyecto0, titulo: ov.titulo || proyecto0.titulo, descripcion: ov.descripcion || proyecto0.descripcion, puntos: ov.puntos && ov.puntos.length ? ov.puntos : proyecto0.puntos };
-  const portada = ov.imagen || PORTADAS_PROYECTO[id] || "";
   const galeria = id === "noticias"
     ? { titulo: GALERIAS_PROYECTOS.noticias.titulo, items: itemsNoticias }
     : id === "bienestar"
@@ -940,7 +939,6 @@ export function ContenidoModalProyecto({ id, onCerrar }) {
 
   return (
     <div className="space-y-4">
-      {portada && <img src={portada} alt={proyecto.titulo} width="1200" height="630" loading="lazy" className="w-full h-auto rounded-2xl border-2 border-[#0f2d1e]/15" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
       <p className="text-xs sm:text-sm font-black uppercase text-amber-700 tracking-wider">
         {proyecto.categoria}
       </p>
