@@ -67,3 +67,18 @@ export const consultarFolio = async (f) => {
     return j && j.ok ? j : { error: true };
   } catch (e) { return { error: true }; }
 };
+
+// e136 — «Actividades DCUATES», «Vida DCUATES» y «Proyectos DCUATES» (pestañas de la hoja). Si no responden o están vacías, devuelven [] y la página usa sus ejemplos.
+let acP = null, acT = 0, viP = null, viT = 0, prP = null, prT = 0;
+export const cargarActividadesHoja = () => {
+  if (!acP || Date.now() - acT > 300000) { acT = Date.now(); acP = pedir("actividades"); }
+  return acP;
+};
+export const cargarVidaHoja = () => {
+  if (!viP || Date.now() - viT > 300000) { viT = Date.now(); viP = pedir("vida"); }
+  return viP;
+};
+export const cargarProyectosHoja = () => {
+  if (!prP || Date.now() - prT > 300000) { prT = Date.now(); prP = pedir("proyectos"); }
+  return prP;
+};
