@@ -11,6 +11,7 @@ import { BOTONES_PORTADA } from "./datos/proyectos.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { registrar } from "./analitica.js";
 import { useProyectosHoja } from "./utilidades/proyectosHoja.js";
+import { useTextos, tx, lineas } from "./utilidades/seccionesHoja.js"; // e138: textos fijos editables desde «Textos INICIO»
 
 const quieto = () => { try { return document.hidden || document.body.classList.contains("dc-quieto"); } catch (e) { return false; } };
 
@@ -23,10 +24,11 @@ export const CAMINOS = [
 ];
 
 export function CuatroBotones({ Ico, onAbre }) {
+  useTextos();
   const btn = (c) => (
     <button key={c.k} type="button" className="n7-btn" style={{ background: c.c }} onClick={() => { registrar("v7_boton", { k: c.k }); onAbre(c.k); }}>
       <Ico n={c.ic} c="#fff" s={38} />
-      <span className="n7-bt"><b>{c.t}</b><small>{c.s}</small><i>{c.verbo}</i></span>
+      <span className="n7-bt"><b>{tx(c.k + "_titulo", c.t)}</b><small>{tx(c.k + "_sub", c.s)}</small><i>{tx(c.k + "_verbo", c.verbo)}</i></span>
       <Ico n="flecha" c="#fff" s={22} />
     </button>
   );
@@ -34,13 +36,13 @@ export function CuatroBotones({ Ico, onAbre }) {
     <section className="n7-cuatro" aria-label="Bienvenida y caminos" data-testid="v7-cuatro">
       <style>{CSS7}</style>
       <div className="n7-bienv">
-        <h2>BIENVENID@ A NUESTRA RED<br />DCUATES</h2>
-        <p>Aquí encuentras lo que necesitas, lo que puedes dar<br />y lo que podemos lograr juntos.</p>
+        <h2>{lineas(tx("bienvenida_titulo", "BIENVENID@ A NUESTRA RED\nDCUATES"))}</h2>
+        <p>{lineas(tx("bienvenida_texto", "Aquí encuentras lo que necesitas, lo que puedes dar\ny lo que podemos lograr juntos."))}</p>
       </div>
       {btn(CAMINOS[0])}
       <div className="n7-enc">
-        <h2>DESCUBRE CÓMO PARTICIPAR</h2>
-        <p>Descubre nuevas oportunidades de apoyo y desarrollo mutuo.</p>
+        <h2>{lineas(tx("participar_titulo", "DESCUBRE CÓMO PARTICIPAR"))}</h2>
+        <p>{lineas(tx("participar_texto", "Descubre nuevas oportunidades de apoyo y desarrollo mutuo."))}</p>
       </div>
       {CAMINOS.slice(1).map(btn)}
     </section>
@@ -63,6 +65,7 @@ export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
   const pausa = useRef(0);
   const [pos, setPos] = useState(0);
   const f = { abrirProyecto: (id) => onAbrirProyecto && onAbrirProyecto(id), todoHay };
+  useTextos();
   const hojaP = useProyectosHoja(); // e136: título, subtítulo y portada se pueden cambiar desde la hoja («Proyectos DCUATES»)
   const LISTA = INSIGNIA.map((p0) => { const o = hojaP[p0.id]; return o ? { ...p0, t: o.titulo || p0.t, s: o.subtitulo || p0.s, img: o.imagen || p0.img } : p0; });
   const ancho = () => { const el = ref.current; const h = el && el.firstChild; return h ? h.offsetWidth + 10 : 272; };
@@ -80,7 +83,7 @@ export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
   const alScroll = () => { const el = ref.current; if (el) setPos(Math.min(LISTA.length - 1, Math.round(el.scrollLeft / ancho()))); };
   return (
     <section className="n7-ins" aria-label="Proyectos insignia" data-testid="v7-insignia">
-      <div className="n7-cab"><h3>PROYECTOS INSIGNIA</h3></div>
+      <div className="n7-cab"><h3>{tx("insignia_titulo", "PROYECTOS INSIGNIA")}</h3></div>
       <div className="n7-carr" ref={ref} onTouchStart={parar} onPointerDown={parar} onWheel={parar} onScroll={alScroll}>
         {LISTA.map((p) => (
           <button key={p.id} type="button" className="n7-card" onClick={() => { registrar("v7_insignia", { id: p.id }); p.accion(f); }}>

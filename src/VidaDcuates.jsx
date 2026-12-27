@@ -6,7 +6,8 @@ import { abrirNegocio } from "./NegocioCuate.jsx";
 import { registrar } from "./analitica.js";
 import Reacciones from "./Reacciones.jsx";
 import { ImagenSegura } from "./componentes/MediaInteligente.jsx";
-import { cargarVidaHoja } from "./utilidades/hojaPublica.js";
+import { cargarVidaHoja, esPrevia } from "./utilidades/hojaPublica.js";
+import { useSecciones, mezclarSecciones, limitar, useTextos, tx } from "./utilidades/seccionesHoja.js"; // e138
 import { lanzarDestino } from "./datos/loNuevo.js";
 
 // e136: ejemplos (marcados «ejemplo») mientras la pestaña «Vida DCUATES» de la hoja esté vacía. Solo en la portada nueva (?v=7).
@@ -30,7 +31,16 @@ function Chip({ x, extra, tag }) {
     </button>
   );
 }
+// e138: bloques de fábrica (se pueden renombrar, reordenar u ocultar desde la pestaña «Secciones»; los nuevos se crean allí)
+const BASE_VIDA = [
+  { k: "historia", nombre: "Historia del mes", emoji: "📖", tipo: "lista", limite: 2 },
+  { k: "gracias", nombre: "Gracias de la semana", emoji: "💌", tipo: "lista", limite: 2 },
+  { k: "foto", nombre: "Foto de la comunidad", emoji: "📸", tipo: "lista", limite: 2 },
+  { k: "logro", nombre: "Lo que hemos logrado", emoji: "🏆", tipo: "cifras", limite: 0 }
+];
 export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
+  const filasSec = useSecciones(); useTextos();
+  const secs = React.useMemo(() => mezclarSecciones(BASE_VIDA, filasSec, "vida"), [filasSec]);
   const [d, setD] = useState(memo);
   const [h, setH] = useState([]);
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarVidaHoja().then((x) => { if (vivo) setH(Array.isArray(x) ? x : []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
@@ -38,21 +48,22 @@ export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
   const hay = !!(d && !d.off && d.ok);
   if (!hay && !v7) return null;
   const q = (hay && d.q) || [], nu = (hay && d.nu) || [], dest = hay ? d.d : null;
-  const sec = (k) => { const r = h.filter((x) => x.seccion === k); return r.length ? r : (v7 ? EJ[k].map((x) => ({ ...x, ejemplo: true })) : []); };
-  const logros = sec("logro"), historia = sec("historia"), gracias = sec("gracias"), foto = sec("foto");
+  const sec = (k) => { const r = h.filter((x) => x.seccion === k); return r.length ? r : (v7 && EJ[k] ? EJ[k].map((x) => ({ ...x, ejemplo: true })) : []); };
+  const bloques = v7 ? secs.map((x) => ({ ...x, lista: limitar(sec(x.k), x.limite, x.rotar) })).filter((x) => x.lista.length) : [];
   const ir = (x) => { if (!x.destino) return; registrar("vida_abrir", { t: "hoja", s: x.id || "" }); if (/^proyecto:/.test(x.destino)) onAbrirProyecto && onAbrirProyecto(x.destino.slice(9)); else lanzarDestino(x.destino); };
   const cifras = hay ? [["👥", d.cu, "Cuates"], ["🏪", d.ne, "emprendimientos"], ["❤️", d.re, "reacciones"]].filter((c) => c[1] > 0) : [];
-  if (!cifras.length && !q.length && !nu.length && !dest && !(v7 && (logros.length || historia.length || gracias.length || foto.length))) return null;
+  if (!cifras.length && !q.length && !nu.length && !dest && !(v7 && bloques.length)) return null;
   const cd = dest ? categoriaDe(dest.c) : null;
   return (
     <section className="vd" aria-label="Vida en DCUATES" data-testid="vida-dcuates">
       <style>{CSS}</style>
-      <h2>💛 VIDA EN DCUATES</h2>
+      <h2>{v7 ? tx("vida_titulo", "💛 VIDA EN DCUATES") : "💛 VIDA EN DCUATES"}</h2>
+      {v7 && esPrevia() && <p className="vd-sub" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px" }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
       {cifras.length > 0 && <p className="vd-cif" data-testid="vida-contador">{cifras.map(([e, n, t]) => <span key={t}><span aria-hidden="true">{e}</span> <b>{num(n)}</b> {t}</span>)}</p>}
-      {v7 && logros.length > 0 && (
-        <div data-testid="vida-logros"><p className="vd-sub">🏆 Lo que hemos logrado{logros[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
-          <p className="vd-cif">{logros.map((x, i) => <span key={i}><b>{x.titulo}</b> {x.texto}</span>)}</p></div>
-      )}
+      {bloques.filter((b) => b.tipo === "cifras").map((b) => (
+        <div key={b.k} data-testid={b.k === "logro" ? "vida-logros" : "vida-" + b.k}><p className="vd-sub">{(b.emoji ? b.emoji + " " : "") + b.nombre}{b.lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
+          <p className="vd-cif">{b.lista.map((x, i) => <span key={i}><b>{x.titulo}</b> {x.texto}</span>)}</p></div>
+      ))}
       {dest && (
         <div className="vd-dest" data-testid="vida-destacado">
           <small>🌟 EMPRENDIMIENTO DE LA SEMANA</small>
@@ -72,15 +83,15 @@ export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
         <div data-testid="vida-nuevos"><p className="vd-sub">✨ Nuevos emprendimientos</p>
           <div className="vd-fila">{nu.map((x) => <Chip key={x.s} x={x} tag="nuevo" extra="¡Nuevo!" />)}</div></div>
       )}
-      {v7 && [["📖 Historia del mes", historia, "historia"], ["💌 Gracias de la semana", gracias, "gracias"], ["📸 Foto de la comunidad", foto, "foto"]].map(([tit, lista, k]) => lista.length > 0 && (
+      {bloques.filter((b) => b.tipo !== "cifras").map((b) => { const lista = b.lista, k = b.k, tit = (b.emoji ? b.emoji + " " : "") + b.nombre; return (
         <div key={k} data-testid={"vida-" + k}><p className="vd-sub">{tit}{lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
-          {lista.slice(0, 2).map((x, i) => (
+          {lista.map((x, i) => (
             <button key={i} type="button" className="vd-hj" onClick={() => ir(x)} disabled={!x.destino} style={x.destino ? undefined : { cursor: "default" }}>
               {x.imagen && <img src={x.imagen} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
               <span><b>{x.titulo}</b>{x.texto && <small>{x.texto}</small>}</span>
             </button>
           ))}</div>
-      ))}
+      ); })}
     </section>
   );
 }

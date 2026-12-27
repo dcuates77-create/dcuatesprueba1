@@ -31,7 +31,8 @@ import { abrirTablon, abrirTablonSolo } from "./Tablon.jsx";
 import { RetoVisitas } from "./PiezasEmprendimientos.jsx";
 import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
-import { cargarActividadesHoja } from "./utilidades/hojaPublica.js";
+import { cargarActividadesHoja, esPrevia } from "./utilidades/hojaPublica.js";
+import { useSecciones, mezclarSecciones, limitar, useTextos, tx } from "./utilidades/seccionesHoja.js"; // e138
 import { lanzarDestino } from "./datos/loNuevo.js";
 import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta } from "./datos/negocios.js";
 import { ejecutar } from "./datos/secciones.js";
@@ -165,12 +166,16 @@ function diasEspeciales(filasZona, deHoja = []) {
 }
 const ROTA_MS = 2000; // e135b: cada cuántos milisegundos cambia sola la pestaña de Actividades (se puede subir si resulta muy rápido)
 function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, onAbrirProyecto }) {
-  const [tab, setTab] = useState(v7 ? "hoy" : "eventos");
+  const [tab0, setTab] = useState(v7 ? "hoy" : "eventos");
   const [hoja, setHoja] = useState([]); // e136: filas de la pestaña «Actividades DCUATES»
   const [dirNeg, setDirNeg] = useState([]); // e137: promos de las páginas CUATE
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarDirectorio().then((r) => { if (vivo) setDirNeg((r && r.items) || []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
   const barra = React.useRef(null);
+  const filasSec = useSecciones(); useTextos(); // e138: pestañas, orden y nombres desde «Secciones»
+  const secs = React.useMemo(() => mezclarSecciones(PEST7.map(([k, t, fam]) => ({ k, nombre: t, fam })), filasSec, "actividades"), [filasSec]);
+  const claves = secs.map((x) => x.k).join(",");
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarActividadesHoja().then((x) => { if (vivo) setHoja(Array.isArray(x) ? x : []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
+  const tab = v7 && secs.length && !secs.some((x) => x.k === tab0) ? secs[0].k : tab0; // si la pestaña elegida se ocultó, se usa la primera
   useEffect(() => { // la pestaña activa siempre se ve en la barra deslizable
     const b = barra.current; if (!b) return;
     const a = b.querySelector(".v2-tab.on"); if (a) b.scrollTo({ left: Math.max(0, a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2), behavior: "smooth" });
@@ -179,10 +184,10 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   // e135: en la portada nueva las pestañas rotan solas (con botón Pausar); respeta «Reducir movimiento».
   useEffect(() => {
     if (!v7 || pausa) return undefined;
-    const orden = ORDEN7;
+    const orden = claves ? claves.split(",") : ORDEN7;
     const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, ROTA_MS);
     return () => clearInterval(t);
-  }, [v7, pausa]);
+  }, [v7, pausa, claves]);
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   const ejemplos = (tipo) => (NOTICIAS_GALERIA_ITEMS || []).filter((x) => x.tipo === tipo).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true }));
   let eventos = [];
@@ -219,22 +224,26 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
       { t: retos[dia % retos.length], l1: "RETO DEL DÍA", ejemplo: false },
       { t: necs.length ? necs[dia % necs.length].titulo : "Mira cómo ayudar", l1: "SE NECESITA HOY", ejemplo: false }
     ].slice(0, 4);
+    secs.filter((x) => x.propia).forEach((x) => { datos[x.k] = dh(x.k); }); // e138: secciones nuevas creadas en la hoja «Secciones»
   }
-  const lista = datos[tab] || [];
+  const sc = v7 ? secs.find((x) => x.k === tab) : null;
+  let lista = datos[tab] || [];
+  if (sc && sc.limite) { const ver = lista.filter((x) => /^Ver todas/.test(String(x.t))); lista = [...limitar(lista.filter((x) => !ver.includes(x)), sc.limite, sc.rotar), ...ver]; }
   const lanza = (d) => { if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
   const abre = (x) => { registrar("v2_actividad", { tab }); if (x && x.destino) { lanza(x.destino); return; } if (tab === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (tab === "talleres" || tab === "reconoc" || tab === "bienv" || tab === "retos") { if (tab === "talleres") abrirRegistroPrevio("asesorias"); else if (tab === "retos") abrirRegistroPrevio("reto"); else if (tab === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
       <div className="v2-act-h">
         <Ico n="agenda" c="#08743B" s={30} />
-        <h2>Actividades DCUATES</h2>
+        <h2>{v7 ? tx("actividades_titulo", "Actividades DCUATES") : "Actividades DCUATES"}</h2>
         <button type="button" className="v2-ver" onClick={() => { registrar("v2_actividad", { tab: "todo" }); abrirPlus("tablero"); }}>Ver todo ›</button>
       </div>
       <div className={v7 ? "v2-tabs v2-tabs7" : "v2-tabs"} role="tablist" aria-label="Tipo de actividad" ref={barra}>
-        {(v7 ? PEST7 : PEST).map(([k, t, fam]) => (
+        {(v7 ? secs.map((x) => [x.k, (x.emoji ? x.emoji + " " : "") + x.nombre, x.fam]) : PEST).map(([k, t, fam]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "v2-tab on" : "v2-tab"} style={tab === k ? undefined : { background: C[fam].f }} onClick={() => { setTab(k); setPausa(true); }}>{t}</button>
         ))}
       </div>
+      {v7 && esPrevia() && <p className="v2-p" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px", fontWeight: 800 }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
       {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 32 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">
