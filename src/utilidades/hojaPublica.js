@@ -86,6 +86,12 @@ export const cargarSeccionesHoja = () => {
   if (!seP || Date.now() - seT > 300000) { seT = Date.now(); seP = pedir(conPrevia("secciones")); }
   return seP;
 };
+// e141: pestaña «Temporadas» (fondo de temporada editable)
+let teP = null, teT = 0;
+export const cargarTemporadasHoja = () => {
+  if (!teP || Date.now() - teT > 300000) { teT = Date.now(); teP = pedir("temporadas"); }
+  return teP;
+};
 export const cargarTextosHoja = () => {
   if (!txP || Date.now() - txT > 300000) { txT = Date.now(); txP = pedir(conPrevia("textos")); }
   return txP;
