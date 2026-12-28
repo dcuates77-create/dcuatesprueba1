@@ -18,21 +18,23 @@ export const mezclarSecciones = (base, filas, donde) => {
   const porK = {}; f.forEach((x) => { porK[x.clave] = x; });
   const out = base.map((b, i) => {
     const r = porK[b.k];
-    return { ...b, nombre: (r && r.nombre) || b.nombre, emoji: (r && r.emoji) || b.emoji || "", orden: (r && r.orden) || i + 1, limite: (r && r.limite) || b.limite || 0, rotar: r ? !!r.rotar : false, visible: r ? r.visible !== false : true, propia: false, tipo: (r && r.tipo) || b.tipo || "lista" };
+    return { ...b, nombre: (r && r.nombre) || b.nombre, emoji: (r && r.emoji) || b.emoji || "", orden: r && r.orden != null ? r.orden : (b.orden != null ? b.orden : i + 1), limite: (r && r.limite) || b.limite || 0, rotar: r ? r.rotar || "" : "", visible: r ? r.visible !== false : true, propia: false, tipo: b.tipo === "auto" ? "auto" : (r && r.tipo) || b.tipo || "lista" };
   });
   let n = 0;
   f.filter((x) => !base.some((b) => b.k === x.clave)).forEach((x) => {
-    out.push({ k: x.clave, nombre: x.nombre || x.clave, emoji: x.emoji || "", fam: FAMS[(n++) % FAMS.length], orden: x.orden || 50 + n, limite: x.limite || (donde === "vida" ? 2 : 4), rotar: !!x.rotar, visible: x.visible !== false, propia: true, tipo: x.tipo || "lista" });
+    out.push({ k: x.clave, nombre: x.nombre || x.clave, emoji: x.emoji || "", fam: FAMS[(n++) % FAMS.length], orden: x.orden != null ? x.orden : 50 + n, limite: x.limite || (donde === "vida" ? 2 : 4), rotar: x.rotar || "", visible: x.visible !== false, propia: true, tipo: x.tipo || "lista" });
   });
   return out.filter((x) => x.visible).sort((a, b) => a.orden - b.orden);
 };
 
-// Si hay más elementos que el límite: con «Rotar» cambia cada día cuáles se ven; sin rotar, se ven los primeros.
+// Si hay más elementos que el límite: sin rotar se ven los primeros; con «Rotar» cambian según el modo:
+// "dia" = cada día · "hora" = cada hora · "visita" = distintos en cada visita a la página.
+const SEMILLA = Math.floor(Math.random() * 1e6);
 export const limitar = (lista, limite, rotar) => {
   if (!limite || lista.length <= limite) return lista;
   if (!rotar) return lista.slice(0, limite);
-  const dia = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
-  const ini = (dia * limite) % lista.length;
+  const t = rotar === "visita" ? SEMILLA : rotar === "hora" ? Math.floor(Date.now() / 3600000) : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const ini = (t * limite) % lista.length;
   return [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, limite);
 };
 
