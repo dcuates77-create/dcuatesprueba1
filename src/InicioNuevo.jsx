@@ -274,7 +274,7 @@ export const CSS = `
 .vi-busca input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15.5px;font-weight:700;color:#0f2d1e;min-height:42px}
 .vi-busca button{border:0;border-radius:999px;min-height:42px;padding:0 16px;background:#E65100;color:#fff;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer}
 .vi-atajos{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;margin-bottom:4px;scrollbar-width:none}
-.vi-atajos button{flex:0 0 auto;min-height:38px;padding:0 14px;border:2px solid #17472d;border-radius:999px;background:#fff;color:#17472d;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.vi-atajos button{flex:0 0 auto;min-height:44px;padding:0 14px;border:2px solid #17472d;border-radius:999px;background:#fff;color:#17472d;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
 .vi-part{margin:6px 0 16px;background:#17472d;border:2px solid rgba(255,255,255,.35);border-radius:22px;padding:14px 10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .vi-part .pu-sec{background:transparent;border:0;box-shadow:none;margin:0;padding:4px 0 0}
 .vi-part .pu-grid .en-d:nth-child(3){background:#9BE3B4 !important}

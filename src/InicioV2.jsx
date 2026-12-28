@@ -245,7 +245,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
         ))}
       </div>
       {v7 && esPrevia() && <p className="v2-p" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px", fontWeight: 800 }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
-      {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 32 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
+      {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 44 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">
         <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablonSolo("Otros"); }}>🗂️ Catálogo CUATES</button>
@@ -913,7 +913,7 @@ const CSS = `
 .v2-pie-l{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px}.v2-pie-l img{border-radius:50%}
 .v2-pie-l b{font-size:16px;font-weight:900;color:#08743B}
 .v2-pie-n{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center}
-.v2-pie-n button{min-height:38px;border:0;background:transparent;font-size:14.5px;font-weight:900;color:#0a2a18;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;padding:0 2px}
+.v2-pie-n button{min-height:44px;border:0;background:transparent;font-size:14.5px;font-weight:900;color:#0a2a18;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;padding:0 2px}
 .v2-pie p{margin:0;font-size:14px;font-weight:900;color:#0a2a18}
 .v2-p{margin:2px 2px 10px;font-size:14.5px;font-weight:700;color:#2f4d3f;line-height:1.35}
 .v2-fila{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
