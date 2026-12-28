@@ -52,6 +52,11 @@ const ENLACES = {
   pagina: { hash: "registro-pagina", titulo: "Tu Página CUATE gratis", texto: "Tu página con beneficios para ti y tus clientes.", img: "/images/og/pagina.jpg" },
   ofrezco: { hash: "registro-ofrezco", titulo: "OFREZCO · Lo que puedes sumar", texto: "Producto, servicio, colaboración, donación, alianza y más.", img: "/images/og/ofrezco.jpg" },
   necesito: { hash: "registro-necesito", titulo: "NECESITO · Pide apoyo o servicios", texto: "Cuéntanos qué necesitas; tu comunidad te ayuda.", img: "/images/og/necesito.jpg" },
+  // e140: las 4 puertas de la portada nueva (abren su ventana: #conoce-dcuates, #que-necesitas, #como-compartir, #como-sumar)
+  conoce: { hash: "conoce-dcuates", titulo: "Conoce DCUATES", texto: "Qué es, cómo funciona y quiénes somos: una red de comunidad que suma.", img: "/images/og/conoce.jpg" },
+  necesitas: { hash: "que-necesitas", titulo: "¿Qué necesitas?", texto: "Cuéntanos qué buscas: apoyo, orientación, productos o servicios de tu comunidad.", img: "/images/og/necesitas.jpg" },
+  compartir: { hash: "como-compartir", titulo: "¿Cómo te gustaría compartir?", texto: "Ofrece lo que sabes, tienes o haces. Puede abrir posibilidades para alguien más.", img: "/images/og/compartir.jpg" },
+  sumar: { hash: "como-sumar", titulo: "¿Cómo podemos sumar?", texto: "Conectemos talentos y voluntades para generar apoyos y beneficios comunitarios.", img: "/images/og/sumar.jpg" },
   // Otras secciones
   solicitud: { hash: "solicitudes", titulo: "Registra tu solicitud", texto: "Cuéntanos qué necesitas y te contactamos por WhatsApp.", img: "/images/og/solicitud.jpg" },
   mapa: { hash: "mapa-negocios", titulo: "Mapa de negocios locales", texto: "Encuentra comercios aliados cerca de ti en Jardines de Morelos.", img: "/images/og/mapa.jpg" },
