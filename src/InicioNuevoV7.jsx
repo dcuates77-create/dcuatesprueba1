@@ -70,13 +70,17 @@ export function ProyectosInsignia({ onAbrirProyecto, todoHay }) {
   const LISTA = INSIGNIA.map((p0) => { const o = hojaP[p0.id]; return o ? { ...p0, t: o.titulo || p0.t, s: o.subtitulo || p0.s, img: o.imagen || p0.img } : p0; });
   const ancho = () => { const el = ref.current; const h = el && el.firstChild; return h ? h.offsetWidth + 10 : 272; };
   useEffect(() => {
+    let ult = Date.now(); // e141: segundos entre tarjetas desde «Textos INICIO» (insignia_segundos, 2 a 30; de fábrica 5)
     const t = setInterval(() => {
+      const n = Number(String(tx("insignia_segundos", "")).replace(",", ".")), ms = n >= 2 && n <= 30 ? n * 1000 : 5000;
+      if (Date.now() - ult < ms) return;
+      ult = Date.now();
       const el = ref.current;
       if (!el || quieto() || el.offsetParent === null || Date.now() < pausa.current) return;
       const w = ancho();
       const sig = Math.round(el.scrollLeft / w) + 1;
       el.scrollTo({ left: sig >= LISTA.length ? 0 : sig * w, behavior: "smooth" });
-    }, 5000);
+    }, 1000);
     return () => clearInterval(t);
   }, []);
   const parar = () => { pausa.current = Date.now() + 9000; };
