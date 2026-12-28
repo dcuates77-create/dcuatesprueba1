@@ -164,7 +164,7 @@ function diasEspeciales(filasZona, deHoja = []) {
   });
   return lista.sort((a, b) => a.f - b.f).slice(0, 5).map((x) => ({ t: x.t, l1: (x.f.getTime() === hoy.getTime() ? "HOY" : x.f.getDate() + " " + MES[x.f.getMonth()]) + (x.l1 ? " · " + x.l1 : ""), ejemplo: false }));
 }
-const ROTA_MS = 2000; // e135b: cada cuántos milisegundos cambia sola la pestaña de Actividades (se puede subir si resulta muy rápido)
+const ROTA_MS = 2000; // e135b: velocidad de fábrica; e139: se cambia en la hoja («Textos INICIO», clave actividades_segundos, de 1 a 30)
 function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, onAbrirProyecto }) {
   const [tab0, setTab] = useState(v7 ? "hoy" : "eventos");
   const [hoja, setHoja] = useState([]); // e136: filas de la pestaña «Actividades DCUATES»
@@ -174,6 +174,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   const filasSec = useSecciones(); useTextos(); // e138: pestañas, orden y nombres desde «Secciones»
   const secs = React.useMemo(() => mezclarSecciones(PEST7.map(([k, t, fam]) => ({ k, nombre: t, fam })), filasSec, "actividades"), [filasSec]);
   const claves = secs.map((x) => x.k).join(",");
+  const rotMs = (() => { const n = Number(String(tx("actividades_segundos", "")).replace(",", ".")); return n >= 1 && n <= 30 ? Math.round(n * 1000) : ROTA_MS; })(); // e139
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarActividadesHoja().then((x) => { if (vivo) setHoja(Array.isArray(x) ? x : []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
   const tab = v7 && secs.length && !secs.some((x) => x.k === tab0) ? secs[0].k : tab0; // si la pestaña elegida se ocultó, se usa la primera
   useEffect(() => { // la pestaña activa siempre se ve en la barra deslizable
@@ -185,9 +186,9 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   useEffect(() => {
     if (!v7 || pausa) return undefined;
     const orden = claves ? claves.split(",") : ORDEN7;
-    const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, ROTA_MS);
+    const t = setInterval(() => { if (document.hidden || document.body.classList.contains("dc-quieto")) return; setTab((x) => orden[(orden.indexOf(x) + 1) % orden.length]); }, rotMs);
     return () => clearInterval(t);
-  }, [v7, pausa, claves]);
+  }, [v7, pausa, claves, rotMs]);
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   const ejemplos = (tipo) => (NOTICIAS_GALERIA_ITEMS || []).filter((x) => x.tipo === tipo).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true }));
   let eventos = [];

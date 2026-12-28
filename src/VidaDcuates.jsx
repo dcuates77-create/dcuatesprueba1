@@ -33,10 +33,14 @@ function Chip({ x, extra, tag }) {
 }
 // e138: bloques de fábrica (se pueden renombrar, reordenar u ocultar desde la pestaña «Secciones»; los nuevos se crean allí)
 const BASE_VIDA = [
-  { k: "historia", nombre: "Historia del mes", emoji: "📖", tipo: "lista", limite: 2 },
-  { k: "gracias", nombre: "Gracias de la semana", emoji: "💌", tipo: "lista", limite: 2 },
-  { k: "foto", nombre: "Foto de la comunidad", emoji: "📸", tipo: "lista", limite: 2 },
-  { k: "logro", nombre: "Lo que hemos logrado", emoji: "🏆", tipo: "cifras", limite: 0 }
+  { k: "contador", nombre: "Cifras de la comunidad", emoji: "", tipo: "auto", orden: -4 },
+  { k: "destacado", nombre: "Emprendimiento de la semana", emoji: "🌟", tipo: "auto", orden: -3 },
+  { k: "queridos", nombre: "Lo más querido", emoji: "❤️", tipo: "auto", orden: -2 },
+  { k: "nuevos", nombre: "Nuevos emprendimientos", emoji: "✨", tipo: "auto", orden: -1 },
+  { k: "historia", nombre: "Historia del mes", emoji: "📖", tipo: "lista", limite: 2, orden: 1 },
+  { k: "gracias", nombre: "Gracias de la semana", emoji: "💌", tipo: "lista", limite: 2, orden: 2 },
+  { k: "foto", nombre: "Foto de la comunidad", emoji: "📸", tipo: "lista", limite: 2, orden: 3 },
+  { k: "logro", nombre: "Lo que hemos logrado", emoji: "🏆", tipo: "cifras", limite: 0, orden: 4 }
 ];
 export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
   const filasSec = useSecciones(); useTextos();
@@ -49,49 +53,51 @@ export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
   if (!hay && !v7) return null;
   const q = (hay && d.q) || [], nu = (hay && d.nu) || [], dest = hay ? d.d : null;
   const sec = (k) => { const r = h.filter((x) => x.seccion === k); return r.length ? r : (v7 && EJ[k] ? EJ[k].map((x) => ({ ...x, ejemplo: true })) : []); };
-  const bloques = v7 ? secs.map((x) => ({ ...x, lista: limitar(sec(x.k), x.limite, x.rotar) })).filter((x) => x.lista.length) : [];
+  const bloques = v7 ? secs.filter((x) => x.tipo !== "auto").map((x) => ({ ...x, lista: limitar(sec(x.k), x.limite, x.rotar) })).filter((x) => x.tipo !== "auto" && x.lista.length) : [];
   const ir = (x) => { if (!x.destino) return; registrar("vida_abrir", { t: "hoja", s: x.id || "" }); if (/^proyecto:/.test(x.destino)) onAbrirProyecto && onAbrirProyecto(x.destino.slice(9)); else lanzarDestino(x.destino); };
   const cifras = hay ? [["👥", d.cu, "Cuates"], ["🏪", d.ne, "emprendimientos"], ["❤️", d.re, "reacciones"]].filter((c) => c[1] > 0) : [];
   if (!cifras.length && !q.length && !nu.length && !dest && !(v7 && bloques.length)) return null;
   const cd = dest ? categoriaDe(dest.c) : null;
+  const ttl = (b) => (b.emoji ? b.emoji + " " : "") + b.nombre;
+  // e139: todos los bloques (automáticos y de la hoja) se pintan en el orden de «Secciones».
+  const ordenados = v7 ? secs : BASE_VIDA.filter((x) => x.tipo === "auto");
+  const pinta = (b0) => {
+    const b = bloques.find((x) => x.k === b0.k) || b0, k = b0.k;
+    if (k === "contador") return cifras.length > 0 ? <p key={k} className="vd-cif" data-testid="vida-contador">{cifras.map(([e, n, t]) => <span key={t}><span aria-hidden="true">{e}</span> <b>{num(n)}</b> {t}</span>)}</p> : null;
+    if (k === "destacado") return dest ? (
+      <div key={k} className="vd-dest" data-testid="vida-destacado">
+        <small>{ttl(b0).toUpperCase()}</small>
+        <button type="button" className="vd-dbtn" onClick={() => { registrar("vida_abrir", { t: "destacado", s: dest.s }); abrirNegocio(dest.s); }}>
+          <span className="vd-lg vd-lg2">{dest.l ? <ImagenSegura src={dest.l} alt="" icono={cd.e} /> : <span aria-hidden="true">{cd.e}</span>}</span>
+          <span><b>{dest.n}</b>{dest.e && <em>{dest.e}</em>}<i>{cd.e} {cd.nombre}</i></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <Reacciones clave={"n:" + dest.s} compacto etiqueta="Reacciona al emprendimiento de la semana" />
+      </div>
+    ) : null;
+    if (k === "queridos") return q.length > 0 ? <div key={k} data-testid="vida-queridos"><p className="vd-sub">{ttl(b0)}</p><div className="vd-fila">{q.map((x) => <Chip key={x.s} x={x} tag="querido" extra={x.t > 0 ? `❤️ ${x.t}` : ""} />)}</div></div> : null;
+    if (k === "nuevos") return nu.length > 0 ? <div key={k} data-testid="vida-nuevos"><p className="vd-sub">{ttl(b0)}</p><div className="vd-fila">{nu.map((x) => <Chip key={x.s} x={x} tag="nuevo" extra="¡Nuevo!" />)}</div></div> : null;
+    if (!b.lista || !b.lista.length) return null;
+    if (b.tipo === "cifras") return (
+      <div key={k} data-testid={k === "logro" ? "vida-logros" : "vida-" + k}><p className="vd-sub">{ttl(b)}{b.lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
+        <p className="vd-cif">{b.lista.map((x, i) => <span key={i}><b>{x.titulo}</b> {x.texto}</span>)}</p></div>
+    );
+    return (
+      <div key={k} data-testid={"vida-" + k}><p className="vd-sub">{ttl(b)}{b.lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
+        {b.lista.map((x, i) => (
+          <button key={i} type="button" className="vd-hj" onClick={() => ir(x)} disabled={!x.destino} style={x.destino ? undefined : { cursor: "default" }}>
+            {x.imagen && <img src={x.imagen} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+            <span><b>{x.titulo}</b>{x.texto && <small>{x.texto}</small>}</span>
+          </button>
+        ))}</div>
+    );
+  };
   return (
     <section className="vd" aria-label="Vida en DCUATES" data-testid="vida-dcuates">
       <style>{CSS}</style>
       <h2>{v7 ? tx("vida_titulo", "💛 VIDA EN DCUATES") : "💛 VIDA EN DCUATES"}</h2>
       {v7 && esPrevia() && <p className="vd-sub" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px" }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
-      {cifras.length > 0 && <p className="vd-cif" data-testid="vida-contador">{cifras.map(([e, n, t]) => <span key={t}><span aria-hidden="true">{e}</span> <b>{num(n)}</b> {t}</span>)}</p>}
-      {bloques.filter((b) => b.tipo === "cifras").map((b) => (
-        <div key={b.k} data-testid={b.k === "logro" ? "vida-logros" : "vida-" + b.k}><p className="vd-sub">{(b.emoji ? b.emoji + " " : "") + b.nombre}{b.lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
-          <p className="vd-cif">{b.lista.map((x, i) => <span key={i}><b>{x.titulo}</b> {x.texto}</span>)}</p></div>
-      ))}
-      {dest && (
-        <div className="vd-dest" data-testid="vida-destacado">
-          <small>🌟 EMPRENDIMIENTO DE LA SEMANA</small>
-          <button type="button" className="vd-dbtn" onClick={() => { registrar("vida_abrir", { t: "destacado", s: dest.s }); abrirNegocio(dest.s); }}>
-            <span className="vd-lg vd-lg2">{dest.l ? <ImagenSegura src={dest.l} alt="" icono={cd.e} /> : <span aria-hidden="true">{cd.e}</span>}</span>
-            <span><b>{dest.n}</b>{dest.e && <em>{dest.e}</em>}<i>{cd.e} {cd.nombre}</i></span>
-            <span aria-hidden="true">›</span>
-          </button>
-          <Reacciones clave={"n:" + dest.s} compacto etiqueta="Reacciona al emprendimiento de la semana" />
-        </div>
-      )}
-      {q.length > 0 && (
-        <div data-testid="vida-queridos"><p className="vd-sub">❤️ Lo más querido</p>
-          <div className="vd-fila">{q.map((x) => <Chip key={x.s} x={x} tag="querido" extra={x.t > 0 ? `❤️ ${x.t}` : ""} />)}</div></div>
-      )}
-      {nu.length > 0 && (
-        <div data-testid="vida-nuevos"><p className="vd-sub">✨ Nuevos emprendimientos</p>
-          <div className="vd-fila">{nu.map((x) => <Chip key={x.s} x={x} tag="nuevo" extra="¡Nuevo!" />)}</div></div>
-      )}
-      {bloques.filter((b) => b.tipo !== "cifras").map((b) => { const lista = b.lista, k = b.k, tit = (b.emoji ? b.emoji + " " : "") + b.nombre; return (
-        <div key={k} data-testid={"vida-" + k}><p className="vd-sub">{tit}{lista[0].ejemplo ? <em> (ejemplo)</em> : null}</p>
-          {lista.map((x, i) => (
-            <button key={i} type="button" className="vd-hj" onClick={() => ir(x)} disabled={!x.destino} style={x.destino ? undefined : { cursor: "default" }}>
-              {x.imagen && <img src={x.imagen} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-              <span><b>{x.titulo}</b>{x.texto && <small>{x.texto}</small>}</span>
-            </button>
-          ))}</div>
-      ); })}
+      {ordenados.map(pinta)}
     </section>
   );
 }
