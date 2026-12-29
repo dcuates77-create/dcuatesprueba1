@@ -82,6 +82,36 @@ export async function cargarDirectorio() {
   dir = r;
   return r;
 }
+// e144: OFERTA de todas las páginas CUATE (catálogo y promociones extra), para «Toda la oferta» y la sección «Oferta CUATE» de Actividades.
+// Primero se pide al script (?a=oferta). Si todavía no lo tienes actualizado (o no responde), se arma leyendo cada página (máx. 20).
+let ofP = null, ofT = 0;
+export function cargarOferta() {
+  if (ofP && Date.now() - ofT < 300000) return ofP;
+  ofT = Date.now();
+  ofP = (async () => {
+    let items = null;
+    try { const j = await pedir("a=oferta"); if (j && j.ok && Array.isArray(j.items)) items = j.items; } catch (e) { /* sin respuesta o script viejo */ }
+    if (!items) {
+      const d = await cargarDirectorio();
+      const rs = await Promise.all((d.items || []).slice(0, 20).map((x) => cargarNegocio(x.s).catch(() => null)));
+      items = rs.filter((r) => r && r.ok && r.negocio).map((r) => ({ s: r.negocio.s, n: r.negocio.n, c: r.negocio.c, ct: r.negocio.ct || [], pr: r.negocio.pr || [] }));
+    }
+    return items.filter((x) => (x.ct && x.ct.length) || (x.pr && x.pr.length));
+  })();
+  return ofP;
+}
+// Lista plana de productos/servicios del catálogo: [{ k, s, neg, cat, n, p, d, ejemplo }]
+export function ofertaPlana(items) {
+  const out = [];
+  (items || []).forEach((x) => (x.ct || []).forEach((c, i) => out.push({ k: "o-" + x.s + "-" + i, s: x.s, neg: x.n, cat: categoriaDe(x.c).nombre, n: c.n, p: c.p || "", d: c.d || "", ejemplo: /^ejemplo-/.test(String(x.s)) })));
+  return out;
+}
+// Promociones extra («Promociones» de cada página) que no hayan vencido: [{ k, s, neg, cat, t, d, vence, ejemplo }]
+export function promosExtra(items) {
+  const out = [];
+  (items || []).forEach((x) => (x.pr || []).forEach((p, i) => { const n = p.v ? diasHasta(p.v) : null; if (n != null && n < 0) return; out.push({ k: "e-" + x.s + "-" + i, s: x.s, neg: x.n, cat: categoriaDe(x.c).nombre, t: p.t, d: p.d || "", vence: n != null ? textoCuenta(n) : "", ejemplo: /^ejemplo-/.test(String(x.s)) }); }));
+  return out;
+}
 // Orden del directorio: Patrocinador → Impulsor → Básico; dentro de cada nivel, un orden que cambia cada día (trato parejo).
 // Páginas OFICIALES de DCUATES (ventas, vendedores, express): slug «dcuates-…». Salen siempre primero.
 export const esOficial = (s) => /^dcuates-/.test(String(s || ""));
