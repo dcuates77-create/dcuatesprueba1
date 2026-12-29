@@ -9,7 +9,7 @@ import { useAtras } from "./atras.js";
 import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import BotonNavegacion from "./Navegacion.jsx";
 import BotonCompartir from "./BotonCompartir.jsx";
-import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta, categoriaDe } from "./datos/negocios.js";
+import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta, categoriaDe, cargarOferta, promosExtra } from "./datos/negocios.js";
 import { cargarPublicados, cargarActividadesHoja } from "./utilidades/hojaPublica.js";
 import { buscarEn } from "./utilidades/buscarLista.js";
 import { abrirNegocio } from "./NegocioCuate.jsx";
@@ -30,8 +30,10 @@ export function intercalar(grupos) {
   return out;
 }
 // Normaliza las tres fuentes a una misma forma de tarjeta.
-export function armarPromos({ directorio = [], publicados = [], actividades = [] }) {
+export function armarPromos({ directorio = [], publicados = [], actividades = [], oferta = [] }) {
   const cuate = promosVigentes(directorio).map((x) => { const n = x.ov ? diasHasta(x.ov) : null; return { k: "c-" + x.s, origen: "cuate", t: x.n, d: x.ot, cat: categoriaDe(x.c).nombre, vence: n != null && n >= 0 ? textoCuenta(n) : "", s: x.s, ejemplo: /^ejemplo-/.test(String(x.s)) }; });
+  const extra = promosExtra(oferta).map((x) => ({ k: x.k, origen: "cuate", t: x.neg + ": " + x.t, d: x.d, cat: x.cat, vence: x.vence, s: x.s, ejemplo: x.ejemplo })); // e144: «Promociones» extra de cada página
+  cuate.push(...extra);
   const anuncio = (publicados || []).filter((x) => /^ANU-/i.test(String(x.id || ""))).filter((x) => { const i = aIso(x.vence); if (!i) return true; const n = diasHasta(i); return n == null || n >= 0; })
     .map((x) => { const n = diasHasta(aIso(x.vence)); return { k: "a-" + x.id, origen: "anuncio", t: x.t, d: x.d, img: x.img, vence: n != null && n >= 0 ? textoCuenta(n) : "", id: x.id }; });
   const act = (actividades || []).filter((x) => x.seccion === "promos").map((x, i) => ({ k: "x-" + i, origen: "actividad", t: x.titulo, d: x.texto, lugar: x.lugar, img: x.imagen, destino: x.destino, vence: "" }));
@@ -54,8 +56,8 @@ export default function PromosTodas({ onAbrirProyecto }) {
   }, []);
   useEffect(() => {
     if (!abierto || src) return undefined; let vivo = true;
-    Promise.all([cargarDirectorio().catch(() => ({ items: [] })), cargarPublicados().catch(() => []), cargarActividadesHoja().catch(() => [])])
-      .then(([d, p, a]) => { if (vivo) setSrc(armarPromos({ directorio: (d && d.items) || [], publicados: Array.isArray(p) ? p : [], actividades: Array.isArray(a) ? a : [] })); });
+    Promise.all([cargarDirectorio().catch(() => ({ items: [] })), cargarPublicados().catch(() => []), cargarActividadesHoja().catch(() => []), cargarOferta().catch(() => [])])
+      .then(([d, p, a, o]) => { if (vivo) setSrc(armarPromos({ directorio: (d && d.items) || [], publicados: Array.isArray(p) ? p : [], actividades: Array.isArray(a) ? a : [], oferta: o || [] })); });
     return () => { vivo = false; };
   }, [abierto, src]);
   const lista = useMemo(() => {
@@ -104,12 +106,13 @@ export default function PromosTodas({ onAbrirProyecto }) {
           </article>
         ))}
         <p className="pt-pie">¿Quieres aparecer aquí? <button type="button" className="pt-lim" onClick={() => abrirRegistroPrevio("anuncio")}>Publica tu anuncio gratis</button></p>
+        <p className="pt-pie"><button type="button" className="pt-lim" data-testid="promos-a-oferta" onClick={() => { cerrar(); setTimeout(() => window.dispatchEvent(new CustomEvent("dcuates:abrir-oferta", { detail: { q } })), 150); }}>🛍️ Ver toda la oferta de los emprendimientos</button></p>
       </div>
     </div>,
     document.body
   );
 }
-const CSS = `.pt-fondo{position:fixed;inset:0;z-index:94;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}
+export const CSS = `.pt-fondo{position:fixed;inset:0;z-index:94;background:rgba(15,25,20,.65);display:flex;align-items:flex-end;justify-content:center;font-family:Nunito,system-ui,sans-serif}
 .pt-caja{background:var(--dc-fondo,#FBF7EC);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:0 12px 22px;color:#0f2d1e}
 @media(min-width:640px){.pt-fondo{align-items:center}.pt-caja{border-radius:22px;max-height:86dvh}}
 .pt-cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:#B45309;color:#fff;margin:0 -12px 10px;padding:12px;border-radius:24px 24px 0 0}
@@ -130,6 +133,7 @@ const CSS = `.pt-fondo{position:fixed;inset:0;z-index:94;background:rgba(15,25,2
 .pt-d{margin:0 0 6px;font-size:14px;font-weight:600;line-height:1.35}
 .pt-vc{margin:0 0 6px;font-size:12.5px;font-weight:800;color:#8a5a00}
 .pt-b{min-height:46px;border:2px solid var(--dc-verde,#1F7A46);border-radius:10px;background:#fff;color:var(--dc-verde,#1F7A46);font:inherit;font-weight:900;padding:0 14px;cursor:pointer}
+.pt-pr{color:#0B6E66;font-weight:900}
 .pt-pie{text-align:center;font-weight:700;font-size:14px;margin:10px 0 0}
 .pt-lim{min-height:44px;border:0;background:none;color:var(--dc-verde,#1F7A46);font:inherit;font-weight:900;text-decoration:underline;cursor:pointer}
 `;

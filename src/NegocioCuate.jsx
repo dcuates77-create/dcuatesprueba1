@@ -1,6 +1,8 @@
 // MINI PÁGINA DE UN NEGOCIO CUATE (e79) — se abre con dcuates.com/n/<slug> (→ #negocio-<slug>) o con abrirNegocio("slug").
 // Una sola plantilla para todos los negocios; el contenido viene de la hoja «NegociosCUATE» (ver src/datos/negocios.js).
 // Bloques: portada · contacto · qué ofrece · Pase del emprendimiento · (Patrocinador: galería · oferta · Club · Red CUATE).
+import { abrirPromosTodas } from "./PromosTodas.jsx"; // e144
+import { abrirOfertaTodas } from "./OfertaTodas.jsx"; // e144
 import BotonAyuda from "./AyudaGuia.jsx";
 import React, { useEffect, useState } from "react";
 import { LogoDcuates } from "./componentes/LogoDcuates.jsx";
@@ -336,6 +338,8 @@ export default function NegocioCuate() {
               <div className="ng-qt" data-testid="negocio-quieres"><p>¿Quieres también…?</p>
                 <button type="button" className="ng-b" onClick={() => { registrar("negocio_quieres", { s: slug, f: "catalogo" }); cerrar(); setTimeout(() => abrirTablon("Otros"), 150); }}>🗂️ Catálogo CUATES</button>
                 <button type="button" className="ng-b" onClick={() => { registrar("negocio_quieres", { s: slug, f: "emp" }); cerrar(); setTimeout(() => abrirTablon("Emprendimientos"), 150); }}>🏪 Emprendimientos CUATE</button>
+                <button type="button" className="ng-b" data-testid="negocio-ver-promos" onClick={() => { registrar("negocio_quieres", { s: slug, f: "promos" }); cerrar(); setTimeout(() => abrirPromosTodas(), 150); }}>🎟️ Ver todas las promociones</button>
+                <button type="button" className="ng-b" data-testid="negocio-ver-oferta" onClick={() => { registrar("negocio_quieres", { s: slug, f: "oferta" }); cerrar(); setTimeout(() => abrirOfertaTodas(), 150); }}>🛍️ Ver toda la oferta de los emprendimientos</button>
               </div>
               <PaginaCuateCTA compacto />
               <button type="button" className="ng-b ng-dueno" onClick={() => abrirPanelNegocio(slug)}>🔑 Soy el dueño: administrar mi página</button>

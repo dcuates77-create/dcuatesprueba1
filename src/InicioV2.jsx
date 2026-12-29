@@ -30,13 +30,14 @@ import ComoFunciona from "./ComoFunciona.jsx";
 import { abrirTablon, abrirTablonSolo } from "./Tablon.jsx";
 import { abrirPromosTodas } from "./PromosTodas.jsx"; // e143
 import { buscarEn } from "./utilidades/buscarLista.js"; // e143
+import { abrirOfertaTodas, repartirPorNegocio } from "./OfertaTodas.jsx"; // e144
 import { RetoVisitas } from "./PiezasEmprendimientos.jsx";
 import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
-import { cargarActividadesHoja, esPrevia } from "./utilidades/hojaPublica.js";
+import { cargarActividadesHoja, cargarPublicados, esPrevia } from "./utilidades/hojaPublica.js";
 import { useSecciones, mezclarSecciones, limitar, useTextos, tx } from "./utilidades/seccionesHoja.js"; // e138
 import { lanzarDestino } from "./datos/loNuevo.js";
-import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta } from "./datos/negocios.js";
+import { cargarDirectorio, promosVigentes, diasHasta, textoCuenta, cargarOferta, ofertaPlana } from "./datos/negocios.js";
 import { ejecutar } from "./datos/secciones.js";
 import { irASeccion, enlaceWhatsApp } from "./utilidades/baserow.js";
 import { registrar } from "./analitica.js";
@@ -121,7 +122,7 @@ function Fila({ n, t, s, fam, f, extra, pal = C }) {
 
 // ACTIVIDADES DCUATES (antes «Hoy»): cuatro pestañas con lo real; si no hay nada, muestra ejemplos marcados.
 const PEST = [["eventos", "Eventos", "verde"], ["avisos", "Avisos", "verde"], ["promos", "Promos", "naranja"], ["convoc", "Convocatorias", "azul"]];
-const PEST7 = [["hoy", "Hoy", "naranja"], ...PEST, ["talleres", "Talleres y asesorías", "verde"], ["retos", "Retos del mes", "amarillo"], ["reconoc", "Reconocimientos", "rojo"], ["bienv", "Bienvenid@s", "azul"], ["dias", "Días especiales", "naranja"]];
+const PEST7 = [["hoy", "Hoy", "naranja"], ...PEST, ["talleres", "Talleres y asesorías", "verde"], ["retos", "Retos del mes", "amarillo"], ["reconoc", "Reconocimientos", "rojo"], ["bienv", "Bienvenid@s", "azul"], ["dias", "Días especiales", "naranja"], ["oferta", "Oferta CUATE", "azul"]]; // e144: «oferta» va al final del arreglo (no mueve a las demás) pero se muestra después de Promos (orden 4.5)
 const ORDEN7 = PEST7.map((x) => x[0]);
 // e136: ejemplos (marcados «ejemplo») para las pestañas nuevas mientras la hoja «Actividades DCUATES» esté vacía.
 const EJ7 = {
@@ -172,9 +173,11 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   const [hoja, setHoja] = useState([]); // e136: filas de la pestaña «Actividades DCUATES»
   const [dirNeg, setDirNeg] = useState([]); // e137: promos de las páginas CUATE
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarDirectorio().then((r) => { if (vivo) setDirNeg((r && r.items) || []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
+  const [ofer, setOfer] = useState([]); const [anuns, setAnuns] = useState([]); // e144: catálogo de las páginas CUATE y anuncios gratis publicados
+  useEffect(() => { if (!v7) return undefined; let vivo = true; cargarOferta().then((x) => { if (vivo) setOfer(x || []); }).catch(() => {}); cargarPublicados().then((x) => { if (vivo) setAnuns((Array.isArray(x) ? x : []).filter((a) => /^ANU-/i.test(String(a.id || "")))); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
   const barra = React.useRef(null);
   const filasSec = useSecciones(); useTextos(); // e138: pestañas, orden y nombres desde «Secciones»
-  const secs = React.useMemo(() => mezclarSecciones(PEST7.map(([k, t, fam]) => ({ k, nombre: t, fam })), filasSec, "actividades"), [filasSec]);
+  const secs = React.useMemo(() => mezclarSecciones(PEST7.map(([k, t, fam]) => ({ k, nombre: t, fam, ...(k === "oferta" ? { orden: 4.5, emoji: "🛍️", limite: 4 } : {}) })), filasSec, "actividades").filter((x) => x.k !== "oferta" || ofer.length > 0), [filasSec, ofer]); // e144: «Oferta CUATE» solo se muestra si hay catálogos publicados
   const claves = secs.map((x) => x.k).join(",");
   const rotMs = (() => { const n = Number(String(tx("actividades_segundos", "")).replace(",", ".")); return n >= 1 && n <= 30 ? Math.round(n * 1000) : ROTA_MS; })(); // e139
   useEffect(() => { if (!v7) return undefined; let vivo = true; cargarActividadesHoja().then((x) => { if (vivo) setHoja(Array.isArray(x) ? x : []); }).catch(() => {}); return () => { vivo = false; }; }, [v7]);
@@ -218,9 +221,15 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     { // e137: promos = hoja + TODAS las vigentes de las páginas CUATE (ejemplos incluidos mientras no haya reales), y «Ver todas»
       const pv = promosVigentes(dirNeg), ej = pv.some((x) => /^ejemplo-/.test(String(x.s)));
       const dePag = pv.slice(0, 4).map((x) => { const n = x.ov ? diasHasta(x.ov) : null; return { t: x.n, l1: "🎟️ " + x.ot, l2: n != null && n >= 0 ? "⏳ " + textoCuenta(n) : "", destino: "negocio:" + x.s, ejemplo: /^ejemplo-/.test(String(x.s)) }; });
-      const base = [...datos.promos.filter((x) => !x.ejemplo || !dePag.length), ...dePag].map((x) => (x.destino ? x : { ...x, destino: "proyecto:cupones-promos" }));
+      const base = [...(completo.promos || datos.promos).filter((x) => !x.ejemplo || !dePag.length), ...dePag].map((x) => (x.destino ? x : { ...x, destino: "proyecto:cupones-promos" }));
       completo.promos = base; datos.promos = base.slice(0, 4);
-      if (pv.length > 0) datos.promos.push({ t: "Ver todas las promociones (" + pv.length + ")", l1: ej ? "Incluye ejemplos de cómo se verían las tuyas" : "", destino: "promos-todas", ejemplo: false });
+      const dAnu = anuns.map((a) => ({ t: a.t, l1: "📣 Anuncio gratis" + (a.d ? " · " + a.d : ""), destino: "promos-anuncio", ejemplo: false }));
+      if (dAnu.length) { completo.promos = [...completo.promos, ...dAnu]; datos.promos = [...datos.promos.slice(0, 3), ...dAnu.slice(0, 1)]; }
+      if (pv.length + anuns.length > 0) datos.promos.push({ t: "Ver todas las promociones (" + (pv.length + anuns.length) + ")", l1: ej ? "Incluye ejemplos de cómo se verían las tuyas" : "", destino: "promos-todas", ejemplo: false });
+    }
+    { // e144: Oferta CUATE = catálogo de las páginas CUATE (un producto por negocio, por turnos y distinto cada día)
+      const plana = repartirPorNegocio(ofertaPlana(ofer)); completo.oferta = plana.map((x) => ({ t: x.n, l1: (x.p ? x.p + " · " : "") + x.neg, l2: "", destino: "negocio:" + x.s, ejemplo: x.ejemplo }));
+      datos.oferta = [...completo.oferta, ...(plana.length ? [{ t: "Ver todas las ofertas de los emprendimientos (" + plana.length + ")", l1: "Catálogo de todas las páginas CUATE", destino: "oferta-todas", ejemplo: false }] : [])];
     }
     { const h = dh("convoc"); datos.convoc = h.length ? h : [...ejemplos("Convocatoria"), ...EJ7.convoc.map((x) => ({ ...x, ejemplo: true }))].slice(0, 3); }
     datos.talleres = fijas7("talleres"); datos.retos = fijas7("retos"); datos.reconoc = fijas7("reconoc"); datos.bienv = fijas7("bienv");
@@ -239,7 +248,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     const todo = secs.flatMap((s) => (completo[s.k] || datos[s.k] || []).filter((x) => !/^Ver todas/.test(String(x.t))).map((x) => ({ ...x, _k: s.k, _n: (s.emoji ? s.emoji + " " : "") + s.nombre })));
     return buscarEn(todo, q, (x) => x.t + " " + (x.l1 || "") + " " + (x.l2 || "") + " " + x._n);
   })();
-  const lanza = (d) => { if (d === "promos-todas") abrirPromosTodas(); else if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
+  const lanza = (d) => { if (d === "promos-todas") abrirPromosTodas(); else if (d === "promos-anuncio") abrirPromosTodas("anuncio"); else if (d === "oferta-todas") abrirOfertaTodas(); else if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
   const abre = (x, t = tab) => { registrar("v2_actividad", { tab: t }); if (x && x.destino) { lanza(x.destino); return; } if (t === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (t === "talleres" || t === "reconoc" || t === "bienv" || t === "retos") { if (t === "talleres") abrirRegistroPrevio("asesorias"); else if (t === "retos") abrirRegistroPrevio("reto"); else if (t === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (t === "hoy") abrirVentanaEntrada("hoy"); else if (t === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
@@ -267,6 +276,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
           </button>
         ))}
         {q.trim() && <button type="button" className="v2-ver" style={{ margin: "8px 0 6px", minHeight: 44 }} data-testid="act-buscar-promos" onClick={() => abrirPromosTodas("", q)}>🎟️ Buscar «{q.trim()}» también en TODAS las promociones</button>}
+        {q.trim() && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 44 }} data-testid="act-buscar-oferta" onClick={() => abrirOfertaTodas(q)}>🛍️ Buscar «{q.trim()}» también en TODA la oferta CUATE</button>}
       </div>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">

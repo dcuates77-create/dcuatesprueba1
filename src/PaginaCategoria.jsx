@@ -1,5 +1,7 @@
 // e83a2 — (1) Lista completa de emprendimientos CUATE DENTRO de cada Página CUATE (botón que despliega, con buscador y categorías).
 //          (2) Páginas genéricas por categoría: dcuates.com/n/categoria-<nombre> (p. ej. categoria-alimentos) con una barra para elegir un negocio.
+import { abrirPromosTodas } from "./PromosTodas.jsx"; // e144
+import { abrirOfertaTodas } from "./OfertaTodas.jsx"; // e144
 import React, { useEffect, useMemo, useState } from "react";
 import { cargarDirectorio, ordenarDirectorio, categoriaDe, LISTA_CATEGORIAS, NIVELES, esOficial } from "./datos/negocios.js";
 import { abrirNegocio } from "./NegocioCuate.jsx";
@@ -54,6 +56,7 @@ export function ListaNegocios({ actual = "", siempre = false }) {
       </button>}
       {abierta && (
         <div className="pc-cuerpo">
+          <div className="pc-chips" data-testid="lista-atajos-oferta"><button type="button" onClick={() => abrirPromosTodas()}>🎟️ Ver todas las promociones</button><button type="button" onClick={() => abrirOfertaTodas()}>🛍️ Ver toda la oferta</button></div>
           {!d.cargando && <PromoDelMes items={d.items} abrir={(x) => abrirNegocio(x)} />}
           {!d.cargando && <RetoVisitas nombres={nombres} />}
           <input className="pc-q" type="search" placeholder="Buscar emprendimiento, giro o colonia…" aria-label="Buscar emprendimiento" value={q} onChange={(e) => setQ(e.target.value)} />
