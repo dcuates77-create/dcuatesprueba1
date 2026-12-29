@@ -91,8 +91,10 @@ export function BarraNovedades({ fija = false }) {
   // e130: la hoja de Google (pestaña «Cintillo») manda; si está vacía, se usa Baserow y, si tampoco, los ejemplos.
   const [hoja, setHoja] = useState([]);
   useEffect(() => { let vivo = true; cargarCintillo().then((x) => { if (vivo && Array.isArray(x)) setHoja(x); }).catch(() => {}); return () => { vivo = false; }; }, []);
-  const hojaLogros = hoja.filter((x) => x.tipo === "logro");
-  const hojaAnuncios = hoja.filter((x) => x.tipo !== "logro");
+  // e145: la barra general muestra las filas sin «Dónde» o con «Todas»/«Inicio»; las que son solo de una ventana (Negocios, Registros…) no salen aquí
+  const hojaG = hoja.filter((x) => !Array.isArray(x.d) || x.d.length === 0 || x.d.includes("todas") || x.d.includes("inicio") || x.d.includes("general"));
+  const hojaLogros = hojaG.filter((x) => x.tipo === "logro");
+  const hojaAnuncios = hojaG.filter((x) => x.tipo !== "logro");
   const logrosBaserow = paresBaserow(filasEnlaces, "NOMBRE LOGROS", "ENLACE LOGROS", 20);
   const logrosBase = hojaLogros.length > 0 ? hojaLogros : logrosBaserow.length > 0 ? logrosBaserow : LOGROS_ITEMS;
   const logros = [...logrosBase, ...LOGROS_FIJOS].map((l) => ({ ico: l.emoji || "🏆", texto: l.texto || l.nombre, enlace: l.enlace }));
