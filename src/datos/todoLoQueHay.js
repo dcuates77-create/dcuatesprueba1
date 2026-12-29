@@ -3,6 +3,17 @@
 import { ACCESOS_REGISTROS } from "./accesos.js";
 import { irASeccion } from "../utilidades/baserow.js";
 
+// e145: lo de NEGOCIOS Y EMPRENDIMIENTOS en un solo grupo (promos y oferta vienen de las pantallas nuevas de e143/e144).
+const NEGOCIOS = { t: "🏪 NEGOCIOS Y EMPRENDIMIENTOS", items: [
+  { emoji: "🎟️", t: "Todas las promociones", d: "De páginas CUATE, anuncios gratis y actividades", ev: "dcuates:abrir-promos" },
+  { emoji: "🛍️", t: "Toda la oferta CUATE", d: "Catálogo de productos y servicios de los emprendimientos", ev: "dcuates:abrir-oferta" },
+  { emoji: "🏪", t: "Directorio de páginas CUATE", d: "Busca por giro, colonia o nombre", ev: "dcuates:directorio" },
+  { emoji: "🌐", t: "Crea tu página CUATE gratis", d: "Tu emprendimiento con página propia", reg: "pagina" },
+  { emoji: "📢", t: "Tu anuncio gratis", d: "Publica lo que ofreces o necesitas", reg: "anuncio" },
+  { emoji: "🔄", t: "Renovar mi anuncio", d: "Mantén vigente tu anuncio", reg: "renovar" },
+  { emoji: "💛", t: "Ventas con causa", d: "Compra o vende apoyando a la comunidad", reg: "ventas" },
+] };
+
 const INFORMACION = { t: "ℹ️ INFORMACIÓN DE LA PÁGINA", items: [
   { emoji: "🏠", t: "¿Qué es DCUATES?", d: "Quiénes somos y cómo sumar", ev: "dcuates:que-es" },
   { emoji: "❓", t: "Cómo funciona", d: "Paso a paso de la página", ev: "dcuates:como-funciona" },
@@ -23,6 +34,7 @@ export const GRUPOS_TODO = (() => {
     if (it.grupo) g.push({ t: it.grupo, items: [] });
     else if (g.length && (it.reg || it.micro || it.ev || it.seccion)) g[g.length - 1].items.push(it);
   });
+  g.push(NEGOCIOS);
   g.push(INFORMACION);
   return g.filter((x) => x.items.length);
 })();
