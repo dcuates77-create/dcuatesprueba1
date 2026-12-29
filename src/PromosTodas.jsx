@@ -3,6 +3,7 @@
 //   📣 Anuncios gratis (TU ANUNCIO GRATIS publicados y vigentes: folio ANU-… en «Registros»)
 //   🎟️ Actividades   (filas de «Actividades DCUATES» con Sección = Promos)
 // Se abre con abrirPromosTodas() o abrirPromosTodas("anuncio"|"cuate"|"actividad").
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -87,6 +88,7 @@ export default function PromosTodas({ onAbrirProyecto }) {
           <BotonCompartir hash="promociones" titulo="Todas las promociones — DCUATES" texto="Promociones de negocios CUATE, anuncios gratis y actividades" variante="circulo" />
           <button type="button" className="pt-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="promos" />
         <p className="pt-i">Promociones de las páginas CUATE, anuncios gratis de la comunidad y promos de las actividades. Cada una dice de dónde viene.</p>
         <input className="pt-q" type="search" data-testid="promos-q" placeholder="Buscar: pan, descuento, taller, mascotas…" aria-label="Buscar promociones" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="pt-fil" role="tablist" aria-label="Origen">

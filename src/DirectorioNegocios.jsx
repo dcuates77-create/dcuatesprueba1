@@ -1,5 +1,6 @@
 // DIRECTORIO «NEGOCIOS CUATE» (e80) — lista de todas las Páginas CUATE aprobadas, con buscador y filtros por categoría y colonia.
 // Se abre con abrirDirectorio() (evento dcuates:directorio) o con el enlace #negocios-cuate. Cada tarjeta abre la Página CUATE del negocio.
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useMemo, useState } from "react";
 import { MarcaVentana, LogoDcuates } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
@@ -113,6 +114,7 @@ export default function DirectorioNegocios() {
           <b>🏪 Emprendimientos CUATE</b>
           <button type="button" className="dn-x" onClick={compartir} aria-label="Compartir">📤</button>
         </div>
+        <CintilloContextual donde="directorio" />
         <p className="dn-p">Emprendimientos de tu comunidad con beneficios para los Cuates. Muestra tu Pase y aprovecha sus promociones. 💛</p>
         <ListaVitrinas />
         {est.ejemplo && <p className="dn-ej">EJEMPLOS ilustrativos · así se verá el directorio</p>}

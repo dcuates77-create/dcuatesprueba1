@@ -1,6 +1,7 @@
 // REGISTRO PREVIO (e56) — ventana única que abre el formulario corto de cualquier proyecto o sección clave.
 // Se monta UNA vez en App. Se abre con abrirRegistroPrevio("ecatepets") o con el evento dcuates:registro-previo
 // (detail: "id" o { id, valores: { campo: "valor" }, perfil: "texto" }). Los registros viven en src/datos/registros.js.
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useState } from "react";
 import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
 import { createPortal } from "react-dom";
@@ -100,6 +101,7 @@ export default function RegistroPrevio() {
           <BotonCompartir hash={"registro-" + act.id} enlace={typeof window !== "undefined" ? window.location.origin + "/registro-" + act.id : ""} titulo={base.titulo + " — DCUATES"} texto={(base.intro ? String(base.intro).slice(0, 110).replace(/\s+\S*$/, "") + "… " : "") + "Regístrate y participa en DCUATES"} variante="circulo" />
           <button type="button" className="rp-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="registros" />
         <p className="rp-i">{base.intro}</p>
         {base.ejemplos && (
           <div className="rp-ej">

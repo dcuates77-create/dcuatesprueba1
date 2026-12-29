@@ -1,5 +1,6 @@
 // TODO LO QUE HAY (e126) — ventana con todas las opciones de registro e información, por áreas y en extenso (con su descripción).
 // Se abre con abrirTodo() o el evento dcuates:abrir-todo. Se monta UNA vez (dentro de RegistroPrevio).
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -30,6 +31,7 @@ export default function TodoLoQueHay() {
           <BotonCompartir hash="todo-lo-que-hay" titulo="DCUATES — Todo lo que hay" texto="Registros y opciones de DCUATES" variante="circulo" />
           <button type="button" className="tq-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="todo" />
         <h2 className="tq-h">🧭 TODO LO QUE HAY</h2>
         <p className="tq-i">Todos los registros y secciones de información, agrupados por área. Elige el que necesites.</p>
         {GRUPOS_TODO.map((g) => (

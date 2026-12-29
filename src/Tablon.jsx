@@ -4,6 +4,7 @@
 //   2) Tú lo revisas y escribes «Sí» en la columna «¿Publicar?» (puedes pulir «Título público» y «Texto público»).
 //   3) El Apps Script (doGet ?a=publicados) lo entrega SIN nombre ni teléfono y aparece aquí en minutos.
 // Se abre con abrirTablon("Ofrezco") (filtro opcional) o con el evento dcuates:abrir-tablon.
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import VideoEspacio from "./VideoEspacio.jsx"; // e109
 import React, { useEffect, useState } from "react";
 import { MarcaVentana } from "./componentes/LogoDcuates.jsx";
@@ -94,6 +95,7 @@ export default function Tablon() {
           <BotonCompartir hash="lo-que-compartimos" titulo="Lo que compartimos — DCUATES" texto="Lo que la comunidad ofrece y necesita" variante="circulo" />
           <button type="button" className="tb-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="tablon" />
         {!solo && <VideoEspacio clave="compartir" titulo="Cómo compartir en DCUATES" />}
         {!solo && <p className="tb-i">Cosas, servicios, ayuda, adopciones y libros que alguien de la comunidad ofrece o necesita. Nadie publica su nombre ni su teléfono: DCUATES hace la conexión.</p>}
         {!solo && <div className="tb-acc">

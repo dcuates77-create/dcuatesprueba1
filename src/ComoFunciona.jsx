@@ -1,5 +1,6 @@
 // CÓMO FUNCIONA (e49) — hoja que cuenta, como una historia corta, para qué sirve cada uno de los 4 botones de «Tu entrada»
 // y dónde encaja todo lo demás. Los textos están aquí abajo: edítalos sin tocar el código.
+import BotonCompartir from "./BotonCompartir.jsx"; // e145
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { registrar } from "./analitica.js";
@@ -135,7 +136,7 @@ export function ComoFuncionaVentana() {
   return createPortal(
     <div style={{ position: "fixed", inset: 0, zIndex: 100000, background: "rgba(15,25,20,.65)", display: "flex", alignItems: "flex-end", justifyContent: "center" }} role="dialog" aria-modal="true" aria-label="Cómo funciona DCUATES" onClick={(e) => { if (e.target === e.currentTarget) setAb(false); }} data-testid="cf-ventana">
       <div style={{ background: "#fff", borderRadius: "18px 18px 0 0", maxWidth: 520, width: "100%", maxHeight: "88vh", overflow: "auto", padding: "14px 14px 18px", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}><b style={{ fontSize: 17 }}>📖 Cómo funciona DCUATES</b><button type="button" onClick={() => setAb(false)} aria-label="Cerrar" style={{ border: 0, background: "none", fontSize: 22, cursor: "pointer" }}>✕</button></div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}><b style={{ fontSize: 17, flex: 1 }}>📖 Cómo funciona DCUATES</b><BotonCompartir hash="como-funciona" titulo="Cómo funciona DCUATES" texto="Paso a paso de la comunidad" variante="circulo" /><button type="button" onClick={() => setAb(false)} aria-label="Cerrar" style={{ border: 0, background: "none", fontSize: 22, cursor: "pointer" }}>✕</button></div>
         <ComoFunciona onCerrar={() => setAb(false)} />
       </div>
     </div>, document.body);

@@ -1,5 +1,6 @@
 // «VIDA EN DCUATES» (e104b): contador de la comunidad, emprendimiento de la semana, lo más querido y novedades. Datos: doGet ?a=comunidad.
 // Si la hoja no responde, está apagado (AjustesNegocios) o no hay nada que mostrar, no se dibuja nada.
+import BotonCompartir from "./BotonCompartir.jsx"; // e145
 import React, { useEffect, useState } from "react";
 import { pedir, categoriaDe } from "./datos/negocios.js";
 import { abrirNegocio } from "./NegocioCuate.jsx";
@@ -93,16 +94,16 @@ export default function VidaDcuates({ v7 = false, onAbrirProyecto }) {
     );
   };
   return (
-    <section className="vd" aria-label="Vida en DCUATES" data-testid="vida-dcuates">
+    <section className="vd" id="vida-dcuates" aria-label="Vida en DCUATES" data-testid="vida-dcuates">
       <style>{CSS}</style>
-      <h2>{v7 ? tx("vida_titulo", "💛 VIDA EN DCUATES") : "💛 VIDA EN DCUATES"}</h2>
+      <div className="vd-hd"><h2>{v7 ? tx("vida_titulo", "💛 VIDA EN DCUATES") : "💛 VIDA EN DCUATES"}</h2><BotonCompartir hash="vida" titulo="Vida en DCUATES" texto="Historias, gracias y logros de la comunidad" variante="circulo" /></div>
       {v7 && esPrevia() && <p className="vd-sub" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px" }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
       {ordenados.map(pinta)}
     </section>
   );
 }
 const CSS = `.vd{margin:12px 12px;padding:12px;border:2px solid #f1c9d4;border-radius:18px;background:linear-gradient(180deg,#fff7f9,#fffdf5)}
-.vd h2{margin:0 0 6px;font-size:16px;font-weight:900;color:#a3123f;letter-spacing:.2px}
+.vd-hd{display:flex;align-items:center;gap:8px;margin:0 0 6px}.vd-hd h2{flex:1}.vd h2{margin:0 0 6px;font-size:16px;font-weight:900;color:#a3123f;letter-spacing:.2px}
 .vd-cif{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 8px;font-size:13.5px;font-weight:700;color:#0f2d1e}.vd-cif b{font-size:16px;font-weight:900}
 .vd-dest{margin:6px 0 10px;padding:8px 10px;border-radius:14px;background:#fff;border:1.5px solid #f3d9a6}.vd-dest>small{font-size:11.5px;font-weight:900;color:#8a5a0c;letter-spacing:.3px}
 .vd-dbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:4px 0;border:0;background:none;text-align:left;font:inherit;color:#0f2d1e;cursor:pointer;min-height:48px}

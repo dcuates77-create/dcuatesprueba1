@@ -68,6 +68,7 @@ import PlusHost, { BotonPlus } from "./AgendaPlus.jsx";
 import Tablon from "./Tablon.jsx";
 import PromosTodas from "./PromosTodas.jsx"; // e143
 import OfertaTodas from "./OfertaTodas.jsx"; // e144
+import EnlacesInternos from "./EnlacesInternos.jsx"; // e145
 import ConsultaFolio from "./ConsultaFolio.jsx";
 import { ClubInfo, ClubPasos } from "./ClubDcuates.jsx";
 import TarjetaCuate from "./TarjetaCuate.jsx";
@@ -770,6 +771,7 @@ export default function App() {
       <Tablon />
       <PromosTodas onAbrirProyecto={setModalProyecto} />
       <OfertaTodas />
+      <EnlacesInternos />
       <GratitudVentanas filas={filasEnlaces} />
       <ConsultaFolio />
       <ClubInfo />

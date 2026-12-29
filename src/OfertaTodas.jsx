@@ -1,6 +1,7 @@
 // e144 — «TODA LA OFERTA CUATE»: el catálogo (productos y servicios) de TODAS las páginas CUATE en una sola pantalla,
 // con buscador y filtro por giro. Los datos salen de la hoja («NegociosCUATE», campo Catálogo) vía ?a=oferta; se piden solo al abrir.
 // Se abre con abrirOfertaTodas() / abrirOfertaTodas("palabra"), con el evento dcuates:abrir-oferta o con el enlace #oferta.
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -59,6 +60,7 @@ export default function OfertaTodas() {
           <BotonCompartir hash="oferta" titulo="Toda la oferta CUATE — DCUATES" texto="Productos y servicios de los emprendimientos de la comunidad" variante="circulo" />
           <button type="button" className="pt-x" style={{ color: "#0B6E66" }} onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="oferta" />
         <p className="pt-i">Productos y servicios del catálogo de cada emprendimiento CUATE. Toca uno para ver su página y pedirlo.</p>
         <input className="pt-q" type="search" data-testid="oferta-q" placeholder="Buscar: resina, pan, curso, reparación…" aria-label="Buscar en la oferta" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="pt-fil" role="tablist" aria-label="Giro">

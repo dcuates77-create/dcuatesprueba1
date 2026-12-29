@@ -1,6 +1,7 @@
 // LO + NUEVO (e128): botón flotante (estrella naranja dorado, semitransparente, margen negro) y su ventana.
 // Datos: hoja de Google, pestaña «Lo más nuevo» (doGet ?a=lonuevo). Si la hoja no responde o está vacía se muestran los ejemplos de datos/loNuevo.js.
 // Se abre con abrirLoNuevo() o el evento dcuates:abrir-lonuevo.
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAtras } from "./atras.js";
@@ -62,6 +63,7 @@ function Ventana({ onCerrar }) {
           <BotonCompartir hash="lo-nuevo" titulo="DCUATES — Lo + nuevo" texto="Las novedades de DCUATES" variante="circulo" />
           <button type="button" className="ln-x" onClick={onCerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="lonuevo" />
         <h2 className="ln-h"><span className="ln-s2" aria-hidden="true"><Estrella /></span> LO + NUEVO <span className="ln-s2 ln-s3" aria-hidden="true"><Estrella /></span></h2>
         <p className="ln-i">Las novedades de cada área, en un solo lugar. Toca una para ir directo.</p>
         {todas.length > 0 && sinVer === 0 && <p className="ln-al" data-testid="ln-al-dia">✅ Estás al día: hoy no hay novedades sin ver. Mira lo anterior o entra a TODO LO QUE HAY.</p>}

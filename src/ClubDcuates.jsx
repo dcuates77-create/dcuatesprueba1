@@ -3,6 +3,8 @@
 //  - BotonClubPuerta: botón «Únete al Club como … CUATE» dentro de cada puerta (no sensible).
 //  - ClubInfo: ventana «Qué incluye ser Cuate» (evento dcuates:club-info).
 //  - ClubPasos: «1-2-3 cómo ser Cuate» (evento dcuates:club-pasos). BotonPase: botón «Mi Pase Cuate» (Inicio, tras Micro-acciones).
+import BotonCompartir from "./BotonCompartir.jsx"; // e145
+import CintilloContextual from "./CintilloContextual.jsx"; // e145
 import BotonAyuda from "./AyudaGuia.jsx";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -156,7 +158,8 @@ export function ClubInfo() {
     <div className="clb-fondo" style={oculta ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label="Qué incluye ser Cuate" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <style>{CSS}</style>
       <div className="clb-caja">
-        <div className="clb-cab"><b>🧡 {CLUB_TITULO}</b><button type="button" onClick={cerrar} aria-label="Cerrar">✕</button></div>
+        <div className="clb-cab"><b>🧡 {CLUB_TITULO}</b><BotonCompartir hash="club-cuate" titulo="Club DCUATES — Sé nuestro CUATE" texto="Qué incluye ser Cuate" variante="circulo" /><button type="button" onClick={cerrar} aria-label="Cerrar">✕</button></div>
+        <CintilloContextual donde="club" />
         <p className="clb-s">{CLUB_LEMA}. Elige tu modalidad y mira lo que <i>puede incluir</i>.</p>
         <button type="button" className="clb-tj clb-tj2" onClick={() => { registrar("tarjeta_desde", { desde: "info" }); abrirTarjeta(); }}>💳 Ya soy Cuate: abrir mi Pase</button>
         <button type="button" className="clb-tj clb-tj2" onClick={() => { registrar("club_pasos", { desde: "info" }); if (document.querySelector('[aria-label="Cómo ser Cuate en 3 pasos"]')) cerrar(); else abrirClubPasos(); }}>1️⃣2️⃣3️⃣ Cómo ser Cuate en 3 pasos</button>

@@ -1,5 +1,6 @@
 // INICIO v2 (e71) — portada rediseñada: se activa con ?v=2 (y se recuerda en este celular; ?v=1 regresa a la anterior).
 // Conserva el cintillo, el encabezado y la barra inferior (viven fuera de aquí). Todos los botones llevan a lo mismo que antes.
+import BotonCompartir from "./BotonCompartir.jsx"; // e145
 import React, { useEffect, useState } from "react";
 import { abrirQueEs } from "./QueEsDcuates.jsx";
 import { BotonInstalar } from "./InstalarBoton.jsx";
@@ -251,10 +252,11 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   const lanza = (d) => { if (d === "promos-todas") abrirPromosTodas(); else if (d === "promos-anuncio") abrirPromosTodas("anuncio"); else if (d === "oferta-todas") abrirOfertaTodas(); else if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
   const abre = (x, t = tab) => { registrar("v2_actividad", { tab: t }); if (x && x.destino) { lanza(x.destino); return; } if (t === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (t === "talleres" || t === "reconoc" || t === "bienv" || t === "retos") { if (t === "talleres") abrirRegistroPrevio("asesorias"); else if (t === "retos") abrirRegistroPrevio("reto"); else if (t === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (t === "hoy") abrirVentanaEntrada("hoy"); else if (t === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
-    <section className="v2-act" aria-label="Actividades DCUATES">
+    <section className="v2-act" id="actividades-dcuates" aria-label="Actividades DCUATES">
       <div className="v2-act-h">
         <Ico n="agenda" c="#08743B" s={30} />
         <h2>{v7 ? tx("actividades_titulo", "Actividades DCUATES") : "Actividades DCUATES"}</h2>
+        <BotonCompartir hash="actividades" titulo="Actividades DCUATES" texto="Lo que pasa y se ofrece en la comunidad" variante="circulo" />
         <button type="button" className="v2-ver" onClick={() => { registrar("v2_actividad", { tab: "todo" }); abrirPlus("tablero"); }}>Ver todo ›</button>
       </div>
       <div className={v7 ? "v2-tabs v2-tabs7" : "v2-tabs"} role="tablist" aria-label="Tipo de actividad" ref={barra}>
