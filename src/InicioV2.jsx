@@ -28,6 +28,8 @@ import { abrirNegocio } from "./NegocioCuate.jsx";
 import { useMisPuntos } from "./utilidades/tarjetaHoja.js";
 import ComoFunciona from "./ComoFunciona.jsx";
 import { abrirTablon, abrirTablonSolo } from "./Tablon.jsx";
+import { abrirPromosTodas } from "./PromosTodas.jsx"; // e143
+import { buscarEn } from "./utilidades/buscarLista.js"; // e143
 import { RetoVisitas } from "./PiezasEmprendimientos.jsx";
 import { abrirPlus } from "./AgendaPlus.jsx";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
@@ -182,6 +184,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     const a = b.querySelector(".v2-tab.on"); if (a) b.scrollTo({ left: Math.max(0, a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2), behavior: "smooth" });
   }, [tab]);
   const [pausa, setPausa] = useState(false);
+  const [buscando, setBuscando] = useState(false), [q, setQ] = useState(""); // e143: buscador de Actividades
   // e135: en la portada nueva las pestañas rotan solas (con botón Pausar); respeta «Reducir movimiento».
   useEffect(() => {
     if (!v7 || pausa) return undefined;
@@ -202,6 +205,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     promos: (CUPONES_PROMOS_ITEMS || []).slice(0, 3).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true })),
     convoc: ejemplos("Convocatoria")
   };
+  const completo = {}; // e143: listas SIN recortar (para el buscador)
   if (v7) {
     const dia = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
     const retos = (() => { const r = retosDesdeZona(filasZona); return r.length ? r : RETOS_DIA; })();
@@ -210,13 +214,13 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
     const dh = (sec) => hoja.filter((x) => x.seccion === sec).map((x) => ({ t: x.titulo, l1: x.texto, l2: x.lugar, img: x.imagen, destino: x.destino, ejemplo: false }));
     const fijas7 = (k) => { const h = dh(k); return h.length ? h : (EJ7[k] || []).map((x) => ({ ...x, ejemplo: true })); };
     datos.dias = diasEspeciales(filasZona, hoja.filter((x) => x.seccion === "dias"));
-    ["avisos", "promos"].forEach((k) => { const h = dh(k); if (h.length) datos[k] = [...h, ...datos[k].filter((x) => !x.ejemplo)].slice(0, 4); });
+    ["avisos", "promos"].forEach((k) => { const h = dh(k); if (h.length) { datos[k] = [...h, ...datos[k].filter((x) => !x.ejemplo)]; completo[k] = datos[k]; datos[k] = datos[k].slice(0, 4); } });
     { // e137: promos = hoja + TODAS las vigentes de las páginas CUATE (ejemplos incluidos mientras no haya reales), y «Ver todas»
       const pv = promosVigentes(dirNeg), ej = pv.some((x) => /^ejemplo-/.test(String(x.s)));
       const dePag = pv.slice(0, 4).map((x) => { const n = x.ov ? diasHasta(x.ov) : null; return { t: x.n, l1: "🎟️ " + x.ot, l2: n != null && n >= 0 ? "⏳ " + textoCuenta(n) : "", destino: "negocio:" + x.s, ejemplo: /^ejemplo-/.test(String(x.s)) }; });
       const base = [...datos.promos.filter((x) => !x.ejemplo || !dePag.length), ...dePag].map((x) => (x.destino ? x : { ...x, destino: "proyecto:cupones-promos" }));
-      datos.promos = base.slice(0, 4);
-      if (pv.length > 0) datos.promos.push({ t: "Ver todas las promociones (" + pv.length + ")", l1: ej ? "Incluye ejemplos de cómo se verían las tuyas" : "", destino: "tablon-emprendimientos", ejemplo: false });
+      completo.promos = base; datos.promos = base.slice(0, 4);
+      if (pv.length > 0) datos.promos.push({ t: "Ver todas las promociones (" + pv.length + ")", l1: ej ? "Incluye ejemplos de cómo se verían las tuyas" : "", destino: "promos-todas", ejemplo: false });
     }
     { const h = dh("convoc"); datos.convoc = h.length ? h : [...ejemplos("Convocatoria"), ...EJ7.convoc.map((x) => ({ ...x, ejemplo: true }))].slice(0, 3); }
     datos.talleres = fijas7("talleres"); datos.retos = fijas7("retos"); datos.reconoc = fijas7("reconoc"); datos.bienv = fijas7("bienv");
@@ -230,8 +234,13 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   const sc = v7 ? secs.find((x) => x.k === tab) : null;
   let lista = datos[tab] || [];
   if (sc && sc.limite) { const ver = lista.filter((x) => /^Ver todas/.test(String(x.t))); lista = [...limitar(lista.filter((x) => !ver.includes(x)), sc.limite, sc.rotar), ...ver]; }
-  const lanza = (d) => { if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
-  const abre = (x) => { registrar("v2_actividad", { tab }); if (x && x.destino) { lanza(x.destino); return; } if (tab === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (tab === "talleres" || tab === "reconoc" || tab === "bienv" || tab === "retos") { if (tab === "talleres") abrirRegistroPrevio("asesorias"); else if (tab === "retos") abrirRegistroPrevio("reto"); else if (tab === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (tab === "hoy") abrirVentanaEntrada("hoy"); else if (tab === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (tab === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
+  const resultados = (() => { // e143: busca en TODAS las pestañas (también lo que no se ve por el límite o la rotación)
+    if (!v7 || !buscando || !q.trim()) return [];
+    const todo = secs.flatMap((s) => (completo[s.k] || datos[s.k] || []).filter((x) => !/^Ver todas/.test(String(x.t))).map((x) => ({ ...x, _k: s.k, _n: (s.emoji ? s.emoji + " " : "") + s.nombre })));
+    return buscarEn(todo, q, (x) => x.t + " " + (x.l1 || "") + " " + (x.l2 || "") + " " + x._n);
+  })();
+  const lanza = (d) => { if (d === "promos-todas") abrirPromosTodas(); else if (d === "tablon-emprendimientos") abrirTablonSolo("Emprendimientos"); else if (/^proyecto:/.test(d)) { if (onAbrirProyecto) onAbrirProyecto(d.slice(9)); } else lanzarDestino(d); };
+  const abre = (x, t = tab) => { registrar("v2_actividad", { tab: t }); if (x && x.destino) { lanza(x.destino); return; } if (t === "promos") { if (onAbrirProyecto) onAbrirProyecto("cupones-promos"); return; } if (t === "talleres" || t === "reconoc" || t === "bienv" || t === "retos") { if (t === "talleres") abrirRegistroPrevio("asesorias"); else if (t === "retos") abrirRegistroPrevio("reto"); else if (t === "reconoc") abrirRegistroPrevio("gratitud"); else lanzarDestino("club"); return; } if (t === "hoy") abrirVentanaEntrada("hoy"); else if (t === "dias") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "eventos") ev("dcuates:abrir-zona", "info:agenda"); else if (t === "promos") ev("dcuates:abrir-zona", "gana"); else abrirPlus("tablero"); };
   return (
     <section className="v2-act" aria-label="Actividades DCUATES">
       <div className="v2-act-h">
@@ -245,7 +254,20 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
         ))}
       </div>
       {v7 && esPrevia() && <p className="v2-p" style={{ background: "#FFF3CD", borderRadius: 10, padding: "6px 10px", fontWeight: 800 }}>👁️ VISTA PREVIA: también se ven las filas marcadas «Previa».</p>}
-      {v7 && <button type="button" className="v2-ver" style={{ margin: "0 0 6px", minHeight: 44 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>}
+      {v7 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "0 0 6px" }}>
+        <button type="button" className="v2-ver" style={{ minHeight: 44 }} onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? "▶ Seguir cambiando solo" : "⏸ Pausar"}</button>
+        <button type="button" className="v2-ver" style={{ minHeight: 44 }} data-testid="act-buscar-btn" aria-expanded={buscando} onClick={() => { if (!buscando) { setPausa(true); registrar("v2_actividad", { tab: "buscar" }); } else setQ(""); setBuscando((b) => !b); }}>{buscando ? "✕ Cerrar búsqueda" : "🔎 Buscar"}</button>
+      </div>}
+      {v7 && buscando && <div className="v2-bus" data-testid="act-buscar">
+        <input type="search" className="v2-bus-q" autoFocus data-testid="act-buscar-q" placeholder="Buscar en actividades: pan, taller, reto, mascotas…" aria-label="Buscar en actividades" value={q} onChange={(e) => setQ(e.target.value)} />
+        {q.trim() && resultados.length === 0 && <p className="v2-p">No encontramos nada en las actividades con esa búsqueda.</p>}
+        {resultados.map((x, i) => (
+          <button key={x._k + i} type="button" className="v2-it" data-testid="act-resultado" onClick={() => abre(x, x._k)}>
+            <span className="v2-it-t"><b>{x.t}{x.ejemplo && <em> (ejemplo)</em>}</b><span className="v2-bus-t">{x._n}</span>{x.l1 && <span>{x.l1}</span>}{x.l2 && <span>📍 {x.l2}</span>}</span>
+          </button>
+        ))}
+        {q.trim() && <button type="button" className="v2-ver" style={{ margin: "8px 0 6px", minHeight: 44 }} data-testid="act-buscar-promos" onClick={() => abrirPromosTodas("", q)}>🎟️ Buscar «{q.trim()}» también en TODAS las promociones</button>}
+      </div>}
       {lista.length === 0 && <p className="v2-p">Pronto verás aquí lo nuevo.</p>}
       <div className="v2-act-cat" data-testid="act-catalogo">
         <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablonSolo("Otros"); }}>🗂️ Catálogo CUATES</button>
@@ -902,6 +924,7 @@ const CSS = `
 .v2-tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1.45fr;gap:5px;margin-bottom:8px}
 .v2-tab{min-height:40px;border:0;border-radius:20px;color:#0f3b22;font-size:11px;font-weight:900;cursor:pointer;padding:0 1px;white-space:nowrap}
 .v2-tab.on{background:#08743B;color:#fff}
+.v2-bus{margin:0 0 8px}.v2-bus-q{width:100%;box-sizing:border-box;min-height:46px;border:2px solid #08743B;border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;font-weight:700;margin:0 0 6px;background:#fff}.v2-bus-t{display:inline-block;width:fit-content;font-size:11.5px;font-weight:900;color:#fff;background:#08743B;border-radius:10px;padding:2px 8px}
 .v2-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-top:1.5px solid #efe6c8;padding:8px 2px;cursor:pointer;color:#0f3b22}
 .v2-it-i{flex:none;width:92px;height:76px;border-radius:12px;background:#E9F6D5;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .v2-it-i{position:relative}.v2-it-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

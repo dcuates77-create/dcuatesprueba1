@@ -66,6 +66,7 @@ import HoyDcuates, { QueSigue, guardarUltimo, BotonRegistrate } from "./HoyDcuat
 import InstalarApp from "./InstalarApp.jsx";
 import PlusHost, { BotonPlus } from "./AgendaPlus.jsx";
 import Tablon from "./Tablon.jsx";
+import PromosTodas from "./PromosTodas.jsx"; // e143
 import ConsultaFolio from "./ConsultaFolio.jsx";
 import { ClubInfo, ClubPasos } from "./ClubDcuates.jsx";
 import TarjetaCuate from "./TarjetaCuate.jsx";
@@ -766,6 +767,7 @@ export default function App() {
       <VentanasCausas reelItems={portadasItems.causas || []} cargando={!baserowListo} animalProps={{ apoyoCausaAnimalLinks, apoyoCosasCasosLinks, apoyoPersonasExtraviadasLinks, extraviadosResumenAbierto, setExtraviadosResumenAbierto }} />
       <PanelNegocio />
       <Tablon />
+      <PromosTodas onAbrirProyecto={setModalProyecto} />
       <GratitudVentanas filas={filasEnlaces} />
       <ConsultaFolio />
       <ClubInfo />
