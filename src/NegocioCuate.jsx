@@ -1,7 +1,8 @@
 // MINI PÁGINA DE UN NEGOCIO CUATE (e79) — se abre con dcuates.com/n/<slug> (→ #negocio-<slug>) o con abrirNegocio("slug").
 // Una sola plantilla para todos los negocios; el contenido viene de la hoja «NegociosCUATE» (ver src/datos/negocios.js).
 // Bloques: portada · contacto · qué ofrece · Pase del emprendimiento · (Patrocinador: galería · oferta · Club · Red CUATE).
-import CintilloContextual from "./CintilloContextual.jsx"; // e145
+import CintilloContextual, { propiosNegocio } from "./CintilloContextual.jsx"; // e145/e146
+import { tx } from "./utilidades/seccionesHoja.js";
 import { abrirPromosTodas } from "./PromosTodas.jsx"; // e144
 import { abrirOfertaTodas } from "./OfertaTodas.jsx"; // e144
 import BotonAyuda from "./AyudaGuia.jsx";
@@ -188,7 +189,7 @@ export default function NegocioCuate() {
             <img src="/images/logo-circular.webp" alt="" width="34" height="34" /><span>¡COMPARTE<br />Y GANA!</span>
           </a>
         </div>
-        {n && <CintilloContextual donde="negocios" extra={[n.ofT && { ico: "🎁", texto: "Oferta para cuates: " + n.ofT }, ...(n.pr || []).slice(0, 2).map((p) => ({ ico: "🎟️", texto: p.t + (p.d ? " — " + String(p.d).slice(0, 60) : "") })), n.ev && n.ev.t && { ico: "📅", texto: n.ev.t }, n.h && { ico: "🕒", texto: "Horario: " + String(n.h).slice(0, 70) }].filter(Boolean)} />}
+        {n && <CintilloContextual donde="negocios" extra={propiosNegocio(n, tx("cintillo_negocio_avisos", ""), tx("cintillo_negocio_promos", "2"))} />}
         {esCat && <PaginaCategoria slug={slug} />}
         {est.cargando && !esCat && <p className="ng-msg" role="status">Cargando…</p>}
         {!est.cargando && !est.ok && !esCat && (

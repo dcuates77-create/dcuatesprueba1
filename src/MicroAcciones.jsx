@@ -5,6 +5,7 @@
 // Los textos de cada micro-acción viven en src/datos/vistaSeccion.js (cierre.micro.items).
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import CintilloContextual from "./CintilloContextual.jsx"; // e146
 import { useAtras } from "./atras.js";
 import { abrirRegistroPrevio } from "./RegistroPrevio.jsx";
 import { registrar } from "./analitica.js";
@@ -186,6 +187,7 @@ export default function MicroAcciones() {
           <BotonCompartir hash="micro-acciones" titulo="Micro-acciones — DCUATES" texto="Pequeñas acciones de pocos minutos que suman a nuestra comunidad" variante="circulo" />
           <button type="button" className="ma-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
+        <CintilloContextual donde="registros" tambien={["micro"]} />
         <p className="ma-i">{cfg.intro || "Toca la que puedas hacer ahora. Cada una suma."}</p>
         <div className="ma-lista">
           {cfg.items.map((x) => {

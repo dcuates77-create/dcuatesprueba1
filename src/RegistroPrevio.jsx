@@ -101,7 +101,7 @@ export default function RegistroPrevio() {
           <BotonCompartir hash={"registro-" + act.id} enlace={typeof window !== "undefined" ? window.location.origin + "/registro-" + act.id : ""} titulo={base.titulo + " — DCUATES"} texto={(base.intro ? String(base.intro).slice(0, 110).replace(/\s+\S*$/, "") + "… " : "") + "Regístrate y participa en DCUATES"} variante="circulo" />
           <button type="button" className="rp-x" onClick={cerrar} aria-label="Cerrar">✕</button>
         </div>
-        <CintilloContextual donde="registros" />
+        <CintilloContextual donde="registros" tambien={[act.id]} />
         <p className="rp-i">{base.intro}</p>
         {base.ejemplos && (
           <div className="rp-ej">

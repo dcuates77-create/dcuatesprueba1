@@ -68,6 +68,7 @@ import PlusHost, { BotonPlus } from "./AgendaPlus.jsx";
 import Tablon from "./Tablon.jsx";
 import PromosTodas from "./PromosTodas.jsx"; // e143
 import OfertaTodas from "./OfertaTodas.jsx"; // e144
+import CintilloContextual from "./CintilloContextual.jsx"; // e146
 import EnlacesInternos from "./EnlacesInternos.jsx"; // e145
 import ConsultaFolio from "./ConsultaFolio.jsx";
 import { ClubInfo, ClubPasos } from "./ClubDcuates.jsx";
@@ -909,6 +910,7 @@ export default function App() {
             </div>
             )}
             <div className="overflow-y-auto pr-1">
+              <CintilloContextual donde="proyectos" tambien={[modalProyecto]} fijo={false} />
               {/* e137: solo la tarjeta de presentación (portada con logo) arriba del contenido; la hoja «Proyectos DCUATES» puede cambiarla. */}
               {(() => {
                 const portada = (proyHoja[modalProyecto] || {}).imagen || PORTADAS_PROYECTO[modalProyecto];
