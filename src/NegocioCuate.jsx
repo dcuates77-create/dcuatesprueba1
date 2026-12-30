@@ -3,6 +3,7 @@
 // Bloques: portada · contacto · qué ofrece · Pase del emprendimiento · (Patrocinador: galería · oferta · Club · Red CUATE).
 import CintilloContextual, { propiosNegocio } from "./CintilloContextual.jsx"; // e145/e146
 import { tx } from "./utilidades/seccionesHoja.js";
+import { construirLd, ponerLd } from "./utilidades/datosEstructurados.js"; // e147
 import { abrirPromosTodas } from "./PromosTodas.jsx"; // e144
 import { abrirOfertaTodas } from "./OfertaTodas.jsx"; // e144
 import BotonAyuda from "./AyudaGuia.jsx";
@@ -110,6 +111,11 @@ export default function NegocioCuate() {
     window.addEventListener("dcuates:negocio", ir);
     return () => { window.removeEventListener("hashchange", al); window.removeEventListener("dcuates:negocio", ir); };
   }, []);
+  useEffect(() => { // e147: datos estructurados (solo páginas reales, no de ejemplo)
+    const ld = est && est.ok && !est.ejemplo && slug ? construirLd(est.negocio, slug) : null;
+    ponerLd(ld);
+    return () => ponerLd(null);
+  }, [est, slug]);
   const cerrar = () => setSlug("");
   const oculta = useAtras(!!slug, cerrar);
   // Mientras la página está abierta la dirección es dcuates.com/n/<slug>: al refrescar se vuelve a abrir (Vercel la redirige). Al cerrar se regresa a la principal.
