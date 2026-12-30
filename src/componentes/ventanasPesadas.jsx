@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { LogoMarca } from "./encabezado.jsx";
 import BotonCompartir from "../BotonCompartir.jsx";
+import CintilloContextual from "../CintilloContextual.jsx"; // e146
 import { BotonCerrar, CasillaAcepto, ErrorAcepto, VentanaMarca, abrirLegal, useAceptacion } from "./legal.jsx";
 import { Carrusel, FlechaBlanca, PasarelaVentasConCausa, TarjetaCarrusel } from "./media.jsx";
 import { ACCESOS_BENEFICIOS, ACCESOS_REGISTROS } from "../datos/accesos.js";
@@ -705,7 +706,8 @@ export function ModalCategoria({ categoria, onCerrar, onAbrirProyecto }) {
           </span>
         </div>
         <p className="text-xs sm:text-sm italic font-black text-[#e65100] mb-2">{categoria.slogan}</p>
-        <p className="text-sm text-slate-600 font-medium leading-relaxed mb-4">{categoria.descripcion}</p>
+        <p className="text-sm text-slate-600 font-medium leading-relaxed mb-2">{categoria.descripcion}</p>
+        <CintilloContextual donde="proyectos" tambien={[categoria.id]} fijo={false} />
         <div className="overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {proyectosDeLaCategoria.map((btn, idx) => (
             <button
@@ -1094,6 +1096,7 @@ export function ModalAccesoRapido({ tipo, onCerrar, onAbrirProyecto, onAccion })
           </div>
           <p className="mt-1 text-sm font-semibold text-slate-600">{invitacion}</p>
         </div>
+        <div className="px-5"><CintilloContextual donde={esBen ? "beneficios" : "registros"} fijo={false} /></div>
         <div className="px-5 pb-3 grid grid-cols-2 gap-3">
           {lista.map((it, i) => {
             if (it.grupo) return <p key={i} className="col-span-2 mt-2 text-[13px] font-black uppercase tracking-wide text-[#0f2d1e]">{it.grupo}</p>;
