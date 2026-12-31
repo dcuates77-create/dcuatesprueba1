@@ -11,7 +11,7 @@ import PieSeccion from "./PieSeccion.jsx";
 import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import { GacetaBoton } from "./GacetaDcuates.jsx";
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
-import { proximos, fechaLinda } from "./utilidades/calendario.js";
+import { proximos, fechaLinda, bajarIcs } from "./utilidades/calendario.js";
 import { filasDe, agendaDesdeZona, RETOS_DIA, NECESIDADES_BASE, retosDesdeZona, necesidadesDesdeZona } from "./datos/zona.js";
 import { CuatroBotones, ProyectosInsignia, VentanaCamino } from "./InicioNuevoV7.jsx"; // e135 (?v=7)
 import { abrirLogros } from "./Extras.jsx";
@@ -199,7 +199,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
   const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
   const ejemplos = (tipo) => (NOTICIAS_GALERIA_ITEMS || []).filter((x) => x.tipo === tipo).map((x) => ({ t: x.nombre, l1: x.descripcion, img: x.img, ejemplo: true }));
   let eventos = [];
-  try { eventos = proximos([...agenda, ...agendaDesdeZona(filasZona)]).slice(0, 3).map((e) => ({ t: e.titulo, l1: fechaLinda(e), l2: e.lugar || "", ejemplo: false })); } catch (e) { eventos = []; }
+  try { eventos = proximos([...agenda, ...agendaDesdeZona(filasZona)]).slice(0, 3).map((e) => ({ t: e.titulo, l1: fechaLinda(e), l2: e.lugar || "", ejemplo: false, cal: e })); } catch (e) { eventos = []; }
   const avisosReales = (anuncios || []).slice(0, 3).map((a) => ({ t: a.titulo, l1: a.texto, ejemplo: false, ic: tipoAnuncio(a.tipo)[1] }));
   const fijas = (ACTIVIDADES_FIJAS || []).map((a) => ({ t: a.titulo, l1: a.cuando, l2: a.lugar, ejemplo: !!a.ejemplo }));
   const evAll = [...eventos, ...fijas].slice(0, 4);
@@ -286,7 +286,8 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
         <button type="button" className="v2-ac2" onClick={() => { registrar("v2_actividad", { tab: "emprendimientos" }); abrirTablonSolo("Emprendimientos"); }}>🏪 Emprendimientos CUATE</button>
       </div>
       {lista.map((x, i) => (
-        <button key={tab + i} type="button" className="v2-it" onClick={() => abre(x)}>
+        <React.Fragment key={tab + i}>
+        <button type="button" className="v2-it" onClick={() => abre(x)}>
           <span className="v2-it-i"><Ico n={tab === "avisos" ? "ayuda" : tab === "promos" ? "regalo" : "agenda"} c="#08743B" s={40} />{x.img && <img src={x.img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}</span>
           <span className="v2-it-t">
             <b>{x.t}{x.ejemplo && <em> (ejemplo)</em>}</b>
@@ -294,6 +295,8 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
             {x.l2 && <span>📍 {x.l2}</span>}
           </span>
         </button>
+        {x.cal && <button type="button" className="v2-cal" data-testid="act-calendario" onClick={() => { registrar("v2_calendario"); bajarIcs(x.cal); }} aria-label={"Agregar al calendario: " + x.t}>📅 Agregar al calendario</button>}
+        </React.Fragment>
       ))}
     </section>
   );
@@ -937,6 +940,7 @@ const CSS = `
 .v2-tab{min-height:40px;border:0;border-radius:20px;color:#0f3b22;font-size:11px;font-weight:900;cursor:pointer;padding:0 1px;white-space:nowrap}
 .v2-tab.on{background:#08743B;color:#fff}
 .v2-bus{margin:0 0 8px}.v2-bus-q{width:100%;box-sizing:border-box;min-height:46px;border:2px solid #08743B;border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;font-weight:700;margin:0 0 6px;background:#fff}.v2-bus-t{display:inline-block;width:fit-content;font-size:11.5px;font-weight:900;color:#fff;background:#08743B;border-radius:10px;padding:2px 8px}
+.v2-cal{display:block;margin:0 0 6px 50px;min-height:44px;padding:0 14px;border:2px solid #cfe5d6;border-radius:12px;background:#f1faf4;color:#0f2d1e;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 .v2-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-top:1.5px solid #efe6c8;padding:8px 2px;cursor:pointer;color:#0f3b22}
 .v2-it-i{flex:none;width:92px;height:76px;border-radius:12px;background:#E9F6D5;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .v2-it-i{position:relative}.v2-it-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
