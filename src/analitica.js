@@ -53,6 +53,7 @@ export function iniciarAnalitica() {
       /* ignorar */
     }
 
+    contarAccion("visita"); // e151: una por visita (para los porcentajes del informe)
     // Los dispositivos de administración (?admin=1) no se cuentan.
     if (GOATCOUNTER_CODIGO && !esAdmin()) {
       const g = document.createElement("script");
@@ -67,9 +68,51 @@ export function iniciarAnalitica() {
   }
 }
 
+// e151 — USO ANÓNIMO PARA EL INFORME DE LA HOJA: cada acción se cuenta UNA vez por visita y se manda en UN solo aviso al salir
+// (pestaña «Uso DCUATES»). Solo viaja el nombre de la acción y, si es corto y sin espacios, un código (p. ej. «libros»): nunca texto escrito,
+// teléfonos, nombres ni IP. No se cuenta en localhost ni en dispositivos de administración.
+const USO_NO = /^(busqueda_sin_resultado|visita_origen)$/;
+const USO_MAX = 40;
+let usoPend = [];
+let usoVisto = new Set();
+let usoEnganchado = false;
+export function usoVaciar() {
+  try {
+    if (!usoPend.length || !GOOGLE_SHEETS_URL) return;
+    const claves = usoPend.join(",");
+    usoPend = [];
+    fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams({ Tipo: "UsoLote", Claves: claves }) }).catch(() => {});
+  } catch { /* la estadística nunca debe romper la página */ }
+}
+export function contarAccion(clave) {
+  try {
+    if (typeof window === "undefined" || esAdmin()) return;
+    if (/^(localhost|127\.|\[::1\])/.test(window.location.hostname)) return;
+    const k = String(clave || "").replace(/[^A-Za-z0-9:_-]/g, "").slice(0, 50);
+    if (!k || usoVisto.has(k) || usoVisto.size >= USO_MAX) return;
+    usoVisto.add(k); usoPend.push(k);
+    if (!usoEnganchado) {
+      usoEnganchado = true;
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") usoVaciar(); });
+      window.addEventListener("pagehide", usoVaciar);
+    }
+    if (usoPend.length >= 15) usoVaciar();
+  } catch { /* ignorar */ }
+}
+function usoDe(nombre, datos) {
+  if (USO_NO.test(nombre)) return;
+  let cod = "";
+  if (datos && typeof datos === "object") {
+    const v = Object.values(datos).find((x) => /^[A-Za-z0-9_-]{1,24}$/.test(String(x)));
+    if (v !== undefined) cod = ":" + v;
+  }
+  contarAccion("ev:" + nombre + cod);
+}
+
 export function registrar(nombre, datos) {
   try {
     if (typeof window === "undefined") return;
+    usoDe(String(nombre || ""), datos);
     if (typeof window.va === "function") window.va("event", { name: nombre, data: datos });
     if (GOATCOUNTER_CODIGO && !esAdmin() && window.goatcounter && typeof window.goatcounter.count === "function") {
       const partes = datos ? Object.values(datos).join("/") : "";

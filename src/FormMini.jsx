@@ -9,7 +9,7 @@
 //  - Nunca bloquea: si no hay internet, el mensaje se puede mandar por WhatsApp.
 import VideoEspacio from "./VideoEspacio.jsx"; // e109
 import React, { useState } from "react";
-import { guardarEnHoja, registrar } from "./analitica.js";
+import { guardarEnHoja, registrar, contarAccion } from "./analitica.js";
 import { WHATSAPP_NUMERO, MENSAJE_INVITACION, URL_SITIO, VERSION_AVISO } from "./datos/config.js";
 import { abrirLegal } from "./componentes/legal.jsx";
 import AmbitoSelector from "./AmbitoSelector.jsx"; // e105
@@ -38,7 +38,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
   const [modalidad, setModalidad] = useState("");
   const [aceptoTer, setAceptoTer] = useState(false); // e108: Recomiendo — confirma que no incluye datos privados de terceros
   const [acepto, setAcepto] = useState(false); // e59: casilla del Aviso de Privacidad (solo registros con folio)
-  const cambia = (k, val) => { setV((x) => ({ ...x, [k]: val })); setErr(""); };
+  const cambia = (k, val) => { contarAccion("reg:" + (cfg.id || cfg.folio || "x") + ":ini"); setV((x) => ({ ...x, [k]: val })); setErr(""); }; // e151: «ini» = empezó a llenar
   const armar = () => {
     let nombre = "", contacto = "";
     const partes = [], extras = {};
@@ -80,7 +80,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     setFolio(f);
     if (cfg.ambito) guardarLocalidad(localidad);
     guardarEnHoja({ ...(cfg.ambito ? { Ambito: ambito, Localidad: localidad.trim().slice(0, 80), Modalidad: cfg.modalidad ? modalidad : "" } : {}), Tipo: cfg.tipo, Perfil: perfilElegido() || cfg.perfil || "", Nombre: nombre, Contacto: contacto, Mensaje: mensaje.slice(0, 1200), ...(f ? { Aviso: "Sí · " + VERSION_AVISO, Folio: f, Proyecto: cfg.proyecto || cfg.tipo, Urgente: cfg.urgente ? "Sí" : "", ...(cfg.seccion ? { Seccion: cfg.seccion } : {}), ...(cfg.lado ? { Lado: cfg.lado } : {}), ...(codigoInvitacion() && !cfg.acuse ? { InvitadoPor: codigoInvitacion() } : {}), ...extras } : {}) });
-    registrar("form_mini_enviado", { tipo: cfg.tipo });
+    registrar("form_mini_enviado", { tipo: cfg.tipo }); contarAccion("reg:" + (cfg.id || cfg.folio || "x") + ":env");
     setEnviado(true);
     onListo && onListo();
   };
@@ -97,7 +97,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
     if (falta) { setErr(`Falta: ${falta.etiqueta.replace(/[¿?]/g, "").trim()}`); return; }
     const fa = faltaAmbito(); if (fa) { setErr(fa); return; }
     const { nombre, mensaje } = armar();
-    registrar("registro_wa_directo", { tipo: cfg.tipo });
+    registrar("registro_wa_directo", { tipo: cfg.tipo }); contarAccion("reg:" + (cfg.id || cfg.folio || "x") + ":wa");
     const t = `${cfg.wa || "¡Hola DCUATES!"}\n\n${mensaje.replace(/ \| /g, "\n")}${nombre ? "\nMi nombre: " + nombre : ""}`;
     window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
   };

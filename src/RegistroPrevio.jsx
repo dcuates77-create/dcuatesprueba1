@@ -12,7 +12,7 @@ import BotonNavegacion from "./Navegacion.jsx"; // e107
 import { REGISTROS } from "./datos/registros.js";
 import { GRUPOS_TODO, lanzarOpcion } from "./datos/todoLoQueHay.js";
 import TodoLoQueHay from "./TodoLoQueHay.jsx";
-import { registrar } from "./analitica.js";
+import { registrar, contarAccion } from "./analitica.js";
 import { abrirTablon } from "./Tablon.jsx";
 import { WHATSAPP_NUMERO as WHATS_NUM } from "./datos/config.js";
 
@@ -53,7 +53,7 @@ export default function RegistroPrevio() {
       const o = typeof d === "string" ? { id: d } : d || {};
       if (o.id === "tablon") { abrirTablon(o.filtro || ""); return; }
       if (!REGISTROS[o.id]) return;
-      registrar("registro_previo_abierto", { id: o.id });
+      registrar("registro_previo_abierto", { id: o.id }); contarAccion("reg:" + String(o.id || "x") + ":abre");
       setPila([]);
       setVerEj(false);
       setAct(o);
