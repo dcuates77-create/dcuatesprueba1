@@ -11,7 +11,7 @@ import PieSeccion from "./PieSeccion.jsx";
 import VidaDcuates from "./VidaDcuates.jsx"; // e104b
 import { GacetaBoton } from "./GacetaDcuates.jsx";
 import MiniPase, { PaseCompleto, CSS_MINIPASE, CSS_PASEEJ, CSS_PASECOMPLETO } from "./MiniPase.jsx";
-import { proximos, fechaLinda, bajarIcs, enlaceGoogle } from "./utilidades/calendario.js";
+import { proximos, fechaLinda, bajarIcs, enlaceGoogle, alternarRecordatorio, tieneRecordatorio, leerRecordatorios, quitarRecordatorio } from "./utilidades/calendario.js";
 import { filasDe, agendaDesdeZona, RETOS_DIA, NECESIDADES_BASE, retosDesdeZona, necesidadesDesdeZona } from "./datos/zona.js";
 import { CuatroBotones, ProyectosInsignia, VentanaCamino } from "./InicioNuevoV7.jsx"; // e135 (?v=7)
 import { abrirLogros } from "./Extras.jsx";
@@ -170,6 +170,10 @@ function diasEspeciales(filasZona, deHoja = []) {
 }
 const ROTA_MS = 2000; // e135b: velocidad de fábrica; e139: se cambia en la hoja («Textos INICIO», clave actividades_segundos, de 1 a 30)
 function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, onAbrirProyecto }) {
+  // e150: «Mis eventos guardados» (recordatorios que se guardan en el celular; los mismos de la Agenda)
+  const [, recarga] = useState(0);
+  const [verGuard, setVerGuard] = useState(false);
+  useEffect(() => { const g = () => recarga((n) => n + 1); window.addEventListener("dcuates:recordatorios", g); return () => window.removeEventListener("dcuates:recordatorios", g); }, []);
   const [tab0, setTab] = useState(v7 ? "hoy" : "eventos");
   const [hoja, setHoja] = useState([]); // e136: filas de la pestaña «Actividades DCUATES»
   const [dirNeg, setDirNeg] = useState([]); // e137: promos de las páginas CUATE
@@ -285,6 +289,16 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
         <button type="button" className="v2-ac1" onClick={() => { registrar("v2_actividad", { tab: "catalogo" }); abrirTablonSolo("Otros"); }}>🗂️ Catálogo CUATES</button>
         <button type="button" className="v2-ac2" onClick={() => { registrar("v2_actividad", { tab: "emprendimientos" }); abrirTablonSolo("Emprendimientos"); }}>🏪 Emprendimientos CUATE</button>
       </div>
+      {tab === "eventos" && (() => {
+        const ya = Date.now() - 3600000;
+        const guard = leerRecordatorios().filter((r) => r && r.inicio && new Date(r.inicio).getTime() > ya).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+        if (!guard.length) return null;
+        return (<div className="v2-guard" data-testid="act-guardados">
+          <button type="button" className="v2-cal" aria-expanded={verGuard} onClick={() => setVerGuard((v) => !v)} data-testid="act-guardados-chip">♥ Mis eventos guardados ({guard.length})</button>
+          {verGuard && <ul>{guard.map((r) => (<li key={r.k}><span><b>{r.titulo}</b><br />{fechaLinda({ inicio: new Date(r.inicio), todoElDia: r.todoElDia })}</span><button type="button" className="v2-cal" onClick={() => quitarRecordatorio(r.k)} aria-label={"Quitar de mis guardados: " + r.titulo}>Quitar</button></li>))}
+            <li className="v2-guard-n">Se guardan en este celular. Al abrir la Agenda el día antes te lo recordamos.</li></ul>}
+        </div>);
+      })()}
       {lista.map((x, i) => (
         <React.Fragment key={tab + i}>
         <button type="button" className="v2-it" onClick={() => abre(x)}>
@@ -295,7 +309,7 @@ function Actividades({ agenda = [], filasZona = [], anuncios = [], v7 = false, o
             {x.l2 && <span>📍 {x.l2}</span>}
           </span>
         </button>
-        {x.cal && <div className="v2-calw"><button type="button" className="v2-cal" data-testid="act-calendario-google" onClick={() => { registrar("v2_calendario", { via: "google" }); window.open(enlaceGoogle(x.cal), "_blank", "noopener"); }} aria-label={"Agregar a Google Calendar: " + x.t}>📅 Google Calendar</button><button type="button" className="v2-cal" data-testid="act-calendario" onClick={() => { registrar("v2_calendario", { via: "ics" }); bajarIcs(x.cal); }} aria-label={"Descargar para otro calendario: " + x.t}>⬇️ Otro calendario (.ics)</button></div>}
+        {x.cal && <div className="v2-calw"><button type="button" className="v2-cal" data-testid="act-guardar" aria-pressed={tieneRecordatorio(x.cal)} onClick={() => { const on = alternarRecordatorio(x.cal); registrar("v2_evento_guardar", { on: on ? 1 : 0 }); }} aria-label={(tieneRecordatorio(x.cal) ? "Quitar de mis guardados: " : "Guardar en mis eventos: ") + x.t}>{tieneRecordatorio(x.cal) ? "✅ Guardado (quitar)" : "♥ Guardar"}</button><button type="button" className="v2-cal" data-testid="act-calendario-google" onClick={() => { registrar("v2_calendario", { via: "google" }); window.open(enlaceGoogle(x.cal), "_blank", "noopener"); }} aria-label={"Agregar a Google Calendar: " + x.t}>📅 Google Calendar</button><button type="button" className="v2-cal" data-testid="act-calendario" onClick={() => { registrar("v2_calendario", { via: "ics" }); bajarIcs(x.cal); }} aria-label={"Descargar para otro calendario: " + x.t}>⬇️ Otro calendario (.ics)</button></div>}
         </React.Fragment>
       ))}
     </section>
@@ -940,6 +954,7 @@ const CSS = `
 .v2-tab{min-height:40px;border:0;border-radius:20px;color:#0f3b22;font-size:11px;font-weight:900;cursor:pointer;padding:0 1px;white-space:nowrap}
 .v2-tab.on{background:#08743B;color:#fff}
 .v2-bus{margin:0 0 8px}.v2-bus-q{width:100%;box-sizing:border-box;min-height:46px;border:2px solid #08743B;border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;font-weight:700;margin:0 0 6px;background:#fff}.v2-bus-t{display:inline-block;width:fit-content;font-size:11.5px;font-weight:900;color:#fff;background:#08743B;border-radius:10px;padding:2px 8px}
+.v2-guard{margin:0 0 8px}.v2-guard ul{list-style:none;margin:6px 0 0;padding:0}.v2-guard li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:0 0 6px;border:2px solid #cfe5d6;border-radius:12px;background:#fff;font-size:14px;font-weight:700;color:#0f2d1e}.v2-guard-n{display:block!important;font-size:12.5px;font-weight:700;color:#5b6b62;border:0!important;background:transparent!important}.v2-cal[aria-pressed="true"]{background:#dff3e6;border-color:#0e7c4f}
 .v2-calw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px 50px}.v2-cal{display:block;min-height:44px;padding:0 12px;border:2px solid #cfe5d6;border-radius:12px;background:#f1faf4;color:#0f2d1e;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 .v2-it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-top:1.5px solid #efe6c8;padding:8px 2px;cursor:pointer;color:#0f3b22}
 .v2-it-i{flex:none;width:92px;height:76px;border-radius:12px;background:#E9F6D5;display:flex;align-items:center;justify-content:center;overflow:hidden}

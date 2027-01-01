@@ -121,7 +121,7 @@ export default function FormMini({ cfg, onListo, clave = "form", valores = null 
               <ol>
                 <li><b>Recibimos tu registro.</b> Guarda tu folio: con él damos seguimiento.</li>
                 <li><b>En las próximas 24 horas</b> lo revisamos y, en la primera oportunidad, te escribimos por WhatsApp.</li>
-                <li><b>Mientras tanto,</b> consulta cómo va con tu folio o sigue explorando la página.</li>
+                <li><b>Mientras tanto,</b> consulta cómo va con tu folio (Recibido → En revisión → Publicado) o sigue explorando la página.</li>
               </ol>
               <small>¡MUCHAS GRACIAS POR TU CONFIANZA Y POR SUMAR CON DCUATES!</small>
               <button type="button" className="fm-s fm-fo" onClick={() => window.dispatchEvent(new CustomEvent("dcuates:consulta-folio"))} data-testid="fm-ver-folio">🔎 Consultar mi folio</button>

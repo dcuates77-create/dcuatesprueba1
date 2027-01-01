@@ -23,8 +23,11 @@ export function BotonFolio() {
 
 // Texto amable según el Estado de la hoja (si escribes otro estado, se muestra tal cual).
 const esClub = (res, f) => /^CLB-/.test(String(f).trim().toUpperCase());
-const AMABLE = (e) => {
+export const AMABLE = (e) => {
   const x = String(e || "").toLowerCase();
+  if (/(ajuste|correg|falta|completar)/.test(x)) return "Necesitamos un ajuste o un dato para poder avanzar. Revisa la respuesta de abajo o escríbenos por WhatsApp.";
+  if (/^(publicad|en l[ií]nea|activ)/.test(x)) return "¡Ya quedó publicado! Gracias por sumar con DCUATES.";
+  if (/(venci|pausa)/.test(x)) return "Este registro está en pausa o ya venció. Si es un anuncio, puedes renovarlo gratis con «Renueva tu anuncio» mientras sigas cumpliendo tu condición.";
   if (/^(recibid|nuev)/.test(x)) return "Lo recibimos. En las próximas 24 horas lo revisamos y en la primera oportunidad lo atendemos.";
   if (/(proceso|seguimiento|revis)/.test(x)) return "Ya lo estamos atendiendo.";
   if (/(atendid|cerrad|resuelt|entregad|complet)/.test(x)) return "¡Listo, ya fue atendido! Gracias por sumar con DCUATES.";
